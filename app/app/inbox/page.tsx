@@ -84,7 +84,6 @@ export default async function InboxPage({
       initialSelectedId={id ?? null}
       rascunho={avisoDeRascunho}
       painelRecolhidoInicial={painelRecolhido}
-      painelSemPreferencia={cookieDoPainel === undefined}
       layoutDeExtensao={layoutDeExtensao}
       modulosDaLateral={modulosDaLateral}
       abasDaInbox={abasDaInbox}

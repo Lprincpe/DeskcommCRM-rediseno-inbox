@@ -316,8 +316,6 @@ interface InboxLayoutProps {
    * da extensão decide. Quem abriu ou recolheu pelo botão manda (#5977).
    */
   painelRecolhidoInicial?: boolean;
-  /** Fork: a pessoa nunca escolheu (sem cookie). Abaixo de 1536 px o painel nasce recolhido; um botão o abre. */
-  painelSemPreferencia?: boolean;
   /**
    * A disposição de layout escolhida pela organização numa extensão (#5977).
    * `null` = nenhuma (o padrão do produto). Vem do SERVIDOR (`app/app/inbox/page.tsx`)
@@ -357,7 +355,6 @@ function InboxNoEscopo({
   initialSelectedId = null,
   rascunho = null,
   painelRecolhidoInicial,
-  painelSemPreferencia = false,
   layoutDeExtensao = null,
   modulosDaLateral,
   abasDaInbox,
@@ -490,12 +487,6 @@ function InboxNoEscopo({
     painelRecolhidoInicial ??
       disposicaoDaTela(layoutDeExtensao, "inbox") === "inbox-em-trilho",
   );
-  useEffect(() => {
-    // Sem escolha gravada, em tela de laptop (< 1536 px), o painel começa recolhido para a
-    // lista e a conversa terem mais espaço. Não grava cookie: é só o ponto de partida.
-    if (painelSemPreferencia && window.matchMedia("(max-width: 1535px)").matches) setPainelRecolhido(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   const alternarPainelDoContato = useCallback(() => {
     const proximo = !painelRecolhido;
     setPainelRecolhido(proximo);

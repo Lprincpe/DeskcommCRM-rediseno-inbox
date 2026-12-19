@@ -522,10 +522,10 @@ test.describe("filtro por marcador, pela tela", () => {
     // Marca pelo Inbox: a PESSOA em "Tags do contato", e a CONVERSA à parte.
     await login(page, c.users.manager!.email, c.password);
     await abreConversa(page, alvo.conversa);
-    await page.getByRole("button", { name: "Tags do contato", exact: true }).click();
-    await marcar(page, "Adicionar tag ao contato", "/contacts/", tagDoContato);
     // O editor da conversa vive no bloco `tags` da aba Resumo (#5212, item 3).
     await abrirAbaDoBloco(page, "tags");
+    await page.getByRole("button", { name: "Tags do contato", exact: true }).click();
+    await marcar(page, "Adicionar tag ao contato", "/contacts/", tagDoContato);
     await marcar(page, "Adicionar tag à conversa", `/conversations/${alvo.conversa}`, soNaConversa);
 
     // O quadro, com os dois cards.

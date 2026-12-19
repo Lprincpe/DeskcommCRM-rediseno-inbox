@@ -263,7 +263,7 @@ test.describe("Hotelaria: instalar, ligar, cadastrar o hotel e receber a reserva
     // Assert visual medido: o bloco não transborda a lateral.
     const transborda = await bloco.evaluate((el) => {
       const caixa = el.getBoundingClientRect();
-      const lateral = (el.closest('[role="tabpanel"]') ?? el.parentElement!).getBoundingClientRect();
+      const lateral = (el.closest('[data-secao]')!).getBoundingClientRect();
       return el.scrollWidth > el.clientWidth + 1 || caixa.right > lateral.right + 1;
     });
     expect(transborda, "o bloco Hospedagem passa da largura da lateral").toBe(false);
