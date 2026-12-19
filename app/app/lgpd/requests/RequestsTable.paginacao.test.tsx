@@ -71,7 +71,7 @@ it("mostra o total da organização e pede a página clicada com o tamanho escol
   expect(screen.getByTestId("paginacao-resumo")).toHaveTextContent("Mostrando 21–40 de 57");
 });
 
-it("com o filtro de SLA ligado volta à página 1 e mantém a paginação com o total filtrado", async () => {
+it("com o filtro de SLA ligado volta à página 1 e não anuncia total, porque a rota filtra o balde depois do corte", async () => {
   render(<RequestsTable />);
   fireEvent.click(screen.getByRole("button", { name: "Próxima página" }));
   expect(ultimo()).toMatchObject({ page: 2 });
@@ -79,11 +79,12 @@ it("com o filtro de SLA ligado volta à página 1 e mantém a paginação com o 
   await escolherSla("Vencido");
 
   expect(ultimo()).toMatchObject({ page: 1, sla_bucket: "overdue" });
-  expect(screen.getByTestId("paginacao-resumo")).toHaveTextContent("Mostrando 1–20 de 57");
+  expect(screen.queryByTestId("paginacao-resumo")).not.toBeInTheDocument();
+  expect(screen.getByText("página 1")).toBeInTheDocument();
 });
 
-it("com o filtro de SLA ligado, o contador do topo acompanha o total filtrado", async () => {
-  mocks.meta = { total: 17, page: 1, limit: 20, has_more: false };
+it("com o filtro de SLA ligado, 25 no total e 17 linhas na tela: o topo diz que o total é sem filtro em vez de fingir 25 filtradas", async () => {
+  mocks.meta = { total: 25, page: 1, limit: 25, has_more: false };
   mocks.linhas = Array.from({ length: 17 }, (_, i) => pedidoOk(i + 1));
   render(<RequestsTable />);
 
@@ -91,8 +92,9 @@ it("com o filtro de SLA ligado, o contador do topo acompanha o total filtrado", 
 
   expect(ultimo()).toMatchObject({ sla_bucket: "ok" });
   expect(screen.getAllByRole("link", { name: "Ver" })).toHaveLength(17);
-  expect(screen.getByTestId("contador-de-solicitacoes")).toHaveTextContent(/^17 solicitações$/);
-  expect(screen.queryByText(/sem filtro de SLA/)).not.toBeInTheDocument();
+  const contador = screen.getByTestId("contador-de-solicitacoes");
+  expect(contador).toHaveTextContent("25 solicitações no total (sem filtro de SLA)");
+  expect(contador).not.toHaveTextContent(/^25 solicitações$/);
 });
 
 it("sem filtro de SLA o contador segue mostrando o total, sem o aviso", () => {
@@ -103,7 +105,7 @@ it("sem filtro de SLA o contador segue mostrando o total, sem o aviso", () => {
   expect(screen.queryByText(/sem filtro de SLA/)).not.toBeInTheDocument();
 });
 
-it("com o filtro de SLA ligado e uma única linha, o contador fica no singular", async () => {
+it("com o filtro de SLA ligado e uma única linha, o contador fica no singular e diz que o total é sem filtro", async () => {
   mocks.meta = { total: 1, page: 1, limit: 20, has_more: false };
   mocks.linhas = [pedidoOk(1)];
   render(<RequestsTable />);
@@ -111,11 +113,13 @@ it("com o filtro de SLA ligado e uma única linha, o contador fica no singular",
   await escolherSla("OK");
 
   expect(screen.getAllByRole("link", { name: "Ver" })).toHaveLength(1);
-  expect(screen.getByTestId("contador-de-solicitacoes")).toHaveTextContent(/^1 solicitação$/);
+  expect(screen.getByTestId("contador-de-solicitacoes")).toHaveTextContent(
+    "1 solicitação no total (sem filtro de SLA)",
+  );
 });
 
-it("com o filtro de SLA ligado e nenhuma linha, a lista fica vazia sem paginação", async () => {
-  mocks.meta = { total: 0, page: 1, limit: 20, has_more: false };
+it("com o filtro de SLA ligado e nenhuma linha, a lista fica vazia e o contador continua dizendo que o total é sem filtro", async () => {
+  mocks.meta = { total: 25, page: 1, limit: 20, has_more: true };
   mocks.linhas = [];
   render(<RequestsTable />);
 
@@ -123,6 +127,7 @@ it("com o filtro de SLA ligado e nenhuma linha, a lista fica vazia sem paginaç�
 
   expect(screen.queryAllByRole("link", { name: "Ver" })).toHaveLength(0);
   expect(screen.getByText("Nenhuma solicitação LGPD")).toBeInTheDocument();
-  expect(screen.getByTestId("contador-de-solicitacoes")).toHaveTextContent(/^0 solicitações$/);
-  expect(screen.queryByTestId("paginacao-resumo")).not.toBeInTheDocument();
+  expect(screen.getByTestId("contador-de-solicitacoes")).toHaveTextContent(
+    "25 solicitações no total (sem filtro de SLA)",
+  );
 });

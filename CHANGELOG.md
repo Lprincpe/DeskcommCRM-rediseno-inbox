@@ -8,74 +8,6 @@ Se você roda o DeskcommCRM numa VPS, **leia a seção da versão para a qual es
 
 ## [Não lançado]
 
-## [1.161.0] — 2026-12-19
-
-### Adicionado
-
-- **O comentário do YouTube vira conversa na Inbox, com a IA desligada** O canal do YouTube, que já estava no catálogo de Redes sociais pela porta intermediada, agora entrega **comentários de um vídeo como conversas na Inbox**. Em **Redes sociais**, o canal de comentários ganha o campo para colar o link ou o id do vídeo e a ação **Ler comentários do vídeo**: cada comentário lido vira um contato do autor, uma conversa do canal `youtube` e uma mensagem de entrada no histórico — o mesmo desenho de mensagem direta que o atendente já usa no Inbox. Reler o mesmo vídeo não duplica conversa nem mensagem.
-
-  As travas do desenho social vêm gravadas na própria conversa: a **IA nasce desligada** (`bot_silenced_until = 'infinity'`), como em atendimento humano, e a regra de **publicação pública fica com gerente para cima** — atendente, observador e operador de IA não publicam em nome da empresa em público. O compositor de mensagem direta reconhece a conversa de comentário e explica o motivo em vez de tentar enviar.
-
-  Para a leitura ter onde acontecer, conectar uma conta do YouTube em **Redes sociais** cria o canal com a **identidade do canal** (`youtube_channel_id`, vindo do id da conta na plataforma) gravada na própria sessão — antes, ninguém gravava essa chave e toda sessão real era recusada. O canal do YouTube nasce como canal de **comentário**: não assina webhook, não recebe mensagem direta e não aparece como destino de mensagem no seletor de canal do agente. Sessão de YouTube criada antes desta versão é consertada ao reconectar a conta; enquanto não for, a leitura recusa dizendo que o id do canal não está gravado e que é preciso reconectar em Redes sociais.
-
-  O comentário lido também ganha marca e cor próprias na Inbox (logo do YouTube no cabeçalho e na lista) e a Inbox aceita `youtube` em `conversations.channel` (migration 9769). A leitura é **sob demanda** e usa a chave da API do YouTube (`YOUTUBE_API_KEY`); sem a chave, a chamada não sai e a frase diz o que configurar, em vez de um erro genérico do Google.
-
-  Continuam fora desta fatia: publicar a resposta em público (o transporte da ação), avisar quando chega comentário novo por webhook ou polling, e conectar o canal por OAuth. Contribuição de @webtecnica (#5773).
-
-- **Cliente que volta — o negócio retomado devolve a conversa calada à IA e passa ao agente da etapa (opção por funil, desligada de fábrica)** Quando um negócio perdido ou ganho era retomado como novo negócio, o card novo nascia na etapa de retorno, mas a conversa do contato continuava calada desde a passagem para uma pessoa, e a IA só voltava a falar se alguém lembrasse de "Devolver ao automático". O agente da etapa também não assumia, porque ele só reage a quem muda de etapa, e o card retomado já nasce nela. Agora cada funil tem a opção **Cliente que volta: devolver a conversa à IA e passar ao agente da etapa**, em Configurações › Funis, desligada de fábrica. Ligada, a retomada devolve ao automático a conversa que estava calada sem ninguém no comando, inclusive a que a IA passou para a equipe, e passa a conversa ao agente da etapa. Contato marcado como sempre atendimento humano, contato que recusou o atendimento automatizado e conversa com uma pessoa no comando nunca são devolvidos, e quem não ligar a opção não nota nada. Se o agente da etapa tiver "Continuar a conversa assim que a equipe devolver ao automático" ligada, ele também responde à mensagem que o cliente mandou enquanto a conversa estava calada.
-
-  Contribuição de @xofrd (#6463).
-
-### Corrigido
-
-- **Fechar, liberar ou ligar "IA com o dono" num comentário do YouTube não religa mais a IA** O comentário do YouTube vira conversa na Inbox com a IA desligada, porque ali não existe mensagem direta para ela responder. Três ações tiravam esse silêncio: **Fechar** a conversa (quando ela nunca tinha sido escalada), **Liberar** de volta para a fila e ligar **"IA com o dono"**. Agora o próprio banco mantém a IA desligada em toda conversa de comentário, qualquer que seja a ação ou o caminho (tela, API, MCP ou automação), e conversas de comentário que já tinham perdido o silêncio voltam a ficar caladas ao atualizar (migration 9770). As conversas de WhatsApp e dos demais canais continuam voltando ao automático como antes.
-
-- **O pedido de exclusão de cliente vindo da Nuvemshop guarda só o identificador do cliente na loja** Ao receber da Nuvemshop o pedido de exclusão de um cliente, o registro do pedido guardava os dados que vieram junto (e-mail, telefone e documento) e os mantinha depois da exclusão. Agora ele guarda só o identificador do cliente na loja, que é o que o processamento usa. Na atualização, os pedidos de exclusão já registrados, em qualquer situação, têm esses dados removidos do registro.
-
-## [1.160.1] — 2026-12-19
-
-### Corrigido
-
-- **Contatos pessoais: privacidade vale para qualquer quantidade, sem teto de ids** Quando a organização passava de cerca de 135 contatos marcados como pessoais (ou de 500 no limite interno), o corte que escondia as conversas pessoais nas abas de trabalho deixava de incluir os contatos que sobraram: conversas de outras pessoas voltavam a aparecer em Automático, Fila, Minhas, Todas, Fechadas e Arquivadas, com nome, horário e prévia da última mensagem, e as contagens dos badges não batiam com as listas. O mesmo corte limitava chamadas, histórico de voz e negócios. Agora a regra é decidida no banco por campos calculados do Postgres (mesmo padrão do marcador do contato), sem lista de ids na URL e sem limite de quantidade: o pessoal de outra pessoa nunca aparece para ninguém, admin e gerente incluídos, e o dono continua vendo todos os seus na aba Pessoal. Contatos sem dono não aparecem para ninguém, e chamadas/negócios sem contato vinculado continuam aparecendo. As abas e os badges passam a contar o mesmo conjunto para qualquer número de contatos pessoais. A atualização aplica uma migration idempotente e não exige ação na VPS. Contribuição de @lx3133584 (#6641, a partir do pedido de @niluzz na #6473).
-
-- **A edição das etapas de um funil agora aparece toda em inglês quando o idioma da tela é English** Em Configurações › Funis, ao editar as etapas de um funil com o idioma em English, a cor da etapa, o agente que atende, a ajuda de reordenar e o rótulo, a ajuda e o exemplo do critério da etapa continuavam em português. Agora essas frases têm tradução e a tela fica toda em inglês. Contribuição de @sapeyasapeya-create (#6645).
-
-- **O filtro de prazo da lista de pedidos LGPD mostra os pedidos já na primeira página** Em LGPD › Solicitações, ao filtrar por prazo (Vencido, Crítico, Atenção ou OK), a primeira página podia aparecer vazia enquanto os pedidos do filtro estavam nas páginas seguintes, e o contador do topo mostrava o total sem o filtro. Agora o filtro vale antes da paginação: a primeira página traz os pedidos certos e o contador e a paginação mostram o total filtrado. Contribuição de @webinstudio-plugins (#6647).
-
-- **O pedido de exclusão de cliente vindo da Nuvemshop considera a lista de pedidos da loja** O webhook `customers/redact` da Nuvemshop passa a ler a lista de pedidos pelo nome que a documentação da plataforma usa, e o processamento do pedido aplica a anonimização a esses pedidos e aos registrados com o identificador do cliente na loja. Valores, status e datas dos pedidos continuam preservados. Um pedido já anonimizado que a loja reenvia não volta a ser ligado ao cliente, e a exclusão da loja inteira passa a anonimizar todos os pedidos e todos os contatos da organização antes de concluir, em lotes.
-
-## [1.160.0] — 2026-12-19
-
-### Adicionado
-
-- **O administrador agenda a atualização do sistema para um dia e uma hora, e todos os usuários são avisados** Em Configurações › Atualização, quando há uma versão nova, o administrador da instalação passa a ter o bloco "Agendar atualização": ele escolhe a data e a hora de início (entre 30 minutos e 30 dias a partir de agora, no fuso do navegador, que a tela informa) e clica em "Agendar". A atualização começa em até 5 minutos depois do horário escolhido; se o servidor tiver uma janela de manutenção configurada, ela só começa quando essa janela abrir. Se não começar em até 30 minutos depois do horário (por exemplo, porque o servidor estava desligado), ela não começa mais sozinha: a tela avisa, e o administrador escolhe um novo horário ou cancela. A versão a ser instalada fica definida no momento do agendamento: se sair uma versão mais nova, a tela avisa e, para instalá-la, basta cancelar e agendar de novo. Enquanto a atualização não começa, o administrador pode usar "Trocar horário" ou "Cancelar agendamento da atualização", e a tela mostra o motivo quando o início é adiado. Os outros botões da tela ("Atualizar agora", "Voltar para a versão anterior" e "Forçar atualização") continuam disponíveis e, se forem usados, dispensam o agendamento. O agendamento também é descartado se quem agendou deixar de ser administrador da plataforma antes do horário.
-
-  Todos os usuários de todas as organizações são avisados. Ao entrar no sistema ou recarregar a página, uma vez por sessão, aparece um "Aviso de manutenção" com a frase "Atualização do sistema agendada para {data} às {hora} ({fuso}), com previsão de 15 a 30 minutos para retorno.", e uma faixa no topo da tela, que cada pessoa pode fechar, permanece até a atualização terminar. Nenhum dos dois mostra a versão nem quem agendou. Quem entra pelo acesso de suporte vê só a faixa. O aviso e a faixa refletem o cancelamento ou a troca de horário em cerca de um minuto, e os textos estão disponíveis em português, espanhol, inglês, francês e português de Portugal.
-
-  Contribuição de @strnchn (#6610, a partir do pedido de @alziromoraes na #5562).
-
-- **Extensões podem oferecer uma disposição pronta de tela, como a Inbox em trilho** Uma extensão declarativa agora pode declarar uma disposição de tela de uma lista fechada do produto e a organização escolhe aplicá-la, sem manter fork. O primeiro exemplo é **Inbox em trilho**: a ficha do contato nasce recolhida no trilho estreito e a conversa ganha o espaço, como a Inbox já sabe fazer. A escolha vale só para a organização que escolheu, mora na configuração da extensão e sai pelo mesmo lugar — escolher "Nenhuma" ou desativar a extensão devolve o padrão do produto. O layout muda apenas a disposição: cores continuam por conta do tema e da marca da empresa. A disposição é só o ponto de partida: quem abrir ou recolher a ficha pelo botão encontra a tela como deixou, mesmo com a disposição da empresa ligada. O repositório traz uma extensão de exemplo que usa o recurso (`extensoes/exemplos/deskcomm/inbox-em-trilho-1.0.0.json`); ela não entra no catálogo oficial da loja. Quem não instala extensão não vê diferença. Contribuição de @webtecnica (#6488, a partir da #5977).
-
-- **Conexão pode adiar o negócio da conversa iniciada pelo celular até o contato responder** Em **Conexões**, cada número do WhatsApp ganhou a opção **Conversa iniciada pelo celular**. Em `Na hora (como hoje)` — o padrão de toda instalação existente — a primeira fala do operador pelo celular continua abrindo o card na hora, como desde a #2448. Em `Só quando o contato responder`, essa fala não cria o card: a conversa e o contato nascem e ficam no Inbox, e o card nasce na primeira resposta do contato, pela etapa de entrada e com a origem `whatsapp_operador` dizendo que a conversa começou pelo operador.
-
-  A opção vale só para esta porta. A conversa recebida (anúncio, orgânico) não muda por nenhum dos valores, e o interruptor **Conversas novas criam negócio no funil** continua valendo por cima: desligado, nenhuma porta cria card. Nenhuma ação necessária na VPS.
-
-  Contribuição de @webtecnica (#6540, a partir do pedido de @LukasWyver na #6462).
-
-- **A sugestão de etapa do funil feita pela IA ganha uma avaliação própria** Nada muda no atendimento. A equipe técnica agora tem como testar se o modelo de IA que sugere em que etapa do funil a conversa está acerta a etapa pelo que o cliente confirmou — verba, quem decide, prazo, aceite ou desistência — e não pelo que a loja fez, sem confundir uma objeção de preço com uma desistência. Contribuição de @davidcelekli (#6640).
-
-### Alterado
-
-- **O custo do produto segue a mesma regra de papel da proposta** O custo do produto acompanha a regra que a margem da proposta já usava: gestor e administrador recebem o custo na tela de Produtos e na lista de produtos da API; os demais papéis seguem com nome, preço, moeda e estoque. A regra vale também no banco: a coluna de custo passa a ser lida só pelo servidor, que confere o papel antes. Nada muda para quem cadastra, edita ou importa o catálogo.
-
-### Corrigido
-
-- **A Agenda indica onde consultar horários quando a clínica usa Feegow ou Amigo** Quando o Feegow ou o Amigo é a agenda principal, a grade do CRM informa onde consultar os horários em vez de mostrar uma falha. A agenda local e os avisos de falhas reais continuam funcionando como antes. Contribuição de @LukasWyver (#6636).
-
-- **O formulário Cadastrar hotel aparece em inglês quando o idioma da tela é English** Com o idioma em English, o formulário de Hotelaria › Hotéis › Cadastrar hotel, o botão "Cadastrando…" e a mensagem "Hotel cadastrado" deixam de aparecer em português. Os demais idiomas não mudam. Contribuição de @openagents-bot (#6644, a partir da #6602).
-
-- **A sugestão de etapa da IA não troca mais "perdido" por "ganho" quando o modelo explica a resposta** Antes de cada resposta, a IA sugere ao agente em que etapa do funil a conversa está. Quando o modelo respondia com mais de uma etapa no texto, por exemplo "lost, not won", valia a etapa que vinha primeiro na lista do funil, e a dica dizia "ganho" para uma conversa perdida. Agora vale a primeira etapa que aparece na resposta, e uma etapa negada logo antes ("not won") é ignorada. Quando o modelo responde só com a etapa, nada muda. Contribuição de @davidcelekli (#6643).
-
 ## [1.159.0] — 2026-12-19
 
 ### ⚠️ Requer atenção
@@ -24423,10 +24355,7 @@ Primeira versão marcada do DeskcommCRM. O projeto vinha sendo desenvolvido publ
 
 - **Node 22 é obrigatório para desenvolvimento.** A suíte de invariantes instancia o cliente do Supabase, que exige o `WebSocket` global — nativo apenas a partir do Node 22. Isso não afeta quem apenas hospeda: a VPS roda a imagem pronta.
 
-[Não lançado]: https://github.com/melgarafael/DeskcommCRM/compare/v1.161.0...HEAD
-[1.161.0]: https://github.com/melgarafael/DeskcommCRM/compare/v1.160.1...v1.161.0
-[1.160.1]: https://github.com/melgarafael/DeskcommCRM/compare/v1.160.0...v1.160.1
-[1.160.0]: https://github.com/melgarafael/DeskcommCRM/compare/v1.159.0...v1.160.0
+[Não lançado]: https://github.com/melgarafael/DeskcommCRM/compare/v1.159.0...HEAD
 [1.159.0]: https://github.com/melgarafael/DeskcommCRM/compare/v1.158.0...v1.159.0
 [1.158.0]: https://github.com/melgarafael/DeskcommCRM/compare/v1.157.0...v1.158.0
 [1.157.0]: https://github.com/melgarafael/DeskcommCRM/compare/v1.156.0...v1.157.0

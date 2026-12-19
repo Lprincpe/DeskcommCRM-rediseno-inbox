@@ -41,7 +41,6 @@ import {
   diasParaReabrirPerdido,
 } from "@/lib/leads/janela-do-perdido";
 import { modoDeReabertura } from "@/lib/leads/reabertura";
-import { devolverConversaNaRetomada } from "@/lib/leads/cliente-que-volta";
 import {
   categoriasEditaveisDoFunil,
   categoriasQueSobrevivemAoTexto,
@@ -1010,10 +1009,14 @@ function PipelineEditor({
   // O tipo moeda diz a moeda da organização (« Moeda (EUR) »), não « (BRL) » em duro.
   const moeda = useMoedaDaOrgAtiva() ?? MOEDA_PADRAO;
   const v = pipeline.vocabulary ?? {};
-  const [lead, setLead] = useState(v.lead ?? "Contato");
-  const [deal, setDeal] = useState(v.deal ?? "Negócio");
-  const [won, setWon] = useState(v.won ?? "Ganho");
-  const [lost, setLost] = useState(v.lost ?? "Perdido");
+  // Fork: o DEFAULT da coluna grava o vocabulário de fábrica em português
+  // (migration 9080), então quase todo funil TEM valor salvo. Passar o valor
+  // salvo por t() mostra o de fábrica no idioma de quem lê; um nome próprio
+  // ("Matrícula") não é chave do dicionário e sai como foi escrito.
+  const [lead, setLead] = useState(t(v.lead ?? "Contato"));
+  const [deal, setDeal] = useState(t(v.deal ?? "Negócio"));
+  const [won, setWon] = useState(t(v.won ?? "Ganho"));
+  const [lost, setLost] = useState(t(v.lost ?? "Perdido"));
   const [reasonsText, setReasonsText] = useState(readLostReasons(pipeline.settings).join(", "));
   const [wonReasonsText, setWonReasonsText] = useState(readWonReasons(pipeline.settings).join(", "));
   const [categorias, setCategorias] = useState<Record<string, string>>(() =>
@@ -1041,10 +1044,6 @@ function PipelineEditor({
   );
   const [retomaComoNovo, setRetomaComoNovo] = useState(
     modoDeReabertura(pipeline.settings) === "novo_negocio",
-  );
-  // A16: ao retomar um negócio, a conversa calada volta ao automático. Desligada por padrão.
-  const [devolveNaRetomada, setDevolveNaRetomada] = useState(
-    devolverConversaNaRetomada(pipeline.settings),
   );
   /**
    * REABRIR O NEGÓCIO PERDIDO RECENTE (#4076) — opção POR FUNIL, desligada por
@@ -1273,11 +1272,6 @@ function PipelineEditor({
       won_reason_required: wonRequired,
       comanda_no_ganho: comandaNoGanho,
       reabertura: retomaComoNovo ? "novo_negocio" : "mesmo_registro",
-      // A16: o bloco só vai quando há o que dizer (um funil que nunca ligou continua idêntico),
-      // mas quem JÁ tinha ligado e desmarca manda `false`, senão a escolha antiga seguiria valendo.
-      ...(devolveNaRetomada || devolverConversaNaRetomada(pipeline.settings)
-        ? { retomada: { devolver_conversa: devolveNaRetomada } }
-        : {}),
       // A ENTRADA DAS CONVERSAS DO INBOX (#3011) vai no MESMO patch, pela
       // MESMA porta de escrita do settings — a gravação no banco já existe
       // (`updatePipelineConfig`), e a tela só passa a mandar a chave.
@@ -1502,22 +1496,6 @@ function PipelineEditor({
         <p className="text-xs text-muted-foreground">
           {t(
             "Desligado, arrastar um negócio perdido ou ganho para uma etapa aberta reabre o mesmo negócio. Ligado, o encerrado fica como está e o quadro oferece criar uma nova tentativa com o mesmo contato.",
-          )}
-        </p>
-      </div>
-
-      <div className="space-y-1">
-        <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
-            checked={devolveNaRetomada}
-            onChange={(e) => setDevolveNaRetomada(e.target.checked)}
-          />
-          {t("Cliente que volta: devolver a conversa à IA e passar ao agente da etapa")}
-        </label>
-        <p className="text-xs text-muted-foreground">
-          {t(
-            "Ligado, quando um negócio é retomado (Retomar como novo negócio) e a conversa do contato está calada sem ninguém no comando, inclusive a que a IA passou para a equipe, ela volta ao automático e o agente da etapa assume. Contato marcado como sempre atendimento humano, ou que recusou o atendimento automatizado, nunca é devolvido. Desligado, a conversa segue como está até alguém devolver.",
           )}
         </p>
       </div>

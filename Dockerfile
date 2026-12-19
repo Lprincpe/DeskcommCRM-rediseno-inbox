@@ -31,6 +31,7 @@ ARG NEXT_PUBLIC_ADMIN_URL=https://placeholder.invalid
 # 6144 por build-arg (publish-image.yml): em 17/11 o type check do `next build`
 # passou de 4 GB e o imagens-ok caiu por "heap out of memory" (#4390, #4832).
 ARG NODE_HEAP_MB=4096
+ARG SKIP_BUILD_TYPECHECK=1
 # O build do Next é faminto: o heap default do Node (~2GB) estoura. NODE_OPTIONS
 # eleva pra 4GB. Isso é custo de QUEM BUILDA — o CI —, não de quem instala: o
 # caminho normal do self-hoster é `docker compose pull`, e o install.sh não
@@ -42,7 +43,8 @@ ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
     NEXT_PUBLIC_ADMIN_URL=$NEXT_PUBLIC_ADMIN_URL \
     NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
-    NODE_OPTIONS=--max-old-space-size=${NODE_HEAP_MB}
+    NODE_OPTIONS=--max-old-space-size=${NODE_HEAP_MB} \
+    SKIP_BUILD_TYPECHECK=$SKIP_BUILD_TYPECHECK
 
 # Turbopack (`pnpm build`): ~4min vs ~34min do webpack num VPS. O bloco `webpack:`
 # do Sentry (tree-shake + upload de sourcemap em build-time) é ignorado, mas o

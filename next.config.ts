@@ -42,6 +42,12 @@ const CSP_EM_OBSERVACAO = [
  *  - Initial bundle /app/inbox < 250KB gzipped
  */
 const nextConfig: NextConfig = {
+  // Fork: builders com pouca RAM (ex.: Nexode) estouram o heap no type check do
+  // `next build`. SKIP_BUILD_TYPECHECK=1 pula só essa etapa; os tipos continuam
+  // verificados por `pnpm typecheck` / CI.
+  typescript: {
+    ignoreBuildErrors: process.env.SKIP_BUILD_TYPECHECK === "1",
+  },
   // Self-host: gera .next/standalone pro container Docker (node server.js) — é
   // o que o estágio `runner` do Dockerfile copia, então é o modo de build deste
   // repositório. O ramo de `process.env.VERCEL` é resíduo defensivo, não um modo

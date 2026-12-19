@@ -24,9 +24,6 @@ export function useMarkPersonalContact(id: string) {
       qc.invalidateQueries({ queryKey: ["contact", id] });
       qc.invalidateQueries({ queryKey: ["contacts"] });
       qc.invalidateQueries({ queryKey: ["conversations"] });
-      // Os badges das abas contam o mesmo corte (migration 9765): sem isso o
-      // número só corrigia no próximo poll de 30 s.
-      qc.invalidateQueries({ queryKey: ["conversation-counts"] });
     },
   });
 }
@@ -42,7 +39,6 @@ export function useUnmarkPersonalContact(id: string) {
       qc.invalidateQueries({ queryKey: ["contact", id] });
       qc.invalidateQueries({ queryKey: ["contacts"] });
       qc.invalidateQueries({ queryKey: ["conversations"] });
-      qc.invalidateQueries({ queryKey: ["conversation-counts"] });
     },
   });
 }

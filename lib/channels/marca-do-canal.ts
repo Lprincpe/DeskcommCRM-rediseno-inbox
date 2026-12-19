@@ -31,7 +31,6 @@ import {
   TelegramLogo,
   TiktokLogo,
   WhatsappLogo,
-  YoutubeLogo,
 } from "@/lib/ui/icons";
 
 /** As redes que o produto sabe desenhar. Rede nova entra aqui E em `channelBrand`. */
@@ -41,7 +40,6 @@ export type CanalConhecido =
   | "messenger"
   | "telegram"
   | "tiktok"
-  | "youtube"
   | "webchat"
   | "sms";
 
@@ -101,15 +99,6 @@ const MARCAS: Record<CanalConhecido, MarcaDeCanal> = {
     rotulo: "TikTok",
     cor: "var(--color-canal-tiktok)",
     Icone: TiktokLogo,
-  },
-  // YouTube (issue #5756): a conversa nasce de comentário público — o logo
-  // aparece na Inbox, no cabeçalho e na lista. Fora da paleta de Configurações
-  // enquanto o canal não gerar aviso de mensagem direta.
-  youtube: {
-    id: "youtube",
-    rotulo: "YouTube",
-    cor: "var(--color-canal-youtube)",
-    Icone: YoutubeLogo,
   },
   // Chat no site (Spec 36): não é rede social, então não tem logo de marca. O
   // balão de conversa do mesmo pacote de ícones é o que a conversa do site é.

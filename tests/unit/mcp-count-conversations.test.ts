@@ -30,6 +30,7 @@ import { TOOL_CATALOG } from "@/lib/mcp/tools/catalog";
 import type { McpContext } from "@/lib/mcp/types";
 
 const ORG = "22222222-2222-4222-8222-222222222222";
+const PESSOAL = "99999999-9999-4999-8999-999999999999";
 const CANAL_OFF = "77777777-7777-4777-8777-777777777777";
 const CONTATO_TURNO = "88888888-8888-4888-8888-888888888888";
 
@@ -48,6 +49,7 @@ function makeCtx(
   counts: Counts,
   opts: {
     error?: string;
+    pessoais?: string[];
     desativados?: string[];
     contatoDoTurno?: string;
   } = {},
@@ -73,6 +75,12 @@ function makeCtx(
       filter: () => chain,
       limit: () => chain,
       then: (res: (v: unknown) => unknown) => {
+        if (table === "contacts") {
+          return Promise.resolve({
+            data: (opts.pessoais ?? []).map((id) => ({ id })),
+            error: null,
+          }).then(res);
+        }
         if (table === "channel_sessions") {
           return Promise.resolve({
             data: (opts.desativados ?? []).map((id) => ({ id })),
@@ -137,19 +145,14 @@ describe("crm_count_conversations", () => {
     expect(conversas[0]?.eqs).toMatchObject({ organization_id: ORG, status: "pending" });
   });
 
-  it("contato pessoal fica de fora via campo calculado, como na listagem", async () => {
-    const { ctx, calls } = makeCtx({ all: 3 });
+  it("contato pessoal fica de fora, como na listagem", async () => {
+    const { ctx, calls } = makeCtx({ all: 3 }, { pessoais: [PESSOAL] });
     await crmCountConversations.handler({}, ctx);
-    // Novo contrato (migration 9765): cada contagem vai direto com
-    // `.eq("contato_pessoal", false)` — sem lista de ids, sem `not in`, sem
-    // consulta prévia de contacts para montar a lista.
-    const conversas = soConversas(calls);
-    expect(conversas).toHaveLength(7);
-    for (const c of conversas) {
-      expect(c.eqs.contato_pessoal).toBe(false);
-      expect(c.nots.some(([col]) => col === "contact_id")).toBe(false);
+    for (const c of soConversas(calls)) {
+      expect(c.nots).toContainEqual(["contact_id", "in", `(${PESSOAL})`]);
     }
-    expect(calls.some((c) => c.table === "contacts")).toBe(false);
+    const contatos = calls.find((c) => c.table === "contacts");
+    expect(contatos?.eqs).toMatchObject({ organization_id: ORG, is_personal: true });
   });
 
   it("canal desativado fica de fora, e a busca dele é da organização certa", async () => {
@@ -171,7 +174,7 @@ describe("crm_count_conversations", () => {
   });
 
   it("isolamento: nenhuma consulta sai sem organization_id", async () => {
-    const { ctx, calls } = makeCtx({ all: 2 }, { desativados: [CANAL_OFF] });
+    const { ctx, calls } = makeCtx({ all: 2 }, { pessoais: [PESSOAL], desativados: [CANAL_OFF] });
     await crmCountConversations.handler({}, ctx);
     expect(calls.length).toBeGreaterThan(0);
     for (const c of calls) expect(c.eqs.organization_id).toBe(ORG);

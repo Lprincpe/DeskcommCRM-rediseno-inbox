@@ -12027,45 +12027,6 @@ export const DICIONARIO: Traducoes = {
   "Envio bloqueado": { es: "Envío bloqueado" },
   "Passou para humano": { es: "Pasó a una persona" },
   "Voltou para o atendimento automático": { es: "Volvió a la atención automática" },
-  // O par da extensão no turno (#3076) — a conversa muda de dono entre a IA e o
-  // pacote instalado, e quem lê a timeline precisa ver as duas pontas.
-  "Extensão assumiu a conversa": { es: "La extensión asumió la conversación" },
-  "A extensão pede permissões que a organização ainda não aceitou.": {
-    es: "La extensión pide permisos que la organización todavía no aceptó.",
-  },
-  // O bloco de aceite do card (#3076): a tela nomeia a concessão pendente e o botão que a concede.
-  "Usa o contexto já selecionado desta conversa": { es: "Usa el contexto ya seleccionado de esta conversación" },
-  "Abre {portas}.": { es: "Abre {portas}." },
-  "Usa somente o contexto já selecionado desta conversa, com aceite separado e opcional.": { es: "Usa solo el contexto ya seleccionado de esta conversación, con consentimiento separado y opcional." },
-  "Contexto opcional desta conversa": { es: "Contexto opcional de esta conversación" },
-  "Sem esta autorização, a coleta usa apenas as respostas atuais do cliente.": { es: "Sin esta autorización, la recopilación usa solo las respuestas actuales del cliente." },
-  "Autorizar contexto desta conversa": { es: "Autorizar contexto de esta conversación" },
-  "Falta o seu aceite": { es: "Falta tu consentimiento" },
-  "O que ela pede:": { es: "Lo que pide:" },
-  "Enquanto você não aceitar, ela não responde ao cliente.": {
-    es: "Mientras no lo aceptes, no responde al cliente.",
-  },
-  Autorizar: { es: "Autorizar" },
-  "Peça a um administrador da organização para autorizar.": {
-    es: "Pide a un administrador de la organización que lo autorice.",
-  },
-  "Conversa voltou para o atendimento automático": {
-    es: "La conversación volvió a la atención automática",
-  },
-  // As duas permissões nomeadas do turno (lib/extensions/capacidades.ts) — o nome
-  // que a tela mostra ANTES de alguém aceitar. Elas não abrem tela, então a frase
-  // diz o que o pacote passa a poder FAZER, e não para onde leva.
-  "Responde ao cliente no seu lugar": { es: "Responde al cliente en tu lugar" },
-  "Passa a conversa para uma pessoa": { es: "Pasa la conversación a una persona" },
-  "Responde ao cliente no seu lugar, com aceite próprio.": {
-    es: "Responde al cliente en tu lugar, con tu consentimiento expreso.",
-  },
-  "Passa a conversa para uma pessoa, com aceite próprio.": {
-    es: "Pasa la conversación a una persona, con tu consentimiento expreso.",
-  },
-  "Responde ao cliente no seu lugar e passa a conversa para uma pessoa, com aceite próprio.": {
-    es: "Responde al cliente en tu lugar y pasa la conversación a una persona, con tu consentimiento expreso.",
-  },
   "Próxima ação aprovada": { es: "Próxima acción aprobada" },
   "Próxima ação descartada": { es: "Próxima acción descartada" },
   "Dados do negócio alterados": { es: "Datos del negocio modificados" },
@@ -12932,8 +12893,8 @@ export const DICIONARIO: Traducoes = {
   },
   "Aprovar anonimização (tenant)": { es: "Aprobar anonimización (tenant)" },
   "Aprovar anonimização de tenant": { es: "Aprobar anonimización de tenant" },
-  "Ao confirmar, os dados pessoais dos contatos que já existiam quando o pedido chegou são anonimizados (irreversível). Concluída a exclusão, a organização deixa de operar.": {
-    es: "Al confirmar, se anonimizarán los datos personales de los contactos que ya existían cuando llegó la solicitud (irreversible). Una vez concluida la eliminación, la organización deja de operar.",
+  "Ao confirmar, todos os dados pessoais do tenant serão anonimizados (irreversível). Esta ação afeta todos os contatos do tenant.": {
+    es: "Al confirmar, se anonimizarán todos los datos personales del tenant (irreversible). Esta acción afecta a todos los contactos del tenant.",
   },
   "Aprovação registrada — request mudou para processing": {
     es: "Aprobación registrada — la solicitud pasó a estado Procesando",
@@ -17874,34 +17835,6 @@ export const DICIONARIO: Traducoes = {
   "Configure a integração primeiro.": { es: "Configura la integración primero." },
   "Não foi possível recuperar a assinatura da conexão.": { es: "No se pudo recuperar la suscripción de la conexión." },
   "Receber no atendimento": { es: "Recibir en atención" },
-  "Conectar canal para comentários": { es: "Conectar canal para comentarios" },
-  "Remover canal": { es: "Quitar canal" },
-  "Canal conectado. Leia os comentários de um vídeo abaixo: cada comentário vira uma conversa na Inbox com a IA desligada, e responder em público fica com gerente ou administrador.": {
-    es: "Canal conectado. Lee los comentarios de un vídeo abajo: cada comentario se convierte en una conversación en la bandeja de entrada con la IA desactivada, y responder en público queda con gerente o administrador.",
-  },
-  "Cole o link ou o id do vídeo": { es: "Pega el enlace o el id del vídeo" },
-  "Link ou id do vídeo do YouTube": { es: "Enlace o id del vídeo de YouTube" },
-  "Ler comentários do vídeo": { es: "Leer comentarios del vídeo" },
-  "Lendo…": { es: "Leyendo…" },
-  "Comentários lidos": { es: "Comentarios leídos" },
-  "Novas conversas na Inbox": { es: "Nuevas conversaciones en la bandeja de entrada" },
-  "Já existentes": { es: "Ya existentes" },
-  "Cada comentário vira uma conversa na Inbox com a IA desligada. Responder em público fica com gerente ou administrador.": {
-    es: "Cada comentario se convierte en una conversación en la bandeja de entrada con la IA desactivada. Responder en público queda con gerente o administrador.",
-  },
-  "Comentário público do YouTube não recebe mensagem direta. A resposta pública fica com gerente ou administrador.": {
-    es: "El comentario público de YouTube no recibe mensaje directo. La respuesta pública queda con gerente o administrador.",
-  },
-  "Comentário público do YouTube": { es: "Comentario público de YouTube" },
-  "Comentário público do YouTube não volta ao automático: a IA não tem como responder por mensagem direta. A conversa continua com a equipe.": {
-    es: "El comentario público de YouTube no vuelve al automático: la IA no puede responder por mensaje directo. La conversación sigue con el equipo.",
-  },
-  "Conversa encerrada. A IA não voltou: comentário público do YouTube não recebe mensagem direta, e a conversa continua com a equipe.": {
-    es: "Conversación cerrada. La IA no volvió: el comentario público de YouTube no recibe mensaje directo, y la conversación sigue con el equipo.",
-  },
-  "Conecte o canal para ler os comentários dos vídeos. Mensagens diretas desta rede não entram na caixa de entrada.": {
-    es: "Conecta el canal para leer los comentarios de los vídeos. Los mensajes directos de esta red no entran en la bandeja de entrada.",
-  },
   "Remover do atendimento": { es: "Quitar de la atención" },
   "Desconectar conta": { es: "Desconectar cuenta" },
   "Desconectar esta conta?": { es: "¿Desconectar esta cuenta?" },
@@ -17958,6 +17891,7 @@ export const DICIONARIO: Traducoes = {
   "Guarda fichas próprias nesta instalação; não lê seus dados.": { es: "Guarda fichas propias en esta instalación; no lee tus datos." },
   "Abre {portas} e guarda fichas próprias nesta instalação; não lê seus dados.": { es: "Abre {portas} y guarda fichas propias en esta instalación; no lee tus datos." },
   "Fichas próprias": { es: "Fichas propias" },
+  "Abre {portas}.":{ es: "Abre {portas}." },
   "Lê {areas}.": { es: "Lee {areas}." },
   "Altera {areas}.": { es: "Modifica {areas}." },
   "Guarda fichas próprias nesta instalação.": { es: "Guarda fichas propias en esta instalación." },
@@ -19895,8 +19829,6 @@ export const DICIONARIO: Traducoes = {
   "Atualize os dados desta empresa.": { es: "Actualiza los datos de esta empresa." },
   "Empresa atualizada": { es: "Empresa actualizada" },
   "Contatos da empresa": { es: "Contactos de la empresa" },
-  "Cliente que volta: devolver a conversa à IA e passar ao agente da etapa": { es: "Cliente que vuelve: devolver la conversación a la IA y pasarla al agente de la etapa" },
-  "Ligado, quando um negócio é retomado (Retomar como novo negócio) e a conversa do contato está calada sem ninguém no comando, inclusive a que a IA passou para a equipe, ela volta ao automático e o agente da etapa assume. Contato marcado como sempre atendimento humano, ou que recusou o atendimento automatizado, nunca é devolvido. Desligado, a conversa segue como está até alguém devolver.": { es: "Activado, cuando se retoma un negocio (Retomar como nuevo negocio) y la conversación del contacto está en silencio sin nadie al mando, incluida la que la IA pasó al equipo, vuelve al automático y el agente de la etapa asume. Un contacto marcado como siempre atención humana, o que rechazó la atención automatizada, nunca se devuelve. Desactivado, la conversación sigue como está hasta que alguien la devuelva." },
   "Adicionar contato": { es: "Añadir contacto" },
   "Vincular contato": { es: "Vincular contacto" },
   // O vínculo do NEGÓCIO feito e desfeito pelo dossiê (#852). Separado do
@@ -22880,6 +22812,53 @@ export const DICIONARIO: Traducoes = {
   // título que a Central mostra em cada aviso, via `kindLabel(item.kind, t)`.
   "Uma tarefa está perto do vencimento": {
     es: "Una tarea está cerca del vencimiento",
+  },
+  // Fork: títulos de KIND_LABEL que chegavam em português (saíram da lista
+  // AINDA_SEM_ES de lib/ai/agent-inbox-copy.test.ts).
+  // Fork: redesenho do Inbox (vista simples/completa e ficha em desplegables).
+  "Vista": { es: "Vista" },
+  "Vista simples": { es: "Vista simple" },
+  "Vista completa": { es: "Vista completa" },
+  "Não foi possível guardar a vista. Tente de novo.": { es: "No se pudo guardar la vista. Inténtalo de nuevo." },
+  "Negócio e plano": { es: "Negocio y plan" },
+  "Etiquetas do bot": { es: "Etiquetas del bot" },
+  "Contato e anúncio": { es: "Contacto y anuncio" },
+  "Histórico e acervo": { es: "Historial y acervo" },
+  "Ver toda a ficha": { es: "Ver toda la ficha" },
+  "Vista do Inbox": { es: "Vista del Inbox" },
+  "Vista do Inbox salva.": { es: "Vista del Inbox guardada." },
+  "Não foi possível salvar a vista do Inbox.": { es: "No se pudo guardar la vista del Inbox." },
+  "A vista simples mostra menos de cada vez; a completa mostra tudo. Nenhuma função some: o que a simples esconde se alcança trocando de vista ou ligando aqui.": { es: "La vista simple muestra menos cada vez; la completa lo muestra todo. Ninguna función desaparece: lo que la simple oculta se alcanza cambiando de vista o activándolo aquí." },
+  "Vista com que cada pessoa começa": { es: "Vista con la que empieza cada persona" },
+  "Seções da ficha que a vista simples mostra": { es: "Secciones de la ficha que muestra la vista simple" },
+  "Salvar vista do Inbox": { es: "Guardar vista del Inbox" },
+  "Etiquetas internas do bot (ficam fora das listas na vista simples)": { es: "Etiquetas internas del bot (quedan fuera de las listas en la vista simple)" },
+  "Separe por vírgula. Termine com * para valer por prefixo: bc-* esconde bc-saludo-enviado.": { es: "Sepáralas con coma. Termina con * para que valga por prefijo: bc-* oculta bc-saludo-enviado." },
+  "Meu dia": { es: "Mi día" },
+  "Tudo": { es: "Todo" },
+  "Por cair": { es: "Por caer" },
+  "compromissos": { es: "compromisos" },
+  "responderam": { es: "respondieron" },
+  "por cair": { es: "por caer" },
+  "Seções de Meu dia": { es: "Secciones de Mi día" },
+  "Não foi possível carregar tudo. Tente de novo em instantes.": { es: "No se pudo cargar todo. Inténtalo de nuevo en unos instantes." },
+  "Nada combinado para hoje.": { es: "Nada acordado para hoy." },
+  "Ninguém esperando resposta sua.": { es: "Nadie esperando respuesta tuya." },
+  "Nenhuma conversa esfriando.": { es: "Ninguna conversación enfriándose." },
+  "Ver tarefa": { es: "Ver tarea" },
+  "Escrever": { es: "Escribir" },
+  "Sem contato há": { es: "Sin contacto hace" },
+  "Atenção do dia": { es: "Atención del día" },
+  "O que fazer hoje: tarefas do dia, clientes que responderam e conversas por cair.": { es: "Qué hacer hoy: tareas del día, clientes que respondieron y conversaciones por caer." },
+  "Notas": { es: "Notas" },
+  "Confirme a presença no compromisso": {
+    es: "Confirma la asistencia a la cita",
+  },
+  "A recuperação precisa de uma decisão da equipe": {
+    es: "La recuperación necesita una decisión del equipo",
+  },
+  "Uma proposta venceu sem decisão": {
+    es: "Una propuesta venció sin decisión",
   },
   "Uma tarefa venceu sem conclusão": {
     es: "Una tarea venció sin terminarse",

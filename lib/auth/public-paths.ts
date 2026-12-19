@@ -44,6 +44,9 @@ export const PUBLIC_PATHS: RegExp[] = [
   /^\/500$/,
   /^\/503$/,
   /^\/api\/v1\/health$/,
+  // Fork: probe de vida para plataformas de hospedagem (ex.: Nexode). Só diz
+  // que o processo responde — não lê banco, Redis nem WAHA (isso é o v1/health).
+  /^\/api\/health$/,
   /^\/api\/v1\/webhooks\//,
   /^\/api\/v1\/cron\//,
   // Landing page de captura de clique do Google Ads (migration 0306). Quem

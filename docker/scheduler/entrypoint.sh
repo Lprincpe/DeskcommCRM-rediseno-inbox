@@ -23,7 +23,7 @@ fi
 # `SCHEDULER_APP_ORIGIN` que o compose nunca repassava e nenhum template
 # documentava — controle decorativo, que é pior que controle nenhum: quem o
 # encontrasse no código o definiria no `.env` e não veria efeito.
-APP_ORIGIN="http://app:3000"
+APP_ORIGIN="${SCHEDULER_APP_ORIGIN:-http://app:3000}"  # Fork: hospedagem sem rede compose; sem a variável, igual ao original.
 
 # minuto|timeout|caminho — uma linha por cron. O caminho vai COMPLETO de
 # propósito: o literal `api/v1/cron/<rota>` é o contrato que

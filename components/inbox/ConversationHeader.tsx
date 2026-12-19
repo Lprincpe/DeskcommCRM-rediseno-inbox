@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
 import { useT } from "@/hooks/i18n/useT";
 import Link from "next/link";
+import { useVista } from "./vista-context";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -59,7 +60,6 @@ import { rotuloParaAEquipe } from "@/lib/contacts/rotulo-do-contato";
 import { phoneForDisplay } from "@/lib/channels/phone-variants";
 import { useEnderecoDaResposta } from "@/hooks/inbox/useEnderecoDaResposta";
 import { rotuloDoCanalDaConversa } from "@/lib/channels/estado";
-import { conversaSemMensagemDireta } from "@/lib/inbox/travas-do-composer";
 
 interface Props {
   conversation: ConversationWithContact;
@@ -141,6 +141,20 @@ function haDialogoAberto(): boolean {
   return document.querySelector('[role="dialog"], [role="alertdialog"]') !== null;
 }
 
+/** Celular deitado (altura curta): a barra do chat guarda só o essencial e o resto vai ao menu ⋯. */
+function useAlturaCurta(): boolean {
+  return useSyncExternalStore(
+    (aoMudar) => {
+      if (typeof window === "undefined" || !window.matchMedia) return () => {};
+      const mq = window.matchMedia("(max-height: 600px)");
+      mq.addEventListener("change", aoMudar);
+      return () => mq.removeEventListener("change", aoMudar);
+    },
+    () => (typeof window !== "undefined" && !!window.matchMedia ? window.matchMedia("(max-height: 600px)").matches : false),
+    () => false,
+  );
+}
+
 export function ConversationHeader({
   conversation,
   onAbrirConversa,
@@ -164,6 +178,13 @@ export function ConversationHeader({
   // atendendo em instalação que nunca configurou agente nenhum.
   const automaticoDaOrg = useAutomaticoAtivo();
   const [reassignOpen, setReassignOpen] = useState(false);
+  // Vista simples (fork): a barra guarda só a ação principal; Transferir, Fechar e
+  // Reabrir passam para o menu ⋯, com o MESMO gesto. Na completa, tudo como antes.
+  const { vista } = useVista();
+  const vistaSimples = vista === "simples";
+  const alturaCurta = useAlturaCurta();
+  // Vista simples OU celular deitado: Transferir/Fechar/Reabrir (e a lupa) saem da barra e vão ao menu ⋯.
+  const acoesNoMenu = vistaSimples || alturaCurta;
   const [confirmFecharOpen, setConfirmFecharOpen] = useState(false);
   /**
    * A ESCOLHA AO FECHAR (#3313, item 1), e ela começa MARCADA em "devolver".
@@ -390,9 +411,7 @@ export function ConversationHeader({
    * ninguém pediu para reabrir. Oferecer uma ação que não deveria acontecer é
    * pior que não oferecer nenhuma.
    */
-  // Conversa sem mensagem direta (comentário do YouTube) não volta ao
-  // automático: a IA não tem por onde responder ali.
-  const podeDevolver = travaVigente && !conversaSemMensagemDireta(conversation);
+  const podeDevolver = travaVigente;
   /**
    * PAUSAR só aparece quando pausar é um gesto DIFERENTE de assumir.
    *
@@ -453,7 +472,7 @@ export function ConversationHeader({
     // fileira que rola na horizontal — a mesma régua de não esconder ação, sem
     // pagar em altura. `py-2` pelo mesmo motivo: cada pixel de altura ali é
     // tirado da conversa.
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-3 py-2 md:gap-3 md:px-4 md:py-3">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-3 py-2 md:gap-3 md:px-4 md:py-3 [@media(max-height:600px)]:py-1 [@media(max-height:600px)]:md:py-1">
       {/* FAIXA DA CARTEIRA (#2591, regra 2): "este cliente pertence à carteira de
           A". `w-full` a põe numa linha própria acima da identidade, sem disputar
           espaço com a barra de ações — a faixa só existe quando o dono é OUTRA
@@ -468,11 +487,6 @@ export function ConversationHeader({
           <Badge variant="outline" className="h-4 shrink-0 px-1.5 text-[10px]">
             {t(STATUS_LABEL[status] ?? status)}
           </Badge>
-          {conversation.metadata?.origem_da_conversa === "comentario_do_youtube" && (
-            <Badge variant="outline" className="h-4 shrink-0 px-1.5 text-[10px]">
-              {t("Comentário público do YouTube")}
-            </Badge>
-          )}
           {/* Ao lado do estado, não escondido num painel: a pergunta "dá para
               escrever agora?" se faz ANTES de digitar, não depois de receber um
               `failed` com um código de cinco dígitos. */}
@@ -525,7 +539,7 @@ export function ConversationHeader({
         {phone && (
           // No celular o telefone sai: cada linha do cabeçalho é altura tirada
           // do fio, e o número continua na Ficha.
-          <p className="mt-0.5 flex min-w-0 items-center gap-1 truncate text-xs text-muted-foreground max-md:hidden">
+          <p className="mt-0.5 flex min-w-0 items-center gap-1 truncate text-xs text-muted-foreground max-md:hidden [@media(max-height:600px)]:hidden">
             <Phone size={11} weight="regular" aria-hidden /> {phone}
           </p>
         )}
@@ -539,7 +553,7 @@ export function ConversationHeader({
           // inteiro: o `title` é onde ele continua legível quando o corte
           // acontece.
           <p
-            className="mt-0.5 min-w-0 truncate text-xs text-muted-foreground max-md:hidden"
+            className="mt-0.5 min-w-0 truncate text-xs text-muted-foreground max-md:hidden [@media(max-height:600px)]:hidden"
             data-testid="resposta-sai-por"
             title={`${t("A resposta sai por:")} ${phoneForDisplay(endereco.phone_number)}`}
           >
@@ -560,13 +574,13 @@ export function ConversationHeader({
           máscara apaga a borda direita para dizer que a fileira rola, e o `pr-8`
           deixa o último botão fora da máscara quando rolado até o fim. Tudo
           `max-md:` — no computador encolher a janela não é teclado. */}
-      <div className="flex min-w-0 flex-col items-end gap-1 max-md:w-full max-md:items-stretch max-md:group-data-[teclado-aberto]/conversa:hidden">
-      <div className="flex min-w-0 flex-wrap items-center gap-1.5 max-md:flex-nowrap max-md:overflow-x-auto max-md:pb-1 max-md:pr-8 max-md:[&>*]:shrink-0 max-md:[mask-image:linear-gradient(to_right,black_calc(100%_-_2rem),transparent)]">
+      <div className="flex min-w-0 flex-col items-end gap-1 [@media(max-height:600px)]:w-full [@media(max-height:600px)]:items-stretch max-md:w-full max-md:items-stretch max-md:group-data-[teclado-aberto]/conversa:hidden">
+      <div data-testid="barra-de-acoes-do-chat" className="flex min-w-0 flex-wrap items-center gap-1.5 [@media(max-height:600px)]:flex-nowrap [@media(max-height:600px)]:overflow-x-auto [@media(max-height:600px)]:[&>*]:shrink-0 max-md:flex-nowrap max-md:overflow-x-auto max-md:pb-1 max-md:pr-8 max-md:[&>*]:shrink-0 max-md:[mask-image:linear-gradient(to_right,black_calc(100%_-_2rem),transparent)]">
         {/* Primeira da barra e sem rótulo escrito: é ferramenta de LEITURA, não
             ação de atendimento, e não muda de lugar com o estado da conversa.
             Só o ícone porque a barra já quebrou a caixa útil em 1280px uma vez
             (ver o comentário do interruptor abaixo). */}
-        {onBuscar && (
+        {onBuscar && !alturaCurta && (
           <Button
             ref={botaoBuscaRef}
             size="sm"
@@ -681,7 +695,7 @@ export function ConversationHeader({
             {retomar.isPending ? t("Devolvendo...") : t("Devolver ao automático")}
           </Button>
         )}
-        {!encerrada && (
+        {!encerrada && !acoesNoMenu && (
           <Button
             size="sm"
             variant="outline"
@@ -697,7 +711,7 @@ export function ConversationHeader({
             {t("Transferir")}
           </Button>
         )}
-        {!encerrada && (
+        {!encerrada && !acoesNoMenu && (
           <Button
             size="sm"
             variant="outline"
@@ -716,7 +730,7 @@ export function ConversationHeader({
             {t("Fechar")}
           </Button>
         )}
-        {encerrada && <Button size="sm" variant="outline" data-testid="acao-reabrir" disabled={reopen.isPending}
+        {encerrada && !acoesNoMenu && <Button size="sm" variant="outline" data-testid="acao-reabrir" disabled={reopen.isPending}
           // GUIA CURTA (#3003): o par de "Fechar" precisa da mesma clareza — o
           // rótulo não diz que a conversa volta a ser atendida.
           title={t("Reabre o atendimento desta conversa, que estava encerrada.")}
@@ -737,23 +751,6 @@ export function ConversationHeader({
             coluna está à vista. O invólucro carrega as classes de exibição
             porque `hidden` e `inline-flex` disputam a mesma propriedade e a
             ordem no CSS compilado não é a ordem escrita aqui. */}
-        {onAbrirFicha && (
-          <div className="hidden md:block xl:hidden">
-            <Button
-              size="sm"
-              variant="outline"
-              className="gap-1 px-2"
-              data-testid="acao-abrir-ficha"
-              title={t("Ficha do contato")}
-              aria-haspopup="dialog"
-              aria-expanded={fichaAberta ?? false}
-              onClick={(e) => onAbrirFicha(e.currentTarget)}
-            >
-              <IdentificationCard size={16} aria-hidden />
-              {t("Ficha")}
-            </Button>
-          </div>
-        )}
         {/* ─── O MENU ⋯ (#3003): o que NÃO é do dia a dia ──────────────────────
             A issue relata a confusão de quem está começando: a barra oferecia
             doze controles ao mesmo tempo e nenhum deles respondia "o que
@@ -787,7 +784,61 @@ export function ConversationHeader({
               <DotsThree size={16} weight="bold" aria-hidden />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-64" data-testid="menu-de-acoes-conteudo">
+          <DropdownMenuContent
+            // Celular deitado: abre à ESQUERDA do botão, dentro da tela, com altura máxima
+            // (a do espaço livre) e rolagem por dentro — Transferir, Fechar e Reservar
+            // serviço ficam alcançáveis. Nas outras telas, o de sempre.
+            side={alturaCurta ? "left" : "bottom"}
+            align={alturaCurta ? "start" : "end"}
+            collisionPadding={8}
+            className={alturaCurta ? "w-52 max-h-[calc(100dvh-1rem)]" : "w-64"}
+            data-testid="menu-de-acoes-conteudo"
+          >
+            {/* VISTA SIMPLES (fork): as três ações que saíram da barra, no menu, com
+                o mesmo gesto e os mesmos `data-testid` com sufixo `-menu`. */}
+            {alturaCurta && onBuscar && (
+              <DropdownMenuItem data-testid="buscar-na-conversa-menu" onSelect={() => onBuscar()}>
+                {t("Buscar nesta conversa")}
+              </DropdownMenuItem>
+            )}
+            {acoesNoMenu && !encerrada && (
+              <>
+                <DropdownMenuItem
+                  data-testid="acao-transferir-menu"
+                  title={t("Passa esta conversa para outro atendente. Se houver outro número conectado, dá para continuar o atendimento por ele.")}
+                  onSelect={() => setReassignOpen(true)}
+                >
+                  {t("Transferir")}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  data-testid="acao-fechar-menu"
+                  disabled={close.isPending}
+                  title={t("Encerra o atendimento. Depois você pode reabrir a conversa.")}
+                  onSelect={() => {
+                    setDevolverAoFechar(true);
+                    setConfirmFecharOpen(true);
+                  }}
+                >
+                  {t("Fechar")}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+              </>
+            )}
+            {acoesNoMenu && encerrada && (
+              <>
+                <DropdownMenuItem
+                  data-testid="acao-reabrir-menu"
+                  disabled={reopen.isPending}
+                  title={t("Reabre o atendimento desta conversa, que estava encerrada.")}
+                  onSelect={() =>
+                    reopen.mutate({ conversation_id: conversation.id, expected_revision: conversation.service_revision })
+                  }
+                >
+                  {t("Reabrir")}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+              </>
+            )}
             {/* Por onde entrar em contato com a pessoa. Era `xl:hidden` na barra
                 porque a partir de 1280px o painel de CRM tem um "Ver contato"
                 próprio; dentro do menu a duplicata não custa fileira nenhuma,
@@ -992,6 +1043,26 @@ export function ConversationHeader({
             )}
           </DropdownMenuContent>
         </DropdownMenu>
+        {onAbrirFicha && (
+          <div className="hidden md:block xl:hidden">
+            <Button
+              size="sm"
+              variant="outline"
+              // Celular deitado: só o ícone, 40 px, no fim da barra. Nas demais larguras
+              // (tablet em pé, laptop estreito) segue com o texto "Ficha".
+              className={alturaCurta ? "size-10 px-0" : "gap-1 px-2"}
+              data-testid="acao-abrir-ficha"
+              title={t("Ficha do contato")}
+              aria-label={alturaCurta ? t("Ficha do contato") : undefined}
+              aria-haspopup="dialog"
+              aria-expanded={fichaAberta ?? false}
+              onClick={(e) => onAbrirFicha(e.currentTarget)}
+            >
+              <IdentificationCard size={16} aria-hidden />
+              {!alturaCurta && t("Ficha")}
+            </Button>
+          </div>
+        )}
       </div>
         {/* O aviso pertence à operação automática. Abaixo da barra ele não
             alarga a ficha do contato nem muda a posição dos botões.
