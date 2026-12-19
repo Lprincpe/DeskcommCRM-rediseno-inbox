@@ -45,7 +45,7 @@ export const PUBLIC_PATHS: RegExp[] = [
   /^\/503$/,
   /^\/api\/v1\/health$/,
   // Fork: probe de vida para plataformas de hospedagem (ex.: Nexode). Só diz
-  // que o processo responde — não lê banco, Redis nem WAHA (isso é o v1/health).
+  // que o processo responde — não lê banco, Redis nem o canal de mensagens (isso é o v1/health).
   /^\/api\/health$/,
   /^\/api\/v1\/webhooks\//,
   /^\/api\/v1\/cron\//,
