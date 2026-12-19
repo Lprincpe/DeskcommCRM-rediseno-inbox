@@ -31,6 +31,7 @@ import * as path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 
 import { expect, test } from "./helpers/test";
+import { abrirAbaDoBloco } from "./helpers/abas-do-contato";
 
 import { carregarEnvLocal } from "../../scripts/lib/env-de-teste";
 import { lerCreds, loginComoDono } from "./helpers/login-admin";
@@ -255,9 +256,7 @@ test.describe("Hotelaria: instalar, ligar, cadastrar o hotel e receber a reserva
     conversaId = (conversa as { id: string }).id;
 
     await page.goto(`/app/inbox/${conversaId}`);
-    const abas = page.getByTestId("inbox-abas-do-contato");
-    await expect(abas).toBeVisible({ timeout: 60_000 });
-    await abas.getByRole("tab", { name: "Negócio" }).click();
+    await abrirAbaDoBloco(page, "hospedagem" as never);
     const bloco = page.locator('[data-modulo="hospedagem"] [data-testid="hospedagem-do-contato"]');
     await expect(bloco, "o bloco Hospedagem não mostra o hotel").toContainText(HOTEL, { timeout: 30_000 });
     await expect(bloco).toContainText("Reserva confirmada em");

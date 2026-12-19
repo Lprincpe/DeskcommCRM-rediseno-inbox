@@ -14,6 +14,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 
 import { expect, test } from "./helpers/test";
+import { expandirPainelDoContato } from "./helpers/abas-do-contato";
 import { abreConversa, admin, captura, creds, insere, login, registra, type Creds } from "./qa-l12-comum";
 
 const SUFIXO = `${Date.now()}`.slice(-7);
@@ -114,6 +115,7 @@ test.describe("Etapa do negócio pela conversa", () => {
     await abreConversa(page, conversaId);
     await expect(page.getByText(`Cliente Etapa ${SUFIXO}`).first()).toBeVisible({ timeout: 60_000 });
 
+    await expandirPainelDoContato(page);
     const bloco = page.locator('[data-testid="inbox-etapa-do-negocio"]');
     await expect(bloco).toBeVisible({ timeout: 30_000 });
     const seletor = bloco.getByTestId("inbox-etapa-select");
