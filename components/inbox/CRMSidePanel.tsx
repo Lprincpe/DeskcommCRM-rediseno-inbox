@@ -1569,48 +1569,9 @@ export function CRMSidePanel({
    * esconder "Sobre a empresa" faria o "Novo negócio" parar de abrir qualquer
    * coisa — defeito que só apareceria na lateral de quem configurou.
    */
-  const conteudo: Record<IdModuloDaLateral, ReactNode> = {
-    contato: (
-      <section data-testid="inbox-contato">
-        <h3 className="text-xs font-semibold text-text">
-          {t("Contato")}
-        </h3>
-        <Card className="mt-2 space-y-2 p-3 text-sm">
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Nome longo sem espaço (#6269): o aside não rola mais para o lado,
-                então o nome trunca com reticências e o `title` guarda o inteiro. */}
-            <div className="min-w-0 truncate font-medium" title={displayName}>
-              {displayName}
-            </div>
-            {/*
-              O TIPO DO CONTATO (issue 3005, fatia 1): lido da COLUNA
-              (`contacts.contact_type`, migration 0763), nunca da etiqueta
-              `fornecedor` — mesma régua do selo "Pessoal" da ficha: remover a
-              tag não pode apagar o que o banco diz. Só o fornecedor ganha selo
-              porque cliente é o padrão; um selo em toda conversa não informa nada.
-            */}
-            {contact?.contact_type === "fornecedor" && (
-              <Badge variant="secondary">{t("Fornecedor")}</Badge>
-            )}
-            {summaryContactId === contactId && recusaDeOfertas === "sem_interesse" && (
-              <Badge variant="secondary">{t("Sem interesse em ofertas")}</Badge>
-            )}
-          </div>
-          {contact?.phone_number && (
-            <div className="text-xs text-muted-foreground">{phoneForDisplay(contact.phone_number)}</div>
-          )}
-          {/*
-            OS ATALHOS DO CARD (#3487), logo abaixo do telefone — que é o dado
-            que eles usam. `tel:` aqui é o caso (a) da issue: um clique disca no
-            softphone do PABX, em vez de copiar o número e colar. Sem atalho
-            configurado no funil, nada aparece; o espaçamento da `Card` não muda.
-          */}
-          <AtalhosDoNegocio
-            atalhos={negocioAtivo?.atalhos}
-            lead={negocioAtivo}
-            contactId={contactId}
-          />
-          <div className="flex flex-wrap gap-2 pt-1">
+  // As ações frequentes ficam à vista, acima das seções que abrem e fecham.
+  const acoesRapidas = (
+          <div className="flex flex-wrap gap-2 " data-testid="inbox-acoes-rapidas">
             {contactId&&conversation?<Link className="underline" href={`/app/agenda?contato=${contactId}&conversa=${conversation.id}`}>{t("Marcar compromisso")}</Link>:null}
             <Button
               size="sm"
@@ -1654,6 +1615,49 @@ export function CRMSidePanel({
               </Button>
             )}
           </div>
+  );
+
+  const conteudo: Record<IdModuloDaLateral, ReactNode> = {
+    contato: (
+      <section data-testid="inbox-contato">
+        <h3 className="text-xs font-semibold text-text">
+          {t("Contato")}
+        </h3>
+        <Card className="mt-2 space-y-2 p-3 text-sm">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Nome longo sem espaço (#6269): o aside não rola mais para o lado,
+                então o nome trunca com reticências e o `title` guarda o inteiro. */}
+            <div className="min-w-0 truncate font-medium" title={displayName}>
+              {displayName}
+            </div>
+            {/*
+              O TIPO DO CONTATO (issue 3005, fatia 1): lido da COLUNA
+              (`contacts.contact_type`, migration 0763), nunca da etiqueta
+              `fornecedor` — mesma régua do selo "Pessoal" da ficha: remover a
+              tag não pode apagar o que o banco diz. Só o fornecedor ganha selo
+              porque cliente é o padrão; um selo em toda conversa não informa nada.
+            */}
+            {contact?.contact_type === "fornecedor" && (
+              <Badge variant="secondary">{t("Fornecedor")}</Badge>
+            )}
+            {summaryContactId === contactId && recusaDeOfertas === "sem_interesse" && (
+              <Badge variant="secondary">{t("Sem interesse em ofertas")}</Badge>
+            )}
+          </div>
+          {contact?.phone_number && (
+            <div className="text-xs text-muted-foreground">{phoneForDisplay(contact.phone_number)}</div>
+          )}
+          {/*
+            OS ATALHOS DO CARD (#3487), logo abaixo do telefone — que é o dado
+            que eles usam. `tel:` aqui é o caso (a) da issue: um clique disca no
+            softphone do PABX, em vez de copiar o número e colar. Sem atalho
+            configurado no funil, nada aparece; o espaçamento da `Card` não muda.
+          */}
+          <AtalhosDoNegocio
+            atalhos={negocioAtivo?.atalhos}
+            lead={negocioAtivo}
+            contactId={contactId}
+          />
         </Card>
       </section>
     ),
@@ -2158,13 +2162,16 @@ export function CRMSidePanel({
         modulos={modulos}
         conteudo={conteudo}
         destaque={
-          negocioAtivo ? (
+          <>
+          {negocioAtivo ? (
             <NegocioEmDestaque
               lead={negocioAtivo}
               moeda={activeOrg?.currency ?? MOEDA_PADRAO}
               onMovido={recarregar}
             />
-          ) : null
+          ) : null}
+          {acoesRapidas}
+          </>
         }
       />
 

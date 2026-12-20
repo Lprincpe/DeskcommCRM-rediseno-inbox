@@ -43,7 +43,7 @@ interface Props {
 export function PainelDoContatoDesplegables({ topo, identidade, aviso, modulos, conteudo, destaque }: Props) {
   const t = useT();
   const { vista, setVista, secoes } = useVista();
-  const [abertas, setAbertas] = useState<ReadonlySet<SecaoDaFicha>>(() => new Set<SecaoDaFicha>(["negocio"]));
+  const [abertas, setAbertas] = useState<ReadonlySet<SecaoDaFicha>>(() => new Set<SecaoDaFicha>(["negocio", "etiquetas"]));
 
   const visiveis = modulos.filter((m) => m.visivel);
   const noTopo = visiveis.filter((m) => SECAO_DO_BLOCO[m.id] === "topo");

@@ -261,12 +261,6 @@ describe("ficha em desplegables — vista completa", () => {
       el.getAttribute("data-modulo"),
     );
     expect(blocos).toEqual(["tags"]);
-    // O desplegable "Etiquetas do bot" nasce fechado: abre antes de olhar dentro.
-    await userEvent.setup().click(
-      within(screen.getByTestId("inbox-desplegables-do-contato")).getByRole("button", {
-        name: "Etiquetas do bot",
-      }),
-    );
     const bloco = document.querySelector<HTMLElement>('[data-modulo="tags"]')!;
     expect(within(bloco).getByText("Do contato")).toBeInTheDocument();
     expect(within(bloco).getByText("Desta conversa")).toBeInTheDocument();
