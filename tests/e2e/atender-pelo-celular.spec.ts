@@ -9,6 +9,7 @@ import { test, expect, type Page, type Request as PedidoDeRede, type Response as
 
 import { credenciaisSupabaseDeTeste } from "../../scripts/lib/env-de-teste";
 import { provarTranscricaoOpenRouter } from "./helpers/openrouter-stt-real";
+import { abrirAbaDoBloco } from "./helpers/abas-do-contato";
 
 /**
  * ATENDER PELO CELULAR — F2 da ADR-0006, pela tela, como o atendente faz.
@@ -304,6 +305,7 @@ test.describe("atender pelo celular", () => {
 
     await page.getByRole("button", { name: "Ficha", exact: true }).tap();
     const ficha = page.getByRole("dialog");
+    await abrirAbaDoBloco(page, "leads");
     await expect(ficha.getByRole("button", { name: "Novo negócio", exact: true })).toBeVisible({ timeout: 20_000 });
     await ficha.getByRole("button", { name: "Tags do contato", exact: true }).tap();
     await expect(ficha.getByPlaceholder("Nova tag…").first()).toBeVisible();
