@@ -158,7 +158,7 @@ export function IdiomaProvider({
   useEffect(() => {
     const traduzirTitulo = () => {
       const [tela = "", ...resto] = document.title.split(" · ");
-      const novo = [traduzir(tela, idioma), ...resto].join(" · ");
+      const novo = [TITULOS[tela]?.(idioma) ?? tela, ...resto].join(" · ");
       if (novo !== document.title) document.title = novo;
     };
     traduzirTitulo();
