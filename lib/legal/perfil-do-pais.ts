@@ -70,6 +70,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { HOLIDAYS_BR_ISO } from "@/lib/lgpd/holidays-br";
 import { HOLIDAYS_PT_ISO } from "@/lib/lgpd/holidays-pt";
+import { HOLIDAYS_PE_ISO } from "@/lib/lgpd/holidays-pe";
 
 /** ISO-3166 alpha-2, em maiúsculas. `null`/vazio na coluna significa Brasil. */
 export type CodigoDePais = string;
@@ -524,6 +525,66 @@ const PERFIL_PT: PerfilDoPais = {
 };
 
 /**
+ * PERU. Fonte: Ley 29733 e D.S. 016-2024-JUS, pesquisa feita por IA em 2026-12-22
+ * (sem advogado local, por isso `revisadaPorIa`). O DNI é validado só pela
+ * forma: não há fórmula oficial pública do dígito verificador. Os prazos da lei
+ * (10 dias; 20 no acesso) são mais largos que os do produto.
+ */
+const PERFIL_PE: PerfilDoPais = {
+  codigo: "PE",
+  nome: "Perú",
+  documento: {
+    rotulo: "DNI",
+    exemplo: "12345678",
+    regra: "DNI de 8 dígitos o carné de extranjería de 9 a 12 caracteres (solo se valida el formato)",
+    mensagemInvalido: "DNI inválido",
+    mensagemRepetido: "Ya existe un contacto con este documento.",
+    confereDigito: false,
+    apelidosDoCabecalho: ["dni", "documento", "carne_de_extranjeria"],
+    valida: (valor) => /^(\d{8}|[A-Za-z0-9]{9,12})$/.test(valor.trim()),
+    normaliza: (valor) => valor.trim().toUpperCase(),
+  },
+  empresa: { rotuloNomeLegal: "Razón social", rotuloNumero: "RUC" },
+  formulario: { usaCep: false, usaUf: false },
+  telefoneExemplo: "+51987654321",
+  idioma: "es-PE",
+  fusoDoSugerido: "America/Lima",
+  lei: {
+    nome: "Ley 29733",
+    numero: "Ley N.º 29733 y D.S. N.º 016-2024-JUS",
+    artigo: "art. 19",
+    revisada: true,
+    revisadaPorIa: true,
+    rotuloNoDocumento: "Derecho ejercido",
+  },
+  papel: {
+    controlador: "Titular del banco de datos personales",
+    encarregado: "Oficial de Datos Personales",
+  },
+  calendario: { feriados: HOLIDAYS_PE_ISO, rotulo: "feriados nacionales del Perú" },
+  padroesDePii: [
+    {
+      tipo: "telefonePE",
+      marcador: "[TELEFONE]",
+      fonte: "\\+51[\\s.-]?9\\d{2}[\\s.-]?\\d{3}[\\s.-]?\\d{3}",
+      naoCobre: "celular sem o `+51` e telefone fixo",
+    },
+    {
+      tipo: "ruc",
+      marcador: "[RUC]",
+      fonte: "\\b(?:10|15|20)\\d{9}\\b",
+      naoCobre: "RUC escrito com espaços ou pontos",
+    },
+    {
+      tipo: "dni",
+      marcador: "[DNI]",
+      fonte: "\\b\\d{8}\\b",
+      naoCobre: "carné de extranjería e DNI escrito com pontos",
+    },
+  ],
+};
+
+/**
  * O PERFIL GENÉRICO — para quem atende um país que ainda não tem perfil
  * próprio (issue #5285, saída 2).
  *
@@ -589,6 +650,7 @@ const PERFIL_GENERICO: PerfilDoPais = {
 export const PERFIS_DO_PAIS: Record<CodigoDePais, PerfilDoPais> = {
   BR: PERFIL_BR,
   PT: PERFIL_PT,
+  PE: PERFIL_PE,
   [PAIS_GENERICO]: PERFIL_GENERICO,
 };
 

@@ -81,6 +81,8 @@ async function marcaResolvida(): Promise<{
   return { linha, marca };
 }
 
+const idiomaDaInstalacao = (): string => process.env.APP_LOCALE || "pt-BR";
+
 /**
  * Metadata dinâmica (não `export const metadata`) para a marca ser lida em RUNTIME.
  * Constante seria resolvida durante o `next build`, e a imagem self-host — que é
@@ -98,13 +100,19 @@ async function marcaResolvida(): Promise<{
 export async function generateMetadata(): Promise<Metadata> {
   const { linha, marca } = await marcaResolvida();
   const { name } = marca;
+  // Instalação em espanhol (APP_LOCALE=es): o navegador decide o idioma da página pelo
+  // HTML que sai do servidor, e oferecia "traduzir do português".
+  const es = idiomaDaInstalacao().startsWith("es");
   return {
     title: {
-      default: `${name} — atendimento e vendas por WhatsApp com agentes de IA`,
+      default: es
+        ? `${name} — atención y ventas por WhatsApp con agentes de IA`
+        : `${name} — atendimento e vendas por WhatsApp com agentes de IA`,
       template: `%s · ${name}`,
     },
-    description:
-      "Centralize o atendimento por WhatsApp num funil só. Agentes de IA resolvem o que dá pra resolver e passam para o time humano o que importa — com tudo registrado. Multi-tenant, LGPD-nativo, feito para operações brasileiras.",
+    description: es
+      ? "Centraliza la atención por WhatsApp en un solo embudo. Los agentes de IA resuelven lo que se puede y pasan al equipo lo que importa, con todo registrado."
+      : "Centralize o atendimento por WhatsApp num funil só. Agentes de IA resolvem o que dá pra resolver e passam para o time humano o que importa — com tudo registrado. Multi-tenant, LGPD-nativo, feito para operações brasileiras.",
     applicationName: name,
     authors: [{ name }],
     keywords: ["CRM", "atendimento", "WhatsApp", "IA conversacional", "LGPD", "multi-tenant"],
@@ -338,7 +346,7 @@ async function MarcaDosClientComponents({ children }: { children: React.ReactNod
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
-      lang="pt-BR"
+      lang={idiomaDaInstalacao()}
       data-theme="light"
       suppressHydrationWarning
       // As famílias da tela Aparência só DECLARAM custom properties aqui
