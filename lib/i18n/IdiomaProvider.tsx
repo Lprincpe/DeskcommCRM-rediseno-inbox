@@ -76,6 +76,41 @@ export function idiomaAtual(): Idioma {
   return idiomaFora;
 }
 
+// TÃ­tulos das abas: cada um com a chave literal, para o guarda de traduÃ§Ã£o enxergar.
+const TITULOS: Readonly<Record<string, (i: Idioma) => string>> = {
+  "Análise": (i) => traduzir("Análise", i),
+  "Aparência": (i) => traduzir("Aparência", i),
+  "Atividades": (i) => traduzir("Atividades", i),
+  "Atualização do sistema": (i) => traduzir("Atualização do sistema", i),
+  "Aviso no WhatsApp": (i) => traduzir("Aviso no WhatsApp", i),
+  "Campanhas": (i) => traduzir("Campanhas", i),
+  "Conexões": (i) => traduzir("Conexões", i),
+  "Configurações": (i) => traduzir("Configurações", i),
+  "Contatos": (i) => traduzir("Contatos", i),
+  "Conversas e vendas": (i) => traduzir("Conversas e vendas", i),
+  "Conversões": (i) => traduzir("Conversões", i),
+  "Desempenho": (i) => traduzir("Desempenho", i),
+  "Equipe": (i) => traduzir("Equipe", i),
+  "Extensões": (i) => traduzir("Extensões", i),
+  "Funis": (i) => traduzir("Funis", i),
+  "Leads por origem": (i) => traduzir("Leads por origem", i),
+  "Marca": (i) => traduzir("Marca", i),
+  "Materiais da empresa": (i) => traduzir("Materiais da empresa", i),
+  "Meta de vendas": (i) => traduzir("Meta de vendas", i),
+  "Painel de atendimento": (i) => traduzir("Painel de atendimento", i),
+  "Planos de tarefa": (i) => traduzir("Planos de tarefa", i),
+  "Produtos": (i) => traduzir("Produtos", i),
+  "Propostas": (i) => traduzir("Propostas", i),
+  "Prospecção": (i) => traduzir("Prospecção", i),
+  "Recursos opcionais": (i) => traduzir("Recursos opcionais", i),
+  "Respostas rápidas": (i) => traduzir("Respostas rápidas", i),
+  "Servidor MCP externo": (i) => traduzir("Servidor MCP externo", i),
+  "Serviços": (i) => traduzir("Serviços", i),
+  "Tarefas": (i) => traduzir("Tarefas", i),
+  "Tipos de link do contato": (i) => traduzir("Tipos de link do contato", i),
+  "Vendas": (i) => traduzir("Vendas", i),
+};
+
 export function IdiomaProvider({
   locale,
   children,
