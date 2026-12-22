@@ -183,15 +183,15 @@ export const REGUA_DO_PRODUTO: Regua = {
     base: [
       {
         chave: "--color-bg",
-        hex: "#0b0b0a",
+        hex: "#161510",
       },
       {
         chave: "--color-surface",
-        hex: "#121210",
+        hex: "#1d1c17",
       },
       {
         chave: "--color-surface-elevated",
-        hex: "#1c1c18",
+        hex: "#272620",
       },
     ],
     tingidas: [
