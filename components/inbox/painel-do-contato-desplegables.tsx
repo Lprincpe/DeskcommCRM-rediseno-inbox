@@ -66,7 +66,7 @@ export function PainelDoContatoDesplegables({ topo, identidade, aviso, modulos, 
     <>
       <div
         data-testid="inbox-topo-do-contato"
-        className="sticky top-0 z-10 -mx-4 -mt-4 flex shrink-0 flex-col gap-2 border-b border-border bg-background px-4 pt-1 pb-2"
+        className="sticky -top-4 z-10 -mx-4 -mt-4 flex shrink-0 flex-col gap-2 border-b border-border bg-background px-4 pt-1 pb-2"
       >
         {topo}
         {identidade}

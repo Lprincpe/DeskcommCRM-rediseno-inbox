@@ -212,7 +212,7 @@ export function ActivityReportClient() {
                 {tipos.map((tp: LinhaDeTipo) => (
                   <LinhaComBarra
                     key={tp.type}
-                    nome={tp.rotulo}
+                    nome={t(tp.rotulo)}
                     quantidade={tp.quantidade}
                     fatia={tp.fatia}
                   />
@@ -236,7 +236,7 @@ export function ActivityReportClient() {
                       {quandoLegivel(i.quando, "pt-BR")}
                     </span>
                     <MarcadorDeAtor forma={i.atorForma} />
-                    <span className="font-medium">{i.rotulo}</span>
+                    <span className="font-medium">{t(i.rotulo)}</span>
                     <span className="text-xs text-muted-foreground">{i.atorNome}</span>
                     {/* O "e daí" da linha: daqui se chega ao negócio. Um
                         relatório que só lista é decorativo. */}
@@ -253,7 +253,7 @@ export function ActivityReportClient() {
                     )}
                     {i.motivo && (
                       <span className="w-full text-xs text-muted-foreground max-md:wrap-anywhere md:truncate">
-                        {i.motivo}
+                        {t(i.motivo)}
                       </span>
                     )}
                   </li>

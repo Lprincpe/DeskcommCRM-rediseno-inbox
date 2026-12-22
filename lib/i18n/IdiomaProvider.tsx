@@ -118,6 +118,20 @@ export function IdiomaProvider({
     };
   }, [idioma]);
 
+  // O título da aba vem do `metadata` de cada página, em português: traduz a parte
+  // antes de " · " sempre que ele muda (a tradução não é chave, então não repete).
+  useEffect(() => {
+    const traduzirTitulo = () => {
+      const [tela = "", ...resto] = document.title.split(" · ");
+      const novo = [traduzir(tela, idioma), ...resto].join(" · ");
+      if (novo !== document.title) document.title = novo;
+    };
+    traduzirTitulo();
+    const observador = new MutationObserver(traduzirTitulo);
+    observador.observe(document.head, { subtree: true, childList: true, characterData: true });
+    return () => observador.disconnect();
+  }, [idioma]);
+
   const valor = useMemo(() => ({ idioma, aplicar }), [idioma, aplicar]);
   return (
     <Ctx.Provider value={valor}>
