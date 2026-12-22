@@ -1733,3 +1733,10 @@
     line-height: 1.25rem;
   }
 }
+
+/* A letra maior da vista legível não cabe no h-4 do chip: a etiqueta saía cortada ao meio. */
+.vista-legivel [data-testid="faixa-de-etiquetas"] > * {
+  height: 1.375rem;
+  padding-block: 0;
+  line-height: 1.25rem;
+}
