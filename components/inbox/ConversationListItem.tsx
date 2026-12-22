@@ -1,5 +1,6 @@
 "use client";
 
+import { useNaTela } from "@/hooks/ui/useNaTela";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
@@ -261,6 +262,7 @@ export function ConversationListItem({
   const coresDasEtiquetas = useCoresDasEtiquetas();
   // Vista simples (fork): as etiquetas internas do bot ficam fora da lista. Seguem
   // na ficha e na vista completa.
+  const [refDaFoto, fotoNaTela] = useNaTela();
   const { vista, etiquetasInternas } = useVista();
   const tags = ordenarEtiquetasDaLista(
     [...new Set([...(c?.tags ?? []), ...(conversation.tags ?? [])])].filter(
@@ -540,13 +542,13 @@ export function ConversationListItem({
       {isSelected && (
         <span className="absolute inset-y-0 left-0 w-0.5 bg-accent" aria-hidden />
       )}
-      <div className="relative shrink-0">
+      <div className="relative shrink-0" ref={refDaFoto}>
         <Avatar className="h-10 w-10 lg:h-9 lg:w-9">
           {/* Só monta a <img> quando existe arquivo: sem isso o browser pediria
               a rota para TODO contato da lista e levaria 404 em cada um sem
               foto — que é a maioria. O AvatarFallback do Radix já cobre o caso
               de a imagem não carregar, então as iniciais nunca somem. */}
-          {c?.avatar_storage_path && !c?.is_anonymized ? (
+          {fotoNaTela && c?.avatar_storage_path && !c?.is_anonymized ? (
             <AvatarImage
               src={`/api/v1/contacts/${c.id}/avatar`}
               alt=""
