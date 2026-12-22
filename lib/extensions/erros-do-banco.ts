@@ -54,6 +54,10 @@ export const SQL_ERRORS: Readonly<Record<string, { message: string; status: numb
     message: "Já existe conteúdo diferente para esta versão. Peça uma nova versão ao mantenedor.",
     status: 409,
   },
+  extension_permission_not_accepted: {
+    message: "A extensão pede permissões que a organização ainda não aceitou.",
+    status: 409,
+  },
   extension_permissions_changed: {
     message:
       "Esta versão pede portas diferentes das que a organização aceitou. Instale-a como extensão nova.",
