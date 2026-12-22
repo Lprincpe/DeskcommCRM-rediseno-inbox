@@ -421,9 +421,9 @@
 
 [data-theme="dark"] {
   /* Surfaces (dark — drawn) */
-  --color-bg: #161510;
-  --color-surface: #1d1c17;
-  --color-surface-elevated: #272620;
+  --color-bg: #0b0b0a;
+  --color-surface: #121210;
+  --color-surface-elevated: #1c1c18;
   --color-overlay: rgba(0, 0, 0, 0.55);
 
   /* Text (dark) */
