@@ -92,7 +92,9 @@ describe("perfil de Portugal (issue #1946)", () => {
     const porIa = Object.values(PERFIS_DO_PAIS)
       .filter((p) => p.lei?.revisadaPorIa)
       .map((p) => p.codigo);
-    expect(porIa).toEqual(["PT"]);
+    expect(porIa).toEqual(["PT", "PE"]);
+    // O Peru tem o próprio texto, para não herdar o de Portugal.
+    expect(perfilDoPais("PE").lei?.avisoDaRevisao).toContain("Ley N.º 29733");
     // O Brasil não ganha chave no data.json (o `foraDoBrasil` continua
     // devolvendo `{}`); o campo novo do PERFIL brasileiro existe desde a
     // issue #2344 e muda só o RÓTULO que o renderizador imprime: o art. 18 da

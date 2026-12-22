@@ -194,6 +194,8 @@ export interface LeiCitada {
    * declara isso a quem responde pelo documento (ver o cabeçalho).
    */
   revisadaPorIa?: true;
+  /** Texto próprio do aviso de revisão por IA; ausente = o aviso de Portugal. */
+  avisoDaRevisao?: string;
   /**
    * Como o documento de acesso rotula a citação.
    *
@@ -556,6 +558,8 @@ const PERFIL_PE: PerfilDoPais = {
     revisada: true,
     revisadaPorIa: true,
     rotuloNoDocumento: "Derecho ejercido",
+    avisoDaRevisao:
+      "La cita de la ley peruana (Ley N.º 29733) y la validación del documento fueron revisadas por IA, sin abogado. Pide que un abogado las confirme antes de usarlas en documentos para clientes.",
   },
   papel: {
     controlador: "Titular del banco de datos personales",
