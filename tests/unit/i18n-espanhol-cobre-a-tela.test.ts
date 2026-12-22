@@ -1411,6 +1411,13 @@ const COMO_CONSERTAR_DE_RUNTIME =
  */
 const CHAVE_DE_RUNTIME_CONGELADA: { arquivo: string; expressao: string; motivo: string }[] = [
   {
+    arquivo: "lib/i18n/IdiomaProvider.tsx",
+    expressao: "tela",
+    motivo:
+      "título da aba: o texto vem do `metadata` de cada página, escrito lá como literal; " +
+      "título sem tradução no dicionário fica como está",
+  },
+  {
     arquivo: "app/api/v1/agenda/horarios-livres/route.ts",
     expressao: "`O período não pode passar de ${MAXIMO_DE_DIAS} dias.`",
     motivo:
