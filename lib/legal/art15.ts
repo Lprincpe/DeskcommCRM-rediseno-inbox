@@ -88,7 +88,8 @@ export function art15DoControlador(settings: unknown): Art15DoControlador {
  * e derruba a página inteira, inclusive no Brasil.
  */
 export function alineasDoArt15Visiveis(pais: string | null): boolean {
-  return (pais ?? "BR") !== "BR";
+  // O art. 15.º é do RGPD: não vale para o Brasil nem para o Peru.
+  return !["BR", "PE"].includes(pais ?? "BR");
 }
 
 /** O que o relatório imprime onde o responsável deixou a alínea em branco. */

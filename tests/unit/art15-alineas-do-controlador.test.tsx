@@ -194,6 +194,7 @@ describe("o cartão de Configurações › Empresa", () => {
     expect(alineasDoArt15Visiveis("PT")).toBe(true);
     expect(alineasDoArt15Visiveis("ES")).toBe(true);
     expect(alineasDoArt15Visiveis("BR")).toBe(false);
+    expect(alineasDoArt15Visiveis("PE")).toBe(false);
     // `null` de país É Brasil (migration 0277) — a mesma convenção do seletor.
     expect(alineasDoArt15Visiveis(null)).toBe(false);
   });
