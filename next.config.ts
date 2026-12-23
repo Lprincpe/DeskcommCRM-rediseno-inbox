@@ -127,6 +127,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // typedRoutes moved out of experimental in Next 15.5+
   typedRoutes: true,
+  // O Next injeta polyfills (Array.at, Object.hasOwn…) que todo navegador que ele
+  // suporta já tem: 14 KB a mais baixados e executados a cada visita.
+  turbopack: {
+    resolveAlias: { "../build/polyfills/polyfill-module": "./lib/sem-polyfills.js" },
+  },
   experimental: {
     optimizePackageImports: ["@phosphor-icons/react", "lucide-react", "date-fns"],
     // O proxy.ts casa /api e o Next só repassa à rota os primeiros N bytes do

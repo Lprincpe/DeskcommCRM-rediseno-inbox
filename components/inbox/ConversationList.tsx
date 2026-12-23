@@ -24,6 +24,7 @@ import type {
   ConversationsFilters,
   ConversationWithContact,
 } from "@/hooks/inbox/useConversationsRealtime";
+import { useLinhasEmPartes } from "@/hooks/useEmPartes";
 
 /**
  * O rótulo de cada bloco da busca (#6569), no tom do separador de dia. Não é
@@ -167,6 +168,7 @@ export function ConversationList({
   /** O que está na tela, na ordem da tela: navegação, seleção e vazio leem isto. */
   const items = useMemo(() => [...contatos, ...mensagens], [contatos, mensagens]);
   const emBlocos = Boolean(contatosDaBusca);
+  const linhasNaTela = useLinhasEmPartes(mensagens.length);
 
   // Notify parent of currently-visible IDs (for j/k nav). Must use effect
   // (not render-time call) — invoking onVisibleChange during render triggers
@@ -443,7 +445,7 @@ export function ConversationList({
             {t("Mensagens")}
           </h3>
         )}
-        {mensagens.map((c, i) => {
+        {mensagens.slice(0, linhasNaTela).map((c, i) => {
           /**
            * O SEPARADOR DE DIA (#5589) entra ANTES do primeiro cartão de cada
            * dia — e só abaixo do `md`. O computador já tem a hora na linha e

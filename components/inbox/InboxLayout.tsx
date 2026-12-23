@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, startTransition } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, startTransition, useDeferredValue } from "react";
 import { useT } from "@/hooks/i18n/useT";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -865,6 +865,9 @@ function InboxNoEscopo({
   // aparece. (A rota ainda valida por conta própria: este portão é de tela,
   // a fonte da regra é a API.)
   const podeAgirEmLote = usePermission("inbox.reply");
+  // A ficha da coluna desenha numa transição: ela é pesada e, junto com a lista
+  // e o fio, travava a tela ao abrir uma conversa.
+  const conversaDaFicha = useDeferredValue(selectedConversation);
   // O mesmo critério da rota `usable-for-rag` (#3006), como no CRMSidePanel.
   const podeMarcarExemplo =
     (user.is_platform_admin && !user.support) || roleAtLeast(activeOrg?.role, "agent");
@@ -1639,7 +1642,7 @@ function InboxNoEscopo({
         className="hidden min-w-0 xl:block"
       >
         {!recuperando && <CRMSidePanel
-          conversation={selectedConversation}
+          conversation={conversaDaFicha}
           recolhido={painelRecolhido}
           onAlternarRecolhido={alternarPainelDoContato}
           modulosIniciais={modulosDaLateral}

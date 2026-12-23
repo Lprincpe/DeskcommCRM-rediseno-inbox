@@ -424,6 +424,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             há barra, o `max()` cai na área segura do iOS (ou nos 8px).
           */}
           <Toaster
+            // Fixo: sem ele o sonner lê o estilo calculado da página a cada desenho.
+            dir="ltr"
             position="bottom-right"
             richColors
             closeButton
