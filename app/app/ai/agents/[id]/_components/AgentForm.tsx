@@ -1158,6 +1158,8 @@ export function AgentForm(props: Props) {
   const passoAtual = erroDoServidorNoNome ? 1 : passo;
   const foraDoPasso = (n: number) => (emPassos && passoAtual !== n ? "hidden" : "");
   const PASSOS = [t("Quem é"), t("O que sabe"), t("Passar para uma pessoa")];
+  // O que o modo simples mostra; um erro fora disto pede a configuração avançada.
+  const noModoSimples = ["name", "system_prompt", ...(emPassos ? ["model", "credential_id"] : [])];
 
   // Status badge
   const statusBadge = (() => {
@@ -1432,7 +1434,7 @@ export function AgentForm(props: Props) {
               {/* Erro num campo que o modo simples não mostra desliga o "Salvar"
                   sem motivo visível — então o motivo aparece aqui, com a porta. */}
               {Object.entries(validation).filter(
-                ([campo]) => !["name", "system_prompt"].includes(campo),
+                ([campo]) => !noModoSimples.includes(campo),
               ).length > 0 ? (
                 <div
                   className="col-span-full flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
@@ -1442,7 +1444,7 @@ export function AgentForm(props: Props) {
                   <span>
                     {
                       Object.entries(validation).find(
-                        ([campo]) => !["name", "system_prompt"].includes(campo),
+                        ([campo]) => !noModoSimples.includes(campo),
                       )?.[1]
                     }
                   </span>
@@ -1511,6 +1513,34 @@ export function AgentForm(props: Props) {
                   {avisoSemNumero}
                 </div>
               </Card>
+              {/* Sem modelo e chave o agente não é criado: o agente novo escolhe aqui. */}
+              {emPassos ? (
+                <Card className={`space-y-3 p-4 ${foraDoPasso(1)}`}>
+                  <h3 className="text-sm font-medium">{t("A inteligência que ele usa")}</h3>
+                  <ModelPicker
+                    provider={form.provider}
+                    value={form.model}
+                    onChange={(modelId) => patch({ model: modelId })}
+                    disabled={disabled}
+                    id="model"
+                  />
+                  {validation.model ? (
+                    <p className="text-xs text-destructive">{validation.model}</p>
+                  ) : null}
+                  <CredentialPicker
+                    provider={form.provider}
+                    credentials={props.credentials}
+                    value={form.credential_id}
+                    onChange={(id) => patch({ credential_id: id })}
+                    disabled={disabled}
+                    id="credential_id"
+                    instalacaoTemChave={(props.provedoresDaInstalacao ?? []).includes(form.provider)}
+                  />
+                  {validation.credential_id ? (
+                    <p className="text-xs text-destructive">{validation.credential_id}</p>
+                  ) : null}
+                </Card>
+              ) : null}
               <div className={foraDoPasso(2)}>
                 {cartaoDoPrompt(t("Instruções"), t("Instruções do agente"))}
               </div>

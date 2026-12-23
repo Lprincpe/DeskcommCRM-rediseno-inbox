@@ -175,6 +175,8 @@ describe("agente novo no modo simples", () => {
     fireEvent.change(document.querySelector("#simple-agent-name")!, { target: { value: "Ana" } });
     expect(escondido("#simple-agent-name")).toBe(false);
     expect(escondido("#simple-handoff-enabled")).toBe(true);
+    // O modelo é obrigatório: tem de dar para escolher sem sair do modo simples.
+    expect(escondido("#model")).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
     fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
     expect(escondido("#simple-handoff-enabled")).toBe(false);
