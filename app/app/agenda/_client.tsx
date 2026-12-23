@@ -797,9 +797,6 @@ export function AgendaClient({
       data-fuso={fusoDeApresentacao ?? "organizacao"}
       className="flex h-full flex-col gap-4 p-6"
     >
-      {tiposIniciais.some((tipo) => tipo.servicoColetivo) && (
-        <ReservasColetivas today={hojeNaOrganizacao} zone={fusoDaAgenda} canWrite={podeMarcar} />
-      )}
       {/*
         Em Suspense porque `useSearchParams` obriga: sem a fronteira, o Next
         reprova o build da rota. Fallback nulo porque a ausência do aviso é o
@@ -810,13 +807,15 @@ export function AgendaClient({
         <EntradaDaAgenda onContext={onContext} />
       </React.Suspense>
 
-      <CartaoDaConexaoGoogle
-        configurado={googleConfigurado}
-        falta={faltaNoGoogle}
-        linkDeConfiguracao={linkDeConfiguracaoDoGoogle}
-        contaConectada={contaConectada}
-        enderecoDeRetorno={enderecoDeRetorno}
-      />
+      {googleConfigurado && (
+        <CartaoDaConexaoGoogle
+          configurado={googleConfigurado}
+          falta={faltaNoGoogle}
+          linkDeConfiguracao={linkDeConfiguracaoDoGoogle}
+          contaConectada={contaConectada}
+          enderecoDeRetorno={enderecoDeRetorno}
+        />
+      )}
       {outlook && (
         <React.Suspense fallback={null}>
           <CartaoDaConexaoOutlook {...outlook} />
@@ -1689,6 +1688,103 @@ export function AgendaClient({
         </SheetContent>
       </Sheet>
 
+      {/* O PAINEL DO DIA (#4029, saída 3) — leitura, só na visão de dia.
+          Ele responde "quantas reservas, quantas pessoas esperadas e quantas
+          confirmadas" por turma, num lugar só; confirmar/remarcar continuam no
+          card da reserva. Só existe na visão de DIA porque o número é do dia:
+          numa semana, "total do dia" seria uma linha por dia e o resumo deixaria
+          de responder a pergunta que o painel existe para responder. */}
+      {visao === "dia" && tiposIniciais.some((tipo) => tipo.servicoColetivo) ? (
+        <PainelDoDia dia={diaLocalISO(ancora, fusoDaAgenda)} fuso={fusoDaAgenda} />
+      ) : null}
+      {/* A grade vem PRIMEIRO: lista, vazio e avisos ficam abaixo dela, para o
+          calendário com as horas aparecer sem rolar. A altura mínima impede que
+          o que vem depois a esprema. */}
+      <div className="flex min-h-[36rem] shrink-0 flex-col">
+        {/* A GRADE INTERATIVA — clicar num bloco livre marca ali, arrastar um card
+            remarca. Toda a fiação (a consulta de horários da janela desenhada, a
+            proposta de remarcação, o otimismo com volta atrás) mora em
+            `AgendaInterativa`; aqui fica só o que esta tela já sabia. */}
+        <AgendaInterativa
+          fuso={fusoDaAgenda}
+          agendaExterna={agendaExterna}
+          podeAbrirFeegow={podeAbrirFeegow}
+          visao={visao}
+          ancora={ancora}
+          agora={new Date()}
+          pessoas={pessoas}
+          pessoasDoQuadro={pessoasDoQuadro}
+          agendamentos={agendamentosDaGrade}
+          ocupacao={ocupacaoDaGrade}
+          fechamentos={fechamentosDaGrade}
+          bloqueios={bloqueiosVivos ?? []}
+          recorte={recorteDaGrade}
+          tipos={tiposIniciais.map((t) => ({ id: t.id, nome: t.nome, duracaoMin: t.duracaoMin }))}
+          tipo={
+            tipoSelecionado
+              ? { id: tipoSelecionado.id, duracaoMin: tipoSelecionado.duracaoMin }
+              : null
+          }
+          // O filtro governa também a disponibilidade que a grade pinta (#4186):
+          // com a Ana isolada, os blocos "livres" são os da jornada dela.
+          donoId={isolada}
+          onEscolherTipo={escolherTipo}
+          // SEGUNDA PORTA: o clique num bloco livre da grade. Sem `onMarcarEm`, a
+          // `AgendaInterativa` não monta a interação, e a grade volta a ser o que
+          // ela é para quem só lê — uma leitura, sem bloco clicável.
+          onMarcarEm={
+            podeMarcar
+              ? (instante) => {
+                  setHorarioEscolhido({
+                    instante,
+                    // HH:mm no MESMO fuso em que a grade desenhou o clique: sem
+                    // isto o resumo guardava a hora do NAVEGADOR e não batia com
+                    // a célula que a pessoa acabou de escolher.
+                    rotulo: format(dataDeParede(new Date(instante), fusoDaAgenda), "HH:mm"),
+                  });
+                  setRemarcandoId(null);
+                  setProfissionalDoClique(null);
+                  // `abrirMarcacao` e não `setMarcando(true)`: clicar num bloco
+                  // livre abre uma marcação NOVA, e ela nasce com o vínculo da rota.
+                  abrirMarcacao();
+                }
+              : undefined
+          }
+          // A PORTA DO QUADRO (#4186): o mesmo clique num bloco livre, mas a linha
+          // diz QUEM atende. O painel abre com essa pessoa, oferece a jornada dela
+          // e grava na agenda dela — `donoDaMarcacao` leva isso à consulta, ao
+          // rótulo do painel e ao POST.
+          onMarcarComProfissional={
+            podeMarcar
+              ? (instante, pessoaId) => {
+                  setHorarioEscolhido({
+                    instante,
+                    rotulo: format(dataDeParede(new Date(instante), fusoDaAgenda), "HH:mm"),
+                  });
+                  setRemarcandoId(null);
+                  abrirMarcacao();
+                  setProfissionalDoClique(pessoaId);
+                }
+              : undefined
+          }
+          /* Tocar num card abre o detalhe. A prop já atravessava `AgendaInterativa`
+             e `GradeDaAgenda` e chegava `undefined` aqui: o toque não fazia nada, e
+             o detalhe só abria por `?compromisso=`, que apenas o Histórico e o Radar
+             linkavam. Reusa o MESMO parâmetro que `EntradaDaAgenda` já lê — e `push`,
+             não `replace`, porque é o que o Histórico faz com `<Link>` e é o que faz
+             o botão voltar do celular fechar o detalhe. E o `?tipo=` vai JUNTO:
+             sem ele, abrir um card trocava a URL por só `?compromisso=`, o fecho
+             não achava tipo nenhum para manter e o F5 seguinte voltava ao
+             primeiro (#1657). */
+          onAbrirAgendamento={(id) => {
+            const parametros = new URLSearchParams();
+            if (tipoSelecionado) parametros.set("tipo", tipoSelecionado.id);
+            parametros.set("compromisso", id);
+            router.push(`/app/agenda?${parametros.toString()}`);
+          }}
+          className="min-h-0 flex-1"
+        />
+      </div>
       {/*
         ⚠️ A LISTA DAQUI NÃO É A MESMA DA GRADE, e a diferença é uma linha.
 
@@ -1789,7 +1885,7 @@ export function AgendaClient({
           nada, que é controle decorativo.
 
           A mensagem continua, porque ela é boa: diz de ONDE vem o próximo
-          agendamento em vez de constatar a ausência. Ela virou aviso ACIMA da
+          agendamento em vez de constatar a ausência. Ela virou aviso junto da
           grade, e a grade fica.
 
           Achado porque a cerca nova das três visões passou aqui (banco com
@@ -1801,98 +1897,18 @@ export function AgendaClient({
           <EmptyAgenda />
         </div>
       ) : null}
-      {/* O PAINEL DO DIA (#4029, saída 3) — leitura, só na visão de dia.
-          Ele responde "quantas reservas, quantas pessoas esperadas e quantas
-          confirmadas" por turma, num lugar só; confirmar/remarcar continuam no
-          card da reserva. Só existe na visão de DIA porque o número é do dia:
-          numa semana, "total do dia" seria uma linha por dia e o resumo deixaria
-          de responder a pergunta que o painel existe para responder. */}
-      {visao === "dia" && tiposIniciais.some((tipo) => tipo.servicoColetivo) ? (
-        <PainelDoDia dia={diaLocalISO(ancora, fusoDaAgenda)} fuso={fusoDaAgenda} />
-      ) : null}
-      {/* A GRADE INTERATIVA — clicar num bloco livre marca ali, arrastar um card
-          remarca. Toda a fiação (a consulta de horários da janela desenhada, a
-          proposta de remarcação, o otimismo com volta atrás) mora em
-          `AgendaInterativa`; aqui fica só o que esta tela já sabia. */}
-      <AgendaInterativa
-        fuso={fusoDaAgenda}
-        agendaExterna={agendaExterna}
-        podeAbrirFeegow={podeAbrirFeegow}
-        visao={visao}
-        ancora={ancora}
-        agora={new Date()}
-        pessoas={pessoas}
-        pessoasDoQuadro={pessoasDoQuadro}
-        agendamentos={agendamentosDaGrade}
-        ocupacao={ocupacaoDaGrade}
-        fechamentos={fechamentosDaGrade}
-        bloqueios={bloqueiosVivos ?? []}
-        recorte={recorteDaGrade}
-        tipos={tiposIniciais.map((t) => ({ id: t.id, nome: t.nome, duracaoMin: t.duracaoMin }))}
-        tipo={
-          tipoSelecionado
-            ? { id: tipoSelecionado.id, duracaoMin: tipoSelecionado.duracaoMin }
-            : null
-        }
-        // O filtro governa também a disponibilidade que a grade pinta (#4186):
-        // com a Ana isolada, os blocos "livres" são os da jornada dela.
-        donoId={isolada}
-        onEscolherTipo={escolherTipo}
-        // SEGUNDA PORTA: o clique num bloco livre da grade. Sem `onMarcarEm`, a
-        // `AgendaInterativa` não monta a interação, e a grade volta a ser o que
-        // ela é para quem só lê — uma leitura, sem bloco clicável.
-        onMarcarEm={
-          podeMarcar
-            ? (instante) => {
-                setHorarioEscolhido({
-                  instante,
-                  // HH:mm no MESMO fuso em que a grade desenhou o clique: sem
-                  // isto o resumo guardava a hora do NAVEGADOR e não batia com
-                  // a célula que a pessoa acabou de escolher.
-                  rotulo: format(dataDeParede(new Date(instante), fusoDaAgenda), "HH:mm"),
-                });
-                setRemarcandoId(null);
-                setProfissionalDoClique(null);
-                // `abrirMarcacao` e não `setMarcando(true)`: clicar num bloco
-                // livre abre uma marcação NOVA, e ela nasce com o vínculo da rota.
-                abrirMarcacao();
-              }
-            : undefined
-        }
-        // A PORTA DO QUADRO (#4186): o mesmo clique num bloco livre, mas a linha
-        // diz QUEM atende. O painel abre com essa pessoa, oferece a jornada dela
-        // e grava na agenda dela — `donoDaMarcacao` leva isso à consulta, ao
-        // rótulo do painel e ao POST.
-        onMarcarComProfissional={
-          podeMarcar
-            ? (instante, pessoaId) => {
-                setHorarioEscolhido({
-                  instante,
-                  rotulo: format(dataDeParede(new Date(instante), fusoDaAgenda), "HH:mm"),
-                });
-                setRemarcandoId(null);
-                abrirMarcacao();
-                setProfissionalDoClique(pessoaId);
-              }
-            : undefined
-        }
-        /* Tocar num card abre o detalhe. A prop já atravessava `AgendaInterativa`
-           e `GradeDaAgenda` e chegava `undefined` aqui: o toque não fazia nada, e
-           o detalhe só abria por `?compromisso=`, que apenas o Histórico e o Radar
-           linkavam. Reusa o MESMO parâmetro que `EntradaDaAgenda` já lê — e `push`,
-           não `replace`, porque é o que o Histórico faz com `<Link>` e é o que faz
-           o botão voltar do celular fechar o detalhe. E o `?tipo=` vai JUNTO:
-           sem ele, abrir um card trocava a URL por só `?compromisso=`, o fecho
-           não achava tipo nenhum para manter e o F5 seguinte voltava ao
-           primeiro (#1657). */
-        onAbrirAgendamento={(id) => {
-          const parametros = new URLSearchParams();
-          if (tipoSelecionado) parametros.set("tipo", tipoSelecionado.id);
-          parametros.set("compromisso", id);
-          router.push(`/app/agenda?${parametros.toString()}`);
-        }}
-        className="min-h-0 flex-1"
-      />
+      {tiposIniciais.some((tipo) => tipo.servicoColetivo) && (
+        <ReservasColetivas today={hojeNaOrganizacao} zone={fusoDaAgenda} canWrite={podeMarcar} />
+      )}
+      {!googleConfigurado && (
+        <CartaoDaConexaoGoogle
+          configurado={googleConfigurado}
+          falta={faltaNoGoogle}
+          linkDeConfiguracao={linkDeConfiguracaoDoGoogle}
+          contaConectada={contaConectada}
+          enderecoDeRetorno={enderecoDeRetorno}
+        />
+      )}
     </div>
   );
 }
