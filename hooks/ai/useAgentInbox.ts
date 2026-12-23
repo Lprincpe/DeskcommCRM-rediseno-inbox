@@ -37,10 +37,14 @@ export interface AgentInboxData {
  * é o defeito da #3147: consulta desabilitada, lista sem dado e a tela
  * imprimindo "Nenhum aviso em aberto" para quem não pode ver aviso nenhum.
  */
-export function useAgentInbox(status: "open" | "resolved" = "open") {
+export function useAgentInbox(
+  status: "open" | "resolved" = "open",
+  /** O sino e o destaque esperam a tela abrir; a página de avisos, não. */
+  { liberada = true }: { liberada?: boolean } = {},
+) {
   const podeConsultar = usePermission("ai.inbox.view");
   const consulta = useQuery({
-    enabled: podeConsultar,
+    enabled: podeConsultar && liberada,
     queryKey: ["agent-inbox", status],
     // 30 s: é esta leitura que toca o som da etapa que avisa e do pedido de
     // pessoa (`useSonsDaCentral`) — um minuto de atraso num pedido de pessoa pesa.

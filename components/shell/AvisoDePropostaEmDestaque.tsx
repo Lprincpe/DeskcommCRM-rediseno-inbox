@@ -1,4 +1,5 @@
 "use client";
+import { useDepoisDaTela } from "@/hooks/useDepoisDaTela";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -54,7 +55,8 @@ export function AvisoDePropostaEmDestaque() {
 
 function AvisoVisivel() {
   const t = useT();
-  const { data } = useAgentInbox("open");
+  const liberada = useDepoisDaTela();
+  const { data } = useAgentInbox("open", { liberada });
   /**
    * O cartão nasce já na viewport (canto inferior direito) e o `<Link>` do App
    * Router prefetchava o destino dele na montagem — mais um render RSC completo

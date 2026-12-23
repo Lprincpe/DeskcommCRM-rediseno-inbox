@@ -1,4 +1,5 @@
 "use client";
+import { useDepoisDaTela } from "@/hooks/useDepoisDaTela";
 import Link from "next/link";
 import { useAuth } from "@/hooks/auth/AuthProvider";
 import { destinosDaInterface } from "@/lib/navigation/interface";
@@ -27,7 +28,8 @@ export function AlertsBell() {
 }
 function VisibleAlertsBell() {
   const t = useT();
-  const { data } = useAgentInbox("open");
+  const liberada = useDepoisDaTela();
+  const { data } = useAgentInbox("open", { liberada });
   // O som da organização para a etapa que avisa e o pedido de pessoa.
   useSonsDaCentral(data?.items);
   const count = data?.open_count ?? 0;

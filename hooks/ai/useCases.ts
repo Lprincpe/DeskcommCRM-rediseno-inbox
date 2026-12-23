@@ -93,8 +93,9 @@ export interface CaseDetailData {
 }
 
 /** Lista de casos humanos (spec 15 §9). Polling 60s — casos nascem no worker. */
-export function useCases(status: "open" | "resolved" = "open") {
+export function useCases(status: "open" | "resolved" = "open", { liberada = true }: { liberada?: boolean } = {}) {
   return useQuery({
+    enabled: liberada,
     queryKey: ["ai-cases", status],
     refetchInterval: 60_000,
     queryFn: () =>

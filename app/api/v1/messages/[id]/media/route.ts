@@ -33,6 +33,7 @@ import { cabecalhoDeDownload } from "@/lib/messaging/media/download-com-nome";
 import { VALIDADE_DO_LINK_DE_MIDIA_S } from "@/lib/messaging/media/link-temporario";
 import { assinarMidiaParaONavegador, exibivelEmLinha } from "@/lib/messaging/media/midia-no-navegador";
 import { nomeOriginalDaMensagem } from "@/lib/messaging/media/nome-de-arquivo";
+import { miniatura, temMiniatura } from "@/lib/messaging/media/miniatura";
 import { isMediaPathInOrganization } from "@/lib/messaging/media/upload-validation";
 import { ConversorOcupado, TETO_REPRODUCAO_BYTES, paraReproducaoAac } from "@/lib/messaging/media/voice-transcode";
 import {
@@ -59,6 +60,8 @@ const Consulta = z.object({
    * `?baixar=0` em `true`. Quem decide é a comparação com `"1"`, no handler.
    */
   baixar: z.string().optional(),
+  /** `?mini=1` — a foto reduzida para a bolha; o original segue sem parâmetro. */
+  mini: z.string().optional(),
 });
 
 /**
@@ -134,6 +137,7 @@ async function responder(
   const consulta = Consulta.safeParse({
     formato: params.get("formato") ?? undefined,
     baixar: params.get("baixar") ?? undefined,
+    mini: params.get("mini") ?? undefined,
   });
   if (!consulta.success) {
     return fail("validation_failed", t("Formato não suportado: use ?formato=aac."), 422, { requestId });
@@ -235,6 +239,25 @@ async function responder(
   }
 
   if (paraTocar) return converterParaTocar(organizationId, msg, requestId, t);
+
+  // Mesma autorização e mesma cerca de caminho do original; qualquer falha cai nele.
+  if (consulta.data.mini === "1" && !baixar && msg.media_storage_path && temMiniatura(msg.media_mime)) {
+    const { data: arquivo } = await createAdminClient()
+      .storage.from("whatsapp-media")
+      .download(msg.media_storage_path);
+    const menor = arquivo ? await miniatura(Buffer.from(await arquivo.arrayBuffer())) : null;
+    if (menor) {
+      return comIdDaRequisicao(new Response(new Uint8Array(menor), {
+        status: 200,
+        headers: {
+          "Content-Type": "image/webp",
+          // `private`: a autorização é por organização, um cache compartilhado não pode guardar.
+          "Cache-Control": "private, max-age=3600",
+          "X-Request-Id": requestId,
+        },
+      }), requestId);
+    }
+  }
 
   if (msg.media_storage_path) {
     // `download` é o que faz o Storage responder `Content-Disposition:

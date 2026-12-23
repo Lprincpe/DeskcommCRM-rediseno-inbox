@@ -1,5 +1,6 @@
 "use client";
 
+import { useDepoisDaTela } from "@/hooks/useDepoisDaTela";
 import { useQuery } from "@tanstack/react-query";
 import { CircleAlert } from "lucide-react";
 import Link from "next/link";
@@ -17,9 +18,10 @@ export function SaldoDaIaBanner() {
   const t = useT();
   const { activeOrg } = useAuth();
   const podeVerAviso = Boolean(activeOrg && roleAtLeast(activeOrg.role, "agent"));
+  const liberada = useDepoisDaTela();
   const { data, isError, isPaused } = useQuery({
     queryKey: ["ai-credit-health", activeOrg?.orgId],
-    enabled: podeVerAviso,
+    enabled: podeVerAviso && liberada,
     staleTime: 30_000,
     refetchInterval: 60_000,
     retry: false,

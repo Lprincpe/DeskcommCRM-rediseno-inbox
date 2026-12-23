@@ -115,6 +115,7 @@ export interface SystemVersion {
  * a cada 5 min — bater mais rápido não traria informação nova.
  */
 export function useSystemVersion(opts?: {
+  liberada?: boolean;
   refetchInterval?:
     | number
     | false
@@ -122,6 +123,7 @@ export function useSystemVersion(opts?: {
 }) {
   return useQuery({
     queryKey: ["system-version"],
+    enabled: opts?.liberada ?? true,
     queryFn: async () => {
       const res = await apiClient.get<{ data: SystemVersion }>("/api/v1/system/version");
       return res.data;

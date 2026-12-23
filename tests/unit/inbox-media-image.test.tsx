@@ -8,7 +8,7 @@ describe("ImageMedia", () => {
   it("renderiza a imagem apontando pro endpoint de mídia", () => {
     render(<ImageMedia messageId="m1" alt="Imagem recebida" />);
     const img = screen.getByAltText("Imagem recebida");
-    expect(img).toHaveAttribute("src", "/api/v1/messages/m1/media");
+    expect(img).toHaveAttribute("src", "/api/v1/messages/m1/media?mini=1");
   });
 
   it("desabilita o botão até a imagem carregar", () => {
@@ -177,5 +177,17 @@ describe("ImageMedia — zoom da imagem ampliada", () => {
     const dialog = abrirLightbox();
     fireEvent.click(imagemAmpliada(dialog));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+});
+
+describe("ImageMedia — miniatura", () => {
+  it("a bolha pede a reduzida e a ampliada o original", () => {
+    render(<ImageMedia messageId="m1" alt="Imagem recebida" />);
+    const bolha = screen.getByAltText("Imagem recebida");
+    expect(bolha).toHaveAttribute("src", "/api/v1/messages/m1/media?mini=1");
+    fireEvent.load(bolha);
+    fireEvent.click(screen.getByRole("button", { name: /ampliar imagem/i }));
+    const ampliada = screen.getByRole("dialog").querySelector("img");
+    expect(ampliada).toHaveAttribute("src", "/api/v1/messages/m1/media");
   });
 });

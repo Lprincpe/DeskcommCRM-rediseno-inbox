@@ -1,4 +1,5 @@
 "use client";
+import { useDepoisDaTela } from "@/hooks/useDepoisDaTela";
 import { useQuery } from "@tanstack/react-query";
 
 import { apiClient } from "@/lib/api/client";
@@ -16,7 +17,9 @@ export const CHAVE_DO_AVISO_DE_ATUALIZACAO = ["system-update-notice"] as const;
  * 401 não quebra a tela: sem resposta, sem aviso (o mesmo padrão do saldo da IA).
  */
 export function useAtualizacaoAgendada() {
+  const liberada = useDepoisDaTela();
   return useQuery({
+    enabled: liberada,
     queryKey: CHAVE_DO_AVISO_DE_ATUALIZACAO,
     staleTime: 30_000,
     refetchInterval: 60_000,

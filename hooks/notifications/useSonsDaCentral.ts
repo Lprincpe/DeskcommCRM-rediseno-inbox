@@ -9,6 +9,7 @@
  * O navegador só deixa tocar áudio depois de a pessoa interagir com a página;
  * se recusar, cai no bipe do produto, e se nem isso, o aviso segue visível.
  */
+import { useDepoisDaTela } from "@/hooks/useDepoisDaTela";
 import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -34,7 +35,9 @@ function tocar(tipo: TipoDeSom, url: string | null): void {
 
 export function useSonsDaCentral(avisos: ReadonlyArray<AgentInboxItem> | undefined): void {
   const vistos = useRef<Set<string> | null>(null);
+  const liberada = useDepoisDaTela();
   const { data: urls } = useQuery({
+    enabled: liberada,
     queryKey: ["settings-sons"],
     queryFn: () => apiClient.get<{ data: UrlsDosSons }>("/api/v1/settings/sons").then((r) => r.data),
     staleTime: 45 * 60_000,

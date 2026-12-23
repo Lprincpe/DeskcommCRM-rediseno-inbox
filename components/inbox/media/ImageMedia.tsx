@@ -47,6 +47,8 @@ export function ImageMedia({ messageId, alt, src: fonte }: Props) {
   const [ampliada, setAmpliada] = useState(false);
   const src = fonte ?? mediaSrc(messageId);
   const baixar = fonte ? null : mediaDownloadSrc(messageId);
+  // A bolha pede a foto reduzida; a ampliada segue no original.
+  const miniSrc = fonte ?? `${src}?mini=1`;
 
   const fechar = () => {
     setOpen(false);
@@ -76,7 +78,7 @@ export function ImageMedia({ messageId, alt, src: fonte }: Props) {
         )}
       >
         {state === "loading" && <Skeleton className="absolute inset-0 h-full w-full" />}
-        <img src={src} alt={alt} loading="lazy" onLoad={() => setState("ready")} onError={() => setState("error")} className="h-full w-full object-cover" />
+        <img src={miniSrc} alt={alt} loading="lazy" onLoad={() => setState("ready")} onError={() => setState("error")} className="h-full w-full object-cover" />
       </button>
       {baixar && state === "ready" && (
         <a

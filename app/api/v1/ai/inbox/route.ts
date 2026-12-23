@@ -66,20 +66,20 @@ export async function GET(req: NextRequest): Promise<Response> {
   // que não coube nos N: a fila aberta é buscada POR CAMADA de gravidade.
   // ponytail: até 3×limit linhas lidas para devolver `limit`; consulta
   // sequencial que para quando enche, se um dia pesar.
-  const resultados = await Promise.all(
-    status === "open" ? GRAVIDADES.map((g) => buscar(g)) : [buscar()],
-  );
+  // A contagem não depende da lista: sai junto, uma ida ao banco a menos em série.
+  const [resultados, { count: openCount }] = await Promise.all([
+    Promise.all(status === "open" ? GRAVIDADES.map((g) => buscar(g)) : [buscar()]),
+    admin
+      .from("agent_inbox_items")
+      .select("id", { count: "exact", head: true })
+      .eq("organization_id", org.orgId)
+      .or(visivel)
+      .eq("status", "open"),
+  ]);
   if (resultados.some((r) => r.error)) {
     return fail("internal_error", t("Falha ao carregar os avisos."), 500, { requestId });
   }
   const data = resultados.flatMap((r) => r.data ?? []).slice(0, limit);
-
-  const { count: openCount } = await admin
-    .from("agent_inbox_items")
-    .select("id", { count: "exact", head: true })
-    .eq("organization_id", org.orgId)
-    .or(visivel)
-    .eq("status", "open");
 
   // Um client autenticado para as duas leituras da sessão: destino e negócio.
   const leitor = await createClient();

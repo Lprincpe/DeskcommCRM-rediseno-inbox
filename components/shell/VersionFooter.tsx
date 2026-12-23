@@ -1,4 +1,5 @@
 "use client";
+import { useDepoisDaTela } from "@/hooks/useDepoisDaTela";
 import Link from "next/link";
 
 import { ArrowCircleUp } from "@/lib/ui/icons";
@@ -21,7 +22,8 @@ export function VersionFooter({
   onNavigate?: () => void;
 }) {
   const t = useT();
-  const { data } = useSystemVersion();
+  const liberada = useDepoisDaTela();
+  const { data } = useSystemVersion({ liberada });
   if (!data) return null;
 
   const label = data.current_version.replace(/^v/i, "");
