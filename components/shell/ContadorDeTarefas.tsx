@@ -53,7 +53,7 @@ export function ContadorDeTarefas({ compacto }: { compacto: boolean }) {
   // #5996 — mesma razão do `ContadorDaFila`: nada de `<span>` de contagem no
   // primeiro render da hidratação. O número só entra depois de montar.
   const depoisDeMontar = useDepoisDeMontar();
-  const { tarefas } = useTasks({ aberto: true, assigned_to: "me" }, { refetchInterval: 60_000 });
+  const { tarefas } = useTasks({ aberto: true, assigned_to: "me", enxuta: true }, { refetchInterval: 60_000 });
   const { abertas, atrasadas } = resumoDasTarefas(tarefas);
   if (!depoisDeMontar || abertas === 0) return null;
 

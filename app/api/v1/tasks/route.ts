@@ -126,6 +126,8 @@ const listaSchema = z.object({
    * tool chama — o selo não pode depender de por onde a pessoa entrou.
    */
   com_setor: z.enum(["true", "false"]).optional(),
+  /** "true" = so id, situacao e prazo, para contar (o selo do menu). */
+  enxuta: z.enum(["true", "false"]).optional(),
   /**
    * Teto de linhas desta busca (#4028). Existe porque a visão em QUADRO desenha
    * todas as colunas de uma vez e pediria a base inteira: ela manda um número
@@ -213,6 +215,7 @@ export async function GET(req: NextRequest): Promise<Response> {
         // `com_setor` chega como texto da query e vira booleano aqui, igual a
         // `aberto`: quem decide o que é "setor" é o handler (#4883).
         com_setor: filtros.com_setor === "true",
+        enxuta: filtros.enxuta === "true",
         sem_responsavel: filtros.assigned_to === "ninguem",
         ...(filtros.assigned_to === "ninguem" ? { assigned_to: undefined } : {}),
         ...(filtros.assigned_to === "me" && authz.actor.type === "user"

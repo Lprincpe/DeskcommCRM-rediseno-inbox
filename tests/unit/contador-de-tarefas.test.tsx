@@ -78,7 +78,7 @@ describe("contador de tarefas no menu", () => {
     render(<ContadorDeTarefas compacto={false} />);
     // `me` é resolvido no servidor pelo id da sessão: o navegador não escolhe
     // de quem é a contagem.
-    expect(pedido.filtros).toEqual({ aberto: true, assigned_to: "me" });
+    expect(pedido.filtros).toEqual({ aberto: true, assigned_to: "me", enxuta: true });
   });
 
   it("recarrega a cada 60 s, como o contador de Casos", () => {

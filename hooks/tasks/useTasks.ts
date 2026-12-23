@@ -51,6 +51,8 @@ export interface FiltrosDeTarefa {
    * — o teto não é do navegador.
    */
   limite?: number;
+  /** `true` = so id, situacao e prazo, para quem so conta. */
+  enxuta?: boolean;
 }
 
 export interface OpcoesDeTarefas {
@@ -92,6 +94,7 @@ export function useTasks(filtros: FiltrosDeTarefa = {}, opcoes: OpcoesDeTarefas 
   if (filtros.sector_id) params.set("sector_id", filtros.sector_id);
   if (filtros.com_setor) params.set("com_setor", "true");
   if (filtros.limite) params.set("limite", String(filtros.limite));
+  if (filtros.enxuta) params.set("enxuta", "true");
   const qs = params.toString();
 
   const query = useQuery({

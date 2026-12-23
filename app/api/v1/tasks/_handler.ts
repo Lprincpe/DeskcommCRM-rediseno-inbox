@@ -74,6 +74,8 @@ const COLUNAS_NO_FUNIL = COLUNAS.replace("lead:crm_leads(", "lead:crm_leads!inne
 const ENDPOINT_IDEMPOTENCIA_TAREFAS = "/api/v1/tasks";
 
 export interface FiltrosDaLista {
+  /** So o que se conta: sem titulo, negocio nem setor. */
+  enxuta?: boolean;
   status?: SituacaoDaTarefa;
   priority?: PrioridadeDaTarefa;
   lead_id?: string;
@@ -192,10 +194,12 @@ export async function listarTarefasHandler(
 
   // ⚠️ `organization_id` à mão mesmo com RLS ligada: é a regra do CLAUDE.md, e
   // ela não é redundante — pelo MCP o client é service-role e a RLS não vale.
+  // O selo do menu so conta: a tarefa inteira custava centenas de KB por tela.
+  const enxuta = filtros.enxuta === true && !filtros.pipeline_id && !filtros.sector_id && !filtros.com_setor;
   let query = supabase
     .from("crm_tasks")
     .select(
-      doToken ? COLUNAS_DA_TAREFA : filtros.pipeline_id ? COLUNAS_NO_FUNIL : COLUNAS,
+      enxuta ? "id, status, due_date" : doToken ? COLUNAS_DA_TAREFA : filtros.pipeline_id ? COLUNAS_NO_FUNIL : COLUNAS,
     )
     .eq("organization_id", ctx.organization_id)
     .order("due_date", { ascending: true, nullsFirst: false })
@@ -225,7 +229,7 @@ export async function listarTarefasHandler(
   // em consulta própria filtrada pela organização. A derivação do setor, logo
   // abaixo, roda sobre as MESMAS linhas — o selo não pode depender de por onde a
   // pessoa entrou.
-  if (doToken) {
+  if (doToken && !enxuta) {
     const comNegocio = await anexarNegocioDaTarefa(supabase, ctx.organization_id, lista);
     if (!comNegocio) {
       throw new ApiError(500, "internal_error", undefined, ctx.requestId, "Erro ao listar as tarefas.");
