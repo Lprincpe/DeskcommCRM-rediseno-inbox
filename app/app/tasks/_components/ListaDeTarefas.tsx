@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useUser } from "@/hooks/auth/AuthProvider";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
+import { useLinhasEmPartes } from "@/hooks/useEmPartes";
 import { useAssignableMembers } from "@/hooks/inbox/useAssignableMembers";
 import type { Sector } from "@/hooks/team/useSectors";
 import { COR_DA_PRIORIDADE, ESTILO_DA_URGENCIA } from "./estilo-da-prioridade";
@@ -245,6 +246,13 @@ export function ListaDeTarefas({
   const t = useT();
   const usuario = useUser();
   const grupos = agrupaPorPrazo(tarefas);
+  // Centenas de linhas de uma vez travavam a tela ao abrir.
+  const limite = useLinhasEmPartes(tarefas.length, 30);
+  const gruposNaTela = grupos.flatMap((grupo, i) => {
+    const antes = grupos.slice(0, i).reduce((soma, g) => soma + g.tarefas.length, 0);
+    const linhas = grupo.tarefas.slice(0, Math.max(0, limite - antes));
+    return linhas.length > 0 ? [{ faixa: grupo.faixa, tarefas: linhas }] : [];
+  });
   // Os nomes vêm da lista de responsáveis, que é `agent`+ na rota: para quem só
   // lê, a consulta nem sai e a linha fica sem o nome — nunca com um id cru.
   const membros = useAssignableMembers(podeEditar);
@@ -279,7 +287,7 @@ export function ListaDeTarefas({
 
   return (
     <div className="space-y-6">
-      {grupos.map((grupo) => (
+      {gruposNaTela.map((grupo) => (
         <section key={grupo.faixa}>
           <h2
             className={cn(
