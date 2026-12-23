@@ -5,6 +5,7 @@ import { loadAuthUser, resolveActiveOrg } from "@/lib/auth/server";
 import { InboxLayout } from "@/components/inbox/InboxLayout";
 import { AvisoSemOrganizacao } from "@/components/shell/AvisoSemOrganizacao";
 import { createClient } from "@/lib/supabase/server";
+import { orgTemAutomatico } from "@/lib/ai/agents/org-tem-automatico";
 import { lerRascunho, type AvisoDeRascunho } from "@/lib/inbox/rascunho-sugerido";
 import { carregarModulosDaLateral } from "@/app/actions/inbox/modulosDaLateral";
 import { carregarAbasDaInbox } from "@/app/actions/inbox/abasDaInbox";
@@ -50,7 +51,7 @@ export default async function InboxPage({
   // AS ABAS DESTA PESSOA (#3313): a ordem da faixa e as que ficam no menu
   // "Mais" — a mesma casa e a mesma razão da lateral. As duas leituras correm
   // juntas: são independentes, e em série a Inbox esperaria a soma das duas.
-  const [{ modulos: modulosDaLateral }, { abas: abasDaInbox }, { vista, empresa: vistaDaEmpresa }, layoutDeExtensao] =
+  const [{ modulos: modulosDaLateral }, { abas: abasDaInbox }, { vista, empresa: vistaDaEmpresa }, layoutDeExtensao, automaticoInicial] =
     await Promise.all([
       carregarModulosDaLateral(),
       carregarAbasDaInbox(),
@@ -60,6 +61,12 @@ export default async function InboxPage({
       // SERVIDOR pela mesma razão do recolhido acima: a Inbox não pode nascer no
       // padrão e pular para a disposição da extensão depois da hidratação.
       lerLayoutDaExtensaoDaOrganizacao(activeOrg.orgId, "inbox"),
+      // A lista da aba Fila espera este fato. Sem ele aqui, a busca das conversas
+      // so saia depois de /ai/automatico-ativo responder no navegador.
+      // Falha vira undefined, e o navegador pergunta como antes.
+      createClient()
+        .then((db) => orgTemAutomatico(db, activeOrg.orgId))
+        .catch(() => undefined),
     ]);
   // ?rascunho= é a ponta da caixa de entrada da issue #1611: o texto mora no
   // servidor, e a URL só carrega o ID. Aqui a leitura acontece com a SESSÃO do
@@ -89,6 +96,7 @@ export default async function InboxPage({
       abasDaInbox={abasDaInbox}
       vistaInicial={vista}
       vistaDaEmpresa={vistaDaEmpresa}
+      automaticoInicial={automaticoInicial}
     />
   );
 }

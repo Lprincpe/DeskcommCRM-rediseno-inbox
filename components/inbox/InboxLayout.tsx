@@ -340,6 +340,8 @@ interface InboxLayoutProps {
   /** Vista simples ou completa desta pessoa, e o padrão da empresa (fork). Vêm do SERVIDOR. */
   vistaInicial?: Vista;
   vistaDaEmpresa?: VistaDaEmpresa;
+  /** Se a org tem atendimento automatico, lido no SERVIDOR para a lista nao esperar. */
+  automaticoInicial?: boolean;
 }
 
 export function InboxLayout(props: InboxLayoutProps = {}) {
@@ -358,6 +360,7 @@ function InboxNoEscopo({
   layoutDeExtensao = null,
   modulosDaLateral,
   abasDaInbox,
+  automaticoInicial,
 }: InboxLayoutProps = {}) {
   const t = useT();
   const { activeOrg, user } = useAuth();
@@ -541,7 +544,7 @@ function InboxNoEscopo({
    * e completa quando a resposta chega; a janela é de ~200ms e o rótulo nunca
    * discorda do filtro, porque os dois usam a mesma convenção.
    */
-  const { data: automaticoDaOrg, isLoading: automaticoCarregando } = useAutomaticoAtivo();
+  const { data: automaticoDaOrg, isLoading: automaticoCarregando } = useAutomaticoAtivo(automaticoInicial);
   // A ORDEM DA FILA, por aparelho. "Esperando há mais tempo" é o padrão — a
   // ordem de sempre, com a posição de cada um. "Mais recentes" é escolha da
   // pessoa (#5118): com esperas antigas acumuladas, a ordem por espera jogava o

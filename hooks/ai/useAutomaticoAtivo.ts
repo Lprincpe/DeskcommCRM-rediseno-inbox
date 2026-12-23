@@ -14,10 +14,12 @@ import { apiClient } from "@/lib/api/client";
  * uma leitura que não voltou seria a mesma mentira ao contrário, e quem consome
  * trata `undefined` como "não afirme nada".
  */
-export function useAutomaticoAtivo() {
+export function useAutomaticoAtivo(inicial?: boolean) {
   const podeConsultar = usePermission("ai.automatico.view");
   return useQuery({
     enabled: podeConsultar,
+    // Sem a permissao, o valor do servidor tambem nao entra.
+    initialData: podeConsultar ? inicial : undefined,
     queryKey: ["ai", "automatico-ativo"],
     queryFn: async () => {
       const r = await apiClient.get<{ data: { ativo: boolean } }>(
