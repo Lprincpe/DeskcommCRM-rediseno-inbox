@@ -50,7 +50,15 @@ export const vistaDoInboxSchema = z
     padrao: z.enum(VISTAS),
     /** Seções que a vista simples também mostra (religar o que ela esconde). */
     simplesMostra: z
-      .array(z.enum([...SECOES_DA_FICHA, "notas", "tarefas", "historico", "etiquetas", "contato"]))
+      // O tipo declarado é o das seções de hoje (entrada igual à saída, senão o
+      // resolver dos formulários que reusam este schema quebra); na leitura, os
+      // nomes antigos também passam.
+      .array(
+        z.enum([...SECOES_DA_FICHA, "notas", "tarefas", "historico", "etiquetas", "contato"]) as unknown as z.ZodType<
+          SecaoDaFicha,
+          SecaoDaFicha
+        >,
+      )
       .max(SECOES_DA_FICHA.length + Object.keys(SECOES_ANTIGAS).length)
       .transform((v) => SECOES_DA_FICHA.filter((s) => v.some((x) => (SECOES_ANTIGAS[x] ?? x) === s))),
     /**
