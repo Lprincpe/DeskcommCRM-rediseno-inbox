@@ -1150,6 +1150,15 @@ export function AgentForm(props: Props) {
 
   const disabled = readOnly || saving || publishing;
 
+  // Agente NOVO no modo simples: três passos. Os três ficam montados (só
+  // escondidos), para nada se perder ao ir e voltar.
+  const emPassos = !isEdit && !modoAvancado;
+  const [passo, setPasso] = React.useState(1);
+  // Nome recusado pelo servidor: o campo mora no passo 1.
+  const passoAtual = erroDoServidorNoNome ? 1 : passo;
+  const foraDoPasso = (n: number) => (emPassos && passoAtual !== n ? "hidden" : "");
+  const PASSOS = [t("Quem é"), t("O que sabe"), t("Passar para uma pessoa")];
+
   // Status badge
   const statusBadge = (() => {
     if (!isEdit) return <Badge variant="secondary">{t("Novo")}</Badge>;
@@ -1389,7 +1398,28 @@ export function AgentForm(props: Props) {
             </Button>
           </div>
           {!modoAvancado ? (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div
+              className={
+                emPassos ? "grid max-w-3xl grid-cols-1 gap-4" : "grid grid-cols-1 gap-4 lg:grid-cols-2"
+              }
+            >
+              {emPassos ? (
+                <ol className="flex flex-wrap gap-2" aria-label={t("Passos para criar o agente")}>
+                  {PASSOS.map((rotulo, i) => (
+                    <li key={rotulo}>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={passoAtual === i + 1 ? "default" : "outline"}
+                        aria-current={passoAtual === i + 1 ? "step" : undefined}
+                        onClick={() => setPasso(i + 1)}
+                      >
+                        {i + 1}. {rotulo}
+                      </Button>
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
               {temAjusteAvancado ? (
                 <div
                   className="col-span-full rounded-md border border-amber-500/40 p-3 text-sm"
@@ -1429,7 +1459,7 @@ export function AgentForm(props: Props) {
                 </div>
               ) : null}
 
-              <Card className="space-y-3 p-4">
+              <Card className={`space-y-3 p-4 ${foraDoPasso(1)}`}>
                 <h3 className="text-sm font-medium">{t("Quem é")}</h3>
                 <div className="space-y-1">
                   <Label htmlFor="simple-agent-name">{t("Nome")}</Label>
@@ -1481,8 +1511,10 @@ export function AgentForm(props: Props) {
                   {avisoSemNumero}
                 </div>
               </Card>
-              {cartaoDoPrompt(t("Instruções"), t("Instruções do agente"))}
-              <div className="space-y-4" data-testid="de-onde-tira-as-respostas">
+              <div className={foraDoPasso(2)}>
+                {cartaoDoPrompt(t("Instruções"), t("Instruções do agente"))}
+              </div>
+              <div className={`space-y-4 ${foraDoPasso(2)}`} data-testid="de-onde-tira-as-respostas">
                 <h3 className="text-sm font-medium">{t("De onde tira as respostas")}</h3>
                 <BasesDoAgente
                   materiais={materiais}
@@ -1527,7 +1559,7 @@ export function AgentForm(props: Props) {
                 ) : null}
               </div>
 
-              <Card className="space-y-3 p-4">
+              <Card className={`space-y-3 p-4 ${foraDoPasso(3)}`}>
                 <h3 className="text-sm font-medium">{t("Passar para uma pessoa")}</h3>
                 <div className="flex items-center gap-2">
                   <Switch
@@ -1541,6 +1573,27 @@ export function AgentForm(props: Props) {
                   </Label>
                 </div>
               </Card>
+              {emPassos ? (
+                <div className="flex justify-between gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={passoAtual === 1}
+                    onClick={() => setPasso(passoAtual - 1)}
+                  >
+                    {t("Voltar")}
+                  </Button>
+                  {passoAtual < PASSOS.length ? (
+                    <Button type="button" onClick={() => setPasso(passoAtual + 1)}>
+                      {t("Continuar")}
+                    </Button>
+                  ) : (
+                    <Button type="button" onClick={handleSave} disabled={disabled || !isValid}>
+                      {saving ? t("Salvando…") : t("Concluir")}
+                    </Button>
+                  )}
+                </div>
+              ) : null}
             </div>
           ) : null}
         </div>

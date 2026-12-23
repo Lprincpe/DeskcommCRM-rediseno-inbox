@@ -17696,6 +17696,8 @@ export const DICIONARIO: Traducoes = {
   },
   "Direção": { es: "Dirección" },
   "Quem é": { es: "Quién es" },
+  "O que sabe": { es: "Qué sabe" },
+  "Passos para criar o agente": { es: "Pasos para crear el agente" },
   "Atendido por": { es: "Atendido por" },
   "Humano": { es: "Humano" },
   "Nenhuma chamada ainda.": { es: "Aún no hay llamadas." },

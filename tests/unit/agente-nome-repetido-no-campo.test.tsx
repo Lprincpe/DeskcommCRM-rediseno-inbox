@@ -168,6 +168,22 @@ afterEach(() => {
   expect(fora, "consulta não prevista no teste").toEqual([]);
 });
 
+describe("agente novo no modo simples", () => {
+  it("anda em três passos sem desmontar o que já foi preenchido", () => {
+    abrirCriacao();
+    const escondido = (id: string) => !!document.querySelector(id)!.closest(".hidden");
+    fireEvent.change(document.querySelector("#simple-agent-name")!, { target: { value: "Ana" } });
+    expect(escondido("#simple-agent-name")).toBe(false);
+    expect(escondido("#simple-handoff-enabled")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    expect(escondido("#simple-handoff-enabled")).toBe(false);
+    expect(escondido("#simple-agent-name")).toBe(true);
+    expect(screen.getByRole("button", { name: "Concluir" })).toBeInTheDocument();
+    expect((document.querySelector("#simple-agent-name") as HTMLInputElement).value).toBe("Ana");
+  });
+});
+
 describe("criar agente com nome que já existe na organização", () => {
   it("a frase aparece no CAMPO de nome, ligada a ele — e não num toast", async () => {
     abrirCriacao();
