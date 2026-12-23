@@ -155,12 +155,12 @@ function montar(vista: Vista = "completa") {
 
 const SECAO_ESPERADA: Record<string, string> = {
   leads: "negocio", compras: "negocio", pedidos: "negocio",
-  anotacoes: "notas",
-  demandas: "negocio", tarefas: "tarefas",
-  tags: "etiquetas",
-  contato: "contato", anuncio: "contato", "perfil-enriquecido": "contato",
+  anotacoes: "atividade",
+  demandas: "negocio", tarefas: "atividade",
+  tags: "dados",
+  contato: "dados", anuncio: "dados", "perfil-enriquecido": "dados",
   followup: "automacao", memoria: "automacao", roteiros: "automacao",
-  atividade: "historico", acervo: "historico",
+  atividade: "atividade", acervo: "atividade",
 };
 
 /** Os cabeçalhos dos desplegables (não os botões de dentro dos blocos). */
@@ -188,20 +188,12 @@ describe("ficha em desplegables — vista completa", () => {
     await waitFor(() => expect(within(carteira).getByTestId("carteira-seletor")).toBeInTheDocument());
   });
 
-  it("os sete desplegables existem, e cada módulo está em exatamente um", async () => {
+  it("os quatro desplegables existem, e cada módulo está em exatamente um", async () => {
     montar();
     await screen.findByTestId("inbox-topo-do-contato");
     await waitFor(() => expect(screen.queryByTestId("inbox-vendas")).not.toBeNull());
 
-    expect(cabecalhos()).toEqual([
-      "Negócio e plano",
-      "Notas",
-      "Tarefas",
-      "Etiquetas do bot",
-      "Contato e anúncio",
-      "Automação",
-      "Histórico e acervo",
-    ]);
+    expect(cabecalhos()).toEqual(["Negócio", "Atividade", "Dados", "Automação"]);
 
     for (const id of MODULOS_DA_LATERAL) {
       const el = document.querySelectorAll(`[data-modulo="${id}"]`);
@@ -223,17 +215,17 @@ describe("ficha em desplegables — vista completa", () => {
       within(screen.getByTestId("inbox-desplegables-do-contato")).getByRole("button", { name: nome });
 
     // Começa só com Negócio aberto.
-    expect(botao("Negócio e plano").getAttribute("aria-expanded")).toBe("true");
-    expect(botao("Notas").getAttribute("aria-expanded")).toBe("false");
+    expect(botao("Negócio").getAttribute("aria-expanded")).toBe("true");
+    expect(botao("Atividade").getAttribute("aria-expanded")).toBe("false");
 
-    await u.click(botao("Notas"));
+    await u.click(botao("Atividade"));
     // Abrir um NÃO fecha o outro.
-    expect(botao("Notas").getAttribute("aria-expanded")).toBe("true");
-    expect(botao("Negócio e plano").getAttribute("aria-expanded")).toBe("true");
+    expect(botao("Atividade").getAttribute("aria-expanded")).toBe("true");
+    expect(botao("Negócio").getAttribute("aria-expanded")).toBe("true");
 
-    await u.click(botao("Notas"));
-    expect(botao("Notas").getAttribute("aria-expanded")).toBe("false");
-    expect(botao("Negócio e plano").getAttribute("aria-expanded")).toBe("true");
+    await u.click(botao("Atividade"));
+    expect(botao("Atividade").getAttribute("aria-expanded")).toBe("false");
+    expect(botao("Negócio").getAttribute("aria-expanded")).toBe("true");
   });
 
   it("o cartão do negócio vem em destaque com a etapa alterável ali mesmo", async () => {
@@ -261,6 +253,10 @@ describe("ficha em desplegables — vista completa", () => {
       el.getAttribute("data-modulo"),
     );
     expect(blocos).toEqual(["tags"]);
+    // Etiquetas moram em Dados, que nasce fechado.
+    await userEvent.setup().click(
+      within(screen.getByTestId("inbox-desplegables-do-contato")).getByRole("button", { name: "Dados" }),
+    );
     const bloco = document.querySelector<HTMLElement>('[data-modulo="tags"]')!;
     expect(within(bloco).getByText("Do contato")).toBeInTheDocument();
     expect(within(bloco).getByText("Desta conversa")).toBeInTheDocument();
@@ -270,17 +266,17 @@ describe("ficha em desplegables — vista completa", () => {
 });
 
 describe("ficha em desplegables — vista simples", () => {
-  it("mostra só Negócio e plano e Notas, e oferece o caminho para a ficha toda", async () => {
+  it("mostra só Negócio e Atividade, e oferece o caminho para a ficha toda", async () => {
     montar("simples");
     await screen.findByTestId("inbox-topo-do-contato");
-    expect(cabecalhos()).toEqual(["Negócio e plano", "Notas"]);
+    expect(cabecalhos()).toEqual(["Negócio", "Atividade"]);
 
-    // Nada foi apagado: o botão leva à vista completa e os outros cinco voltam.
+    // Nada foi apagado: o botão leva à vista completa e os outros dois voltam.
     const ver = screen.getByTestId("inbox-ver-toda-a-ficha");
-    expect(ver.textContent).toContain("(5)");
+    expect(ver.textContent).toContain("(2)");
     const u = userEvent.setup();
     await u.click(ver);
-    await waitFor(() => expect(cabecalhos()).toHaveLength(7));
+    await waitFor(() => expect(cabecalhos()).toHaveLength(4));
     expect(screen.queryByTestId("inbox-ver-toda-a-ficha")).toBeNull();
   });
 });

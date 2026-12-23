@@ -24,24 +24,21 @@ import { z } from "zod";
 export const VISTAS = ["simples", "completa"] as const;
 export type Vista = (typeof VISTAS)[number];
 
-/**
- * As seções da ficha do cliente, na ordem em que o painel as desenha. Os quatro
- * primeiros são os desplegables da proposta; os três últimos agrupam os blocos
- * que a proposta não nomeava, para que nenhum fique sem lugar.
- */
-export const SECOES_DA_FICHA = [
-  "negocio",
-  "notas",
-  "tarefas",
-  "etiquetas",
-  "contato",
-  "automacao",
-  "historico",
-] as const;
+/** As seções da ficha do cliente, na ordem em que o painel as desenha: as quatro do desenho. */
+export const SECOES_DA_FICHA = ["negocio", "atividade", "dados", "automacao"] as const;
 export type SecaoDaFicha = (typeof SECOES_DA_FICHA)[number];
 
+/** As sete seções de antes, que empresas já podem ter gravado: cada uma vale pela que a absorveu. */
+const SECOES_ANTIGAS: Record<string, SecaoDaFicha> = {
+  notas: "atividade",
+  tarefas: "atividade",
+  historico: "atividade",
+  etiquetas: "dados",
+  contato: "dados",
+};
+
 /** O que a vista simples mostra quando a empresa não escolheu outra coisa. */
-export const SECOES_DA_VISTA_SIMPLES: readonly SecaoDaFicha[] = ["negocio", "notas"];
+export const SECOES_DA_VISTA_SIMPLES: readonly SecaoDaFicha[] = ["negocio", "atividade"];
 
 export const CHAVE_DA_VISTA_DA_PESSOA = "inbox_vista";
 
@@ -53,9 +50,9 @@ export const vistaDoInboxSchema = z
     padrao: z.enum(VISTAS),
     /** Seções que a vista simples também mostra (religar o que ela esconde). */
     simplesMostra: z
-      .array(z.enum(SECOES_DA_FICHA))
-      .max(SECOES_DA_FICHA.length)
-      .transform((v) => SECOES_DA_FICHA.filter((s) => v.includes(s))),
+      .array(z.enum([...SECOES_DA_FICHA, "notas", "tarefas", "historico", "etiquetas", "contato"]))
+      .max(SECOES_DA_FICHA.length + Object.keys(SECOES_ANTIGAS).length)
+      .transform((v) => SECOES_DA_FICHA.filter((s) => v.some((x) => (SECOES_ANTIGAS[x] ?? x) === s))),
     /**
      * Etiquetas de uso interno do bot (ex.: `bc-saludo-enviado`) que a vista simples
      * tira das LISTAS. Uma entrada que termina em `*` casa por prefixo; as outras,

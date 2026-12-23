@@ -76,16 +76,13 @@ const OFERECIDOS_SEM_HOTELARIA = LATERAL_DE_HOJE.filter((id) => id !== "hospedag
 
 // Fork: a ficha é uma pilha de desplegables (lib/inbox/secoes-da-ficha.ts). A ordem
 // no DOM é a da seção, e dentro de cada uma a do catálogo: carteira no topo, depois
-// Negócio, Notas, Tarefas, Etiquetas, Contato, Automação e Histórico.
+// Negócio, Atividade, Dados e Automação.
 const DESENHO_NO_DOM = [
   "carteira",
   "demandas", "leads", "compras", "pedidos",
-  "anotacoes",
-  "tarefas",
-  "tags",
-  "contato", "anuncio", "perfil-enriquecido", "hospedagem",
+  "anotacoes", "tarefas", "atividade", "acervo",
+  "contato", "tags", "anuncio", "perfil-enriquecido", "hospedagem",
   "followup", "memoria", "roteiros",
-  "atividade", "acervo",
 ].filter((id) => id === "carteira" || LATERAL_DE_HOJE.includes(id as never));
 
 /** Os módulos desenhados DENTRO de uma seção da ficha, na ordem do DOM. */
@@ -507,11 +504,11 @@ describe("Hotelaria T7 — o bloco \"Hospedagem\" só existe para quem tem a hot
     expect(enviado.map((m) => m.id)).toEqual(LATERAL_DE_HOJE);
   });
 
-  it("com a capacidade `hotelaria`, o bloco aparece em Contato e anúncio e o diálogo o oferece", async () => {
+  it("com a capacidade `hotelaria`, o bloco aparece em Dados e o diálogo o oferece", async () => {
     h.capacidades = ["hotelaria"];
     montar();
     const bloco = await screen.findByTestId("hospedagem-do-contato");
-    expect(bloco.closest("[data-secao]")?.getAttribute("data-secao")).toBe("contato");
+    expect(bloco.closest("[data-secao]")?.getAttribute("data-secao")).toBe("dados");
     expect(h.get.mock.calls.some(([url]) => String(url).startsWith("/api/v1/hotelaria/reservas?contato_id="))).toBe(true);
 
     const { dialogo } = await abrirDialogo();

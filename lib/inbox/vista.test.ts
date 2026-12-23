@@ -23,11 +23,12 @@ describe("vista simples / completa", () => {
     expect(vistaDaPessoa(null, simples)).toBe("simples");
   });
 
-  it("a completa mostra as sete seções; a simples, só as que a empresa liga", () => {
+  it("a completa mostra as quatro seções; a simples, só as que a empresa liga", () => {
     expect(secoesDaVista("completa", VISTA_DA_EMPRESA_PADRAO)).toEqual(SECOES_DA_FICHA);
-    expect(secoesDaVista("simples", VISTA_DA_EMPRESA_PADRAO)).toEqual(["negocio", "notas"]);
+    expect(secoesDaVista("simples", VISTA_DA_EMPRESA_PADRAO)).toEqual(["negocio", "atividade"]);
+    // O que foi gravado com as sete seções de antes segue valendo.
     const empresa = lerVistaDaEmpresa({ padrao: "simples", simplesMostra: ["tarefas", "negocio"] });
-    expect(secoesDaVista("simples", empresa)).toEqual(["negocio", "tarefas"]);
+    expect(secoesDaVista("simples", empresa)).toEqual(["negocio", "atividade"]);
   });
 
   it("viaja em interface_settings sem derrubar o menu, e sobrevive à releitura", () => {
@@ -38,7 +39,7 @@ describe("vista simples / completa", () => {
     expect(interfaceSettingsSchema.safeParse(gravado).success).toBe(true);
     expect(lerInterface(gravado).settings.vistaDoInbox).toEqual({
       padrao: "simples",
-      simplesMostra: ["notas"],
+      simplesMostra: ["atividade"],
     });
     // Valor torto: a chave some, o resto do menu segue.
     const torto = lerInterface({ preset: "simplificada", vistaDoInbox: { padrao: "xx" } });

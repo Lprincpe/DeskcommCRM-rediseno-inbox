@@ -1571,8 +1571,8 @@ export function CRMSidePanel({
    */
   // As ações frequentes ficam à vista, acima das seções que abrem e fecham.
   const acoesRapidas = (
-          <div className="flex flex-wrap gap-2 " data-testid="inbox-acoes-rapidas">
-            {contactId&&conversation?<Link className="underline" href={`/app/agenda?contato=${contactId}&conversa=${conversation.id}`}>{t("Marcar compromisso")}</Link>:null}
+          <div className="grid grid-cols-3 gap-1.5 [&>a]:flex [&>a]:min-h-11 [&>a]:items-center [&>a]:justify-center [&>a]:rounded-md [&>a]:border [&>a]:border-border [&>a]:text-center [&>a]:text-xs lg:[&>a]:min-h-7" data-testid="inbox-acoes-rapidas">
+            {contactId&&conversation?<Link href={`/app/agenda?contato=${contactId}&conversa=${conversation.id}`}>{t("Marcar compromisso")}</Link>:null}
             <Button
               size="sm"
               variant="outline"
@@ -1595,19 +1595,8 @@ export function CRMSidePanel({
                 {t("Nova tarefa")}
               </Button>
             )}
-            {/*
-              "MARCAR SEM INTERESSE" (decisão D3): o "não" que chegou por áudio, ligação ou
-              outra conversa, marcado sem sair do Inbox. O mesmo componente da ficha (o
-              texto da confirmação não diverge). Só com a recusa LIDA e ausente: com
-              recusa de qualquer origem, ou sem conseguir ler, o botão não aparece.
-              Depois de marcar, o painel relê o resumo (o negócio foi para Perdido).
-            */}
-            {contactId && !readonly && podeMarcarSemInteresse && !contact?.is_anonymized &&
-              summaryContactId === contactId && !erro && recusaDeOfertas === null && (
-                <BotaoMarcarSemInteresse contactId={contactId} compacto onMarcado={recarregar} />
-              )}
             {contactId && (
-              <Button asChild size="sm" variant="ghost" className="h-11 px-2 text-xs lg:h-7">
+              <Button asChild size="sm" variant="ghost" className="col-span-3 h-11 px-2 text-xs lg:h-7">
                 <Link href={`/app/contacts/${contactId}`}>
                   {t("Ver contato")}
                   <ArrowRight size={12} className="ml-1" weight="regular" aria-hidden />
@@ -2172,6 +2161,19 @@ export function CRMSidePanel({
           ) : null}
           {acoesRapidas}
           </>
+        }
+        rodape={
+          /*
+            "MARCAR SEM INTERESSE" (decisão D3): o "não" que chegou por áudio, ligação ou
+            outra conversa, marcado sem sair do Inbox. O mesmo componente da ficha (o
+            texto da confirmação não diverge). Só com a recusa LIDA e ausente: com
+            recusa de qualquer origem, ou sem conseguir ler, o botão não aparece.
+            Depois de marcar, o painel relê o resumo (o negócio foi para Perdido).
+          */
+          contactId && !readonly && podeMarcarSemInteresse && !contact?.is_anonymized &&
+            summaryContactId === contactId && !erro && recusaDeOfertas === null ? (
+              <BotaoMarcarSemInteresse contactId={contactId} compacto onMarcado={recarregar} />
+            ) : null
         }
       />
 

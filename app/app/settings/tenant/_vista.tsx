@@ -14,18 +14,8 @@ import {
   type SecaoDaFicha,
   type Vista,
 } from "@/lib/inbox/vista";
+import { TITULO_DA_SECAO } from "@/lib/inbox/secoes-da-ficha";
 import { lerInterface } from "@/lib/navigation/interface";
-
-/** O nome de cada seção da ficha, como a pessoa a vê (chave = texto em português). */
-const NOME_DA_SECAO: Record<SecaoDaFicha, string> = {
-  negocio: "Negócio e plano",
-  notas: "Notas",
-  tarefas: "Tarefas",
-  etiquetas: "Etiquetas do bot",
-  contato: "Contato e anúncio",
-  automacao: "Automação",
-  historico: "Histórico e acervo",
-};
 
 /**
  * A vista simples/completa do Inbox, por EMPRESA (fork). Define com qual vista
@@ -90,7 +80,7 @@ export function VistaDaEmpresaForm({ initial }: { initial: unknown }) {
               checked={mostra.includes(s)}
               onChange={(e) => alternar(s, e.target.checked)}
             />
-            {t(NOME_DA_SECAO[s])}
+            {t(TITULO_DA_SECAO[s])}
           </label>
         ))}
       </fieldset>
