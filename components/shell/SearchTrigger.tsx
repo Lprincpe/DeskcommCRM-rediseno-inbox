@@ -4,11 +4,13 @@ import { useHotkeys } from "react-hotkeys-hook";
 import { MagnifyingGlass } from "@/lib/ui/icons";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/hooks/i18n/useT";
+import { useTeclaDeAtalho } from "@/hooks/useTeclaDeAtalho";
 import { CommandPalette } from "@/components/shell/CommandPalette";
 
 export function SearchTrigger() {
   const t = useT();
   const [open, setOpen] = useState(false);
+  const tecla = useTeclaDeAtalho();
 
   // `enableOnFormTags`: o atalho precisa funcionar com o cursor dentro do
   // composer do inbox, que é onde o operador passa o dia.
@@ -28,7 +30,7 @@ export function SearchTrigger() {
             conectado), ele passava por cima do seletor de organização. O rótulo segue
             para leitor de tela em toda largura. */}
         <span className="max-lg:sr-only">{t("Buscar...")}</span>
-        <kbd className="ml-2 hidden lg:inline rounded-md border bg-muted px-1.5 py-0.5 text-[10px]">⌘K</kbd>
+        <kbd className="ml-2 hidden lg:inline rounded-md border bg-muted px-1.5 py-0.5 text-[10px]">{tecla}K</kbd>
       </Button>
       <CommandPalette open={open} onOpenChange={setOpen} />
     </>

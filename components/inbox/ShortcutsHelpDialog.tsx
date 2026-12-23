@@ -1,5 +1,6 @@
 "use client";
 import { useT } from "@/hooks/i18n/useT";
+import { useTeclaDeAtalho } from "@/hooks/useTeclaDeAtalho";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 interface Props {
@@ -23,6 +24,12 @@ const BINDINGS: { keys: string; description: string }[] = [
 
 export function ShortcutsHelpDialog({ open, onOpenChange }: Props) {
   const t = useT();
+  const tecla = useTeclaDeAtalho();
+  const atalhos = [
+    ...BINDINGS,
+    { keys: `${tecla}K`, description: "Buscar..." },
+    { keys: `${tecla}F`, description: "Buscar na conversa" },
+  ];
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
@@ -30,7 +37,7 @@ export function ShortcutsHelpDialog({ open, onOpenChange }: Props) {
           <DialogTitle>{t("Atalhos de teclado")}</DialogTitle>
         </DialogHeader>
         <ul className="space-y-2 text-sm">
-          {BINDINGS.map((b) => (
+          {atalhos.map((b) => (
             <li key={b.keys} className="flex items-center justify-between">
               <span className="text-muted-foreground">{t(b.description)}</span>
               <kbd className="rounded-md border border-border bg-muted px-2 py-0.5 font-mono text-xs">

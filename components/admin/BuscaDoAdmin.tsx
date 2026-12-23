@@ -4,6 +4,7 @@ import { useHotkeys } from "react-hotkeys-hook";
 import { MagnifyingGlass } from "@/lib/ui/icons";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/hooks/i18n/useT";
+import { useTeclaDeAtalho } from "@/hooks/useTeclaDeAtalho";
 import { AdminCommandPalette } from "./AdminCommandPalette";
 import type { ModuloOpcional } from "@/lib/instalacao/modulos";
 
@@ -26,6 +27,7 @@ export function BuscaDoAdmin({
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
+  const tecla = useTeclaDeAtalho();
 
   useHotkeys("mod+k", () => setOpen(true), { preventDefault: true, enableOnFormTags: true });
 
@@ -43,7 +45,7 @@ export function BuscaDoAdmin({
         <MagnifyingGlass size={14} aria-hidden />
         <span className="max-lg:sr-only">{t("Buscar...")}</span>
         <kbd className="ml-2 hidden rounded-md border bg-muted px-1.5 py-0.5 text-[10px] lg:inline">
-          ⌘K
+          {tecla}K
         </kbd>
       </Button>
       <AdminCommandPalette open={open} onOpenChange={setOpen} modulosLigados={modulosLigados} />

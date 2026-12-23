@@ -3476,6 +3476,7 @@ export const DICIONARIO: Traducoes = {
   // aqui mudaria a tela de quem usa em portugues — que e o unico jeito de
   // esta feature piorar alguma coisa.
   "Buscar...": { es: "Buscar..." },
+  "Buscar na conversa": { es: "Buscar en la conversación" },
   // ─── Busca do painel do administrador (⌘K) ─────────────────────────────────
   // Mesma paleta do app, outra fonte: os destinos de `lib/admin/navegacao.ts`.
   // As descrições existem para a busca achar por INTENÇÃO ("smtp" → E-mail,
