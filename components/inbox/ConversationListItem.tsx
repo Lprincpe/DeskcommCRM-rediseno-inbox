@@ -468,6 +468,14 @@ export function ConversationListItem({
         controle interativo dentro de `<button>` é HTML inválido, e o clique na
         caixa NÃO pode abrir a conversa. Marcar e abrir são gestos diferentes.
       */}
+      {/* A linha aberta pinta tambem a faixa da caixa. A faixa e separada do
+          botao para o accent-soft (translucido no escuro) nao somar. */}
+      {isSelected && !selecionado && onAlternarSelecao && (
+        <span aria-hidden className="absolute inset-y-0 left-0 w-6 bg-accent-soft" />
+      )}
+      {isSelected && (
+        <span className="absolute inset-y-0 left-0 w-0.5 bg-accent" aria-hidden />
+      )}
       {onAlternarSelecao && (
         <button
           type="button"
@@ -478,7 +486,7 @@ export function ConversationListItem({
           data-testid={`selecao-em-lote-${conversation.id}`}
           onClick={() => onAlternarSelecao(conversation.id)}
           className={cn(
-            "ds-alvo-44-na-selecao mt-3 ml-2 flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border transition-[opacity,background-color]",
+            "ds-alvo-44-na-selecao mt-5 ml-2 lg:mt-4 flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition-[opacity,background-color]",
             // SÓ AO PASSAR O PONTEIRO OU NO MODO SELEÇÃO (#5472, revisto no
             // #5589): a caixa em todo cartão de celular dava à lista o peso de
             // formulário que a fatia 2 tirou. As saídas continuam sendo foco de
@@ -539,9 +547,6 @@ export function ConversationListItem({
         )}
         aria-current={isSelected ? "true" : undefined}
       >
-      {isSelected && (
-        <span className="absolute inset-y-0 left-0 w-0.5 bg-accent" aria-hidden />
-      )}
       <div className="relative shrink-0" ref={refDaFoto}>
         <Avatar className="h-10 w-10 lg:h-9 lg:w-9">
           {/* Só monta a <img> quando existe arquivo: sem isso o browser pediria

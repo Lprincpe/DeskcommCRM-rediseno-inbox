@@ -78,6 +78,10 @@ export function useRecuperacaoDaConversa({
     queryFn: async ({ signal }): Promise<Resultado> => {
       if (!id || !orgId) throw new Error("Conversa ausente na revalidação");
       try {
+        // A primeira pagina sai junto com a conversa: em serie, o painel ficava
+        // o dobro do tempo em "verificando". Nada e mostrado antes das duas.
+        const primeira = lerPaginaDeMensagens(id, undefined, signal, orgId);
+        primeira.catch(() => {});
         const conversa = await lerConversa(id, signal, orgId);
         if (conversa?.id !== id || conversa.organization_id !== orgId) {
           throw new Error("A resposta não corresponde à conversa solicitada");
@@ -87,7 +91,7 @@ export function useRecuperacaoDaConversa({
         let cursor: string | undefined;
         const limite = valorDaAncora?.paginas ?? 1;
         do {
-          const pagina = await lerPaginaDeMensagens(id, cursor, signal, orgId);
+          const pagina = await (historico.pages.length ? lerPaginaDeMensagens(id, cursor, signal, orgId) : primeira);
           if (!Array.isArray(pagina?.data) || pagina.data.some((m) => m.conversation_id !== id)) {
             throw new Error("A resposta não corresponde ao histórico solicitado");
           }
