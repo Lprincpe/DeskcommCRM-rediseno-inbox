@@ -119,6 +119,13 @@ const estado: EstadoDoCacheCurto = (globalThis.__cacheCurtoDaAutorizacao ??= {
 });
 const { entradas, porEtiqueta, etiquetasPorChave } = estado;
 
+/**
+ * Cargas em andamento. Uma tela dispara ~20 chamadas juntas e, com o cache frio,
+ * cada uma refazia a mesma cadeia no Supabase. Quem chega enquanto a carga roda
+ * espera por ela, desde que nada tenha sido invalidado desde que ela começou.
+ */
+const emVoo = new Map<string, { geracao: number; promessa: Promise<unknown> }>();
+
 const relogio = () => Date.now();
 
 // ---------------------------------------------------------------------------
@@ -348,7 +355,18 @@ export async function comCacheCurto<T>({
   // Fora do `try`: erro de carga é incidente de verdade (PostgREST fora do ar,
   // RPC recusando) e precisa subir para quem chamou, como antes do cache.
   const geracaoNaCarga = estado.geracao;
-  const valor = await carregar();
+  const podeDividir = ttlMs > 0 && expiraEm > agora;
+  const outra = podeDividir ? emVoo.get(chave) : undefined;
+  if (outra && outra.geracao === geracaoNaCarga) return copiar((await outra.promessa) as T);
+
+  const promessa = carregar();
+  if (podeDividir) emVoo.set(chave, { geracao: geracaoNaCarga, promessa });
+  let valor: T;
+  try {
+    valor = await promessa;
+  } finally {
+    if (emVoo.get(chave)?.promessa === promessa) emVoo.delete(chave);
+  }
 
   if (ttlMs > 0 && expiraEm > agora && estado.geracao === geracaoNaCarga && (!guardar || guardar(valor))) {
     try {
