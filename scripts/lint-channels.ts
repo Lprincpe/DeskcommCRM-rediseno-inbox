@@ -204,7 +204,7 @@ const KNOWN_DEBT: { reason: string; files: string[] }[] = [
   },
   {
     reason:
-      "`lib/i18n/dicionario.ts` guarda, como CHAVE de tradução, a cópia de tela " +
+      "`lib/i18n/dicionario-dados.ts` guarda, como CHAVE de tradução, a cópia de tela " +
       "verbatim das rotas do grupo 'Texto VISÍVEL ao usuário' acima " +
       "(`app/api/v1/onboarding/whatsapp/session/route.ts` e pares) — a varredura " +
       "de cobertura do espanhol centraliza toda string visível para traduzir, " +
@@ -213,7 +213,7 @@ const KNOWN_DEBT: { reason: string; files: string[] }[] = [
       "irmã já recusa fazer nas Fases 0–2 — só que agora duplicada aqui porque " +
       "o dicionário é espelho, não fonte. Sai junto com a Fase 3 do seam, quando " +
       "a cópia de tela na fonte deixar de nomear o provider.",
-    files: ["lib/i18n/dicionario.ts"],
+    files: ["lib/i18n/dicionario-dados.ts"],
   },
 ];
 

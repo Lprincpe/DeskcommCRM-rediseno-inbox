@@ -121,6 +121,8 @@ const nextConfig: NextConfig = {
       "./node_modules/.pnpm/pdfkit@*/node_modules/pdfkit/js/standard-fonts/**",
     ],
   },
+  // Binário nativo (`.node`): o Turbopack não o empacota, o Node o carrega.
+  serverExternalPackages: ["@napi-rs/canvas"],
   reactStrictMode: true,
   poweredByHeader: false,
   // typedRoutes moved out of experimental in Next 15.5+

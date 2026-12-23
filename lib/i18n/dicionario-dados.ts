@@ -34,7 +34,7 @@
 import { TEXTOS_CADENCIAS } from "./cadencias";
 import { TEXTOS_CADENCIAS_ORIGINAIS } from "./cadencias-originais";
 import { TEXTOS_HOTELARIA } from "./hotelaria";
-import type { CarregadoresDeColuna } from "./catalogos";
+import type { CarregadoresDeColuna } from "./chave-curta";
 import type { Idioma } from "./idiomas";
 import { TEXTOS_AGENDA_CONFIGURACAO } from "./agenda-configuracao";
 import { TEXTOS_AGENDA_SERVICOS } from "./agenda-servicos";

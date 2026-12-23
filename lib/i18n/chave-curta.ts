@@ -1,3 +1,5 @@
+import type { Idioma } from "./idiomas";
+
 /**
  * A chave da coluna baixada pelo navegador. A frase em português pesava mais que
  * a tradução: trocada por 11 caracteres, a coluna cai quase à metade.
@@ -13,3 +15,8 @@ export function chaveCurta(texto: string): string {
   }
   return a.toString(36) + (b % 1296).toString(36);
 }
+
+/** Como o navegador busca cada coluna. Mora aqui para não fechar um ciclo com `./catalogos`. */
+export type CarregadoresDeColuna = Partial<
+  Record<Idioma, () => Promise<{ default: Readonly<Record<string, string>> }>>
+>;

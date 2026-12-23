@@ -18,7 +18,7 @@ const TURNO = "lib/agent-engine/agent/inbound-turn.ts";
 const PONTE = "lib/agent-engine/edge/crm/mcp-tools.ts";
 const SETTINGS = "lib/schemas/settings.ts";
 const TELA = "app/app/settings/tenant/pipelines/_client.tsx";
-const DICIONARIO = "lib/i18n/dicionario.ts";
+const DICIONARIO = "lib/i18n/dicionario-dados.ts";
 
 describe("#5456 — item 1: o valor atual do negócio aberto chega ao bloco", () => {
   it("o turno carrega o custom_fields do negócio aberto e o entrega ao bloco", () => {

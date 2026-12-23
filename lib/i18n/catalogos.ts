@@ -32,8 +32,6 @@ const CARREGADORES: Partial<Record<Idioma, () => Promise<{ default: Catalogo }>>
 };
 
 const carregados: Partial<Record<Idioma, Catalogo>> = { ...CATALOGOS_EMBUTIDOS };
-export type CarregadoresDeColuna = Partial<Record<Idioma, () => Promise<{ default: Catalogo }>>>;
-
 /** A coluna do dicionário, por chave curta. Só o navegador a baixa. */
 const colunas: Partial<Record<Idioma, Catalogo>> = {};
 const pedidos = new Map<Idioma, Promise<void>>();
