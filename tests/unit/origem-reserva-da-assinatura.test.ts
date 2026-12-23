@@ -52,7 +52,7 @@ describe("origem e motivo da reserva da assinatura (#6304)", () => {
     const resolver = fonte("lib/ai/pontos/resolver.ts");
     expect(resolver).toContain('| "reserva_da_assinatura"');
     expect(resolver).toContain('"A assinatura do ChatGPT não respondeu');
-    const dicionario = fonte("lib/i18n/dicionario.ts");
+    const dicionario = fonte("lib/i18n/dicionario-dados.ts");
     expect(dicionario).toContain("A assinatura do ChatGPT não respondeu");
     expect(dicionario).toContain("reserva da assinatura");
   });

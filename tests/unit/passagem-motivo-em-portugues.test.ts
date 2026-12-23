@@ -189,7 +189,7 @@ describe("o motivo da passagem tem frase em português", () => {
     ].filter((frase) => DICIONARIO[frase]?.es === undefined);
     expect(
       semEspanhol,
-      "estas frases da passagem não têm entrada `es` em lib/i18n/dicionario.ts",
+      "estas frases da passagem não têm entrada `es` em lib/i18n/dicionario-dados.ts",
     ).toEqual([]);
   });
 

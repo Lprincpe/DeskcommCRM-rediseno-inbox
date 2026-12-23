@@ -47,7 +47,7 @@ describe("a recusa do onboarding que chega à tela tem tradução", () => {
   });
 
   it.each(recusas)("%s", (frase) => {
-    expect(traduzir(frase, "es"), "espanhol em lib/i18n/dicionario.ts").not.toBe(frase);
+    expect(traduzir(frase, "es"), "espanhol em lib/i18n/dicionario-dados.ts").not.toBe(frase);
     expect(traduzir(frase, "en"), "inglês em lib/i18n/traducoes/en.json").not.toBe(frase);
   });
 });

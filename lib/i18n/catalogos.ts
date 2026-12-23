@@ -16,6 +16,9 @@
  * precisa de vários idiomas ao mesmo tempo roda no servidor.
  */
 import { CATALOGOS_EMBUTIDOS } from "#catalogos-embutidos";
+import { CARREGADORES_DE_COLUNA } from "#dicionario";
+
+import { chaveCurta } from "./chave-curta";
 
 import type { Idioma } from "./idiomas";
 
@@ -29,6 +32,10 @@ const CARREGADORES: Partial<Record<Idioma, () => Promise<{ default: Catalogo }>>
 };
 
 const carregados: Partial<Record<Idioma, Catalogo>> = { ...CATALOGOS_EMBUTIDOS };
+export type CarregadoresDeColuna = Partial<Record<Idioma, () => Promise<{ default: Catalogo }>>>;
+
+/** A coluna do dicionário, por chave curta. Só o navegador a baixa. */
+const colunas: Partial<Record<Idioma, Catalogo>> = {};
 const pedidos = new Map<Idioma, Promise<void>>();
 
 const NADA_A_ESPERAR: Promise<void> = Promise.resolve();
@@ -38,12 +45,15 @@ export const IDIOMAS_COM_CATALOGO = Object.keys(CARREGADORES) as Idioma[];
 
 /** `true` quando `traduzir` já pode responder neste idioma, sem esperar nada. */
 export function catalogoPronto(idioma: Idioma): boolean {
-  return !CARREGADORES[idioma] || carregados[idioma] !== undefined;
+  return (
+    (!CARREGADORES[idioma] || carregados[idioma] !== undefined) &&
+    (!CARREGADORES_DE_COLUNA[idioma] || colunas[idioma] !== undefined)
+  );
 }
 
 /**
- * Traz o catálogo do idioma. Nunca rejeita: se o arquivo não vier (rede, versão
- * nova no ar), a tela segue em português até a próxima recarga.
+ * Traz o catálogo e a coluna do idioma. Nunca rejeita: se o arquivo não vier
+ * (rede, versão nova no ar), a tela segue em português até a próxima recarga.
  *
  * A promessa é sempre a MESMA por idioma, inclusive depois de uma falha: `use()`
  * suspende a cada promessa nova, e uma por render prenderia a tela em laço.
@@ -51,20 +61,29 @@ export function catalogoPronto(idioma: Idioma): boolean {
 export function carregarCatalogo(idioma: Idioma): Promise<void> {
   const pedido = pedidos.get(idioma);
   if (pedido) return pedido;
-  const carregar = CARREGADORES[idioma];
-  if (!carregar || carregados[idioma]) return NADA_A_ESPERAR;
-  const promessa = carregar()
-    .then((modulo) => {
-      carregados[idioma] = modulo.default;
-    })
-    .catch((erro: unknown) => {
-      console.error(`[i18n] catálogo "${idioma}" não carregou; a tela segue em português`, erro);
-    });
+  if (catalogoPronto(idioma)) return NADA_A_ESPERAR;
+  const trazer = (
+    carregar: (() => Promise<{ default: Catalogo }>) | undefined,
+    destino: Partial<Record<Idioma, Catalogo>>,
+  ) =>
+    !carregar || destino[idioma]
+      ? NADA_A_ESPERAR
+      : carregar()
+          .then((modulo) => {
+            destino[idioma] = modulo.default;
+          })
+          .catch((erro: unknown) => {
+            console.error(`[i18n] catálogo "${idioma}" não carregou; a tela segue em português`, erro);
+          });
+  const promessa = Promise.all([
+    trazer(CARREGADORES[idioma], carregados),
+    trazer(CARREGADORES_DE_COLUNA[idioma], colunas),
+  ]).then(() => undefined);
   pedidos.set(idioma, promessa);
   return promessa;
 }
 
-/** A frase no catálogo do idioma, ou `undefined` quando ele não a tem. */
+/** A frase na coluna ou no catálogo do idioma, ou `undefined` quando não a têm. */
 export function entradaDoCatalogo(idioma: Idioma, texto: string): string | undefined {
-  return carregados[idioma]?.[texto];
+  return colunas[idioma]?.[chaveCurta(texto)] ?? carregados[idioma]?.[texto];
 }

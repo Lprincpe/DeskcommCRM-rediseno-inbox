@@ -552,12 +552,15 @@ function InboxNoEscopo({
   // num efeito (nunca no `useState`), para o primeiro paint do servidor e do
   // navegador baterem.
   const [ordemDaFila, setOrdemDaFila] = useState<"recentes" | "espera">("espera");
+  const [ordemLida, setOrdemLida] = useState(false);
   useEffect(() => {
     try {
       if (window.localStorage.getItem(CHAVE_DA_ORDEM_DA_FILA) === "recentes") setOrdemDaFila("recentes");
     } catch {
       // armazenamento bloqueado: fica o padrão
     }
+    // Junto com a ordem, no mesmo render: a Fila sai uma vez só, já certa.
+    setOrdemLida(true);
   }, []);
   const escolherOrdemDaFila = useCallback((ordem: "recentes" | "espera") => {
     setOrdemDaFila(ordem);
@@ -640,7 +643,8 @@ function InboxNoEscopo({
    * Falha ou permissão ausente não travam a tela: aí `isLoading` é falso, a
    * consulta sai com a convenção de sempre e nada fica esperando para sempre.
    */
-  const filaEsperaOFatoDaOrg = filterValue.tab === "unassigned" && automaticoCarregando;
+  const filaEsperaOFatoDaOrg =
+    filterValue.tab === "unassigned" && (automaticoCarregando || !ordemLida);
 
   // We need the selected conversation object for header / composer / side panel.
   // Source it from the same query the list uses to avoid an extra request.

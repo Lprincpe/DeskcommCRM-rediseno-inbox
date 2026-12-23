@@ -131,7 +131,7 @@ describe("o catálogo de recursos opcionais não deixa recurso de fora", () => {
       ...Object.values(ROTULO_DO_PADRAO),
     ];
     const semEspanhol = [...new Set(textos)].filter((t) => !DICIONARIO[t]?.es);
-    expect(semEspanhol, "Linha em lib/i18n/dicionario.ts para cada um").toEqual([]);
+    expect(semEspanhol, "Linha em lib/i18n/dicionario-dados.ts para cada um").toEqual([]);
   });
 });
 

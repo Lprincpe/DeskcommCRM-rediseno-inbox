@@ -230,7 +230,7 @@ describe("o dicionário acompanha o registro de navegação", () => {
       .filter((d) => !(d.label in DICIONARIO));
     expect(
       semTraducao.map((d) => d.label),
-      "item de menu sem entrada em lib/i18n/dicionario.ts — o espanhol dele cai para o português",
+      "item de menu sem entrada em lib/i18n/dicionario-dados.ts — o espanhol dele cai para o português",
     ).toEqual([]);
   });
 

@@ -7,6 +7,10 @@
     "node": ">=22"
   },
   "imports": {
+    "#dicionario": {
+      "browser": "./lib/i18n/dicionario-dados.navegador.ts",
+      "default": "./lib/i18n/dicionario-dados.ts"
+    },
     "#catalogos-embutidos": {
       "browser": "./lib/i18n/catalogos-embutidos.navegador.ts",
       "default": "./lib/i18n/catalogos-embutidos.ts"
@@ -15,7 +19,8 @@
   "scripts": {
     "dev": "next dev",
     "dev:webpack": "next dev",
-    "build": "next build",
+    "i18n:colunas": "tsx scripts/i18n/gerar-colunas.ts",
+    "build": "tsx scripts/i18n/gerar-colunas.ts && next build",
     "build:webpack": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -59,6 +64,7 @@
     "medir:acervo-waha": "tsx scripts/medir-acervo-waha.ts"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.1.0",
     "@ai-sdk/anthropic": "^4.0.78",
     "@ai-sdk/google": "^4.0.18",
     "@ai-sdk/openai": "^4.0.133",

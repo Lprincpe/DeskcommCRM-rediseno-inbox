@@ -78,7 +78,7 @@ describe("a ajuda dentro do produto", () => {
     expect(
       semEspanhol,
       `Texto sem tradução em espanhol (o espanhol é o único idioma completo além do\n` +
-        `português — ver lib/i18n/registro.ts). Falta em lib/i18n/dicionario.ts:\n  ` +
+        `português — ver lib/i18n/registro.ts). Falta em lib/i18n/dicionario-dados.ts:\n  ` +
         semEspanhol.join("\n  "),
     ).toEqual([]);
   });

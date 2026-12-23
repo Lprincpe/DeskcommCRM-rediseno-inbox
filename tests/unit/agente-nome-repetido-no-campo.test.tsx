@@ -217,7 +217,7 @@ describe("criar agente com nome que já existe na organização", () => {
 
   it("a frase existe em pt (chave), es (dicionário) e en (catálogo)", () => {
     const frase = "Já existe um agente com esse nome.";
-    const dicionario = readFileSync(join(process.cwd(), "lib/i18n/dicionario.ts"), "utf8");
+    const dicionario = readFileSync(join(process.cwd(), "lib/i18n/dicionario-dados.ts"), "utf8");
     expect(
       new RegExp(`"${frase}"\\s*:\\s*\\{\\s*es:\\s*"Ya existe un agente con este nombre\\."`, "s").test(
         dicionario,

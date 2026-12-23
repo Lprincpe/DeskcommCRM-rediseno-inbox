@@ -3,7 +3,7 @@
  *
  * O texto desta recusa é CHAVE do dicionário. Quando o PR que criou a rota de
  * clone reescreveu a frase nos dois call sites (`/move` e o `moveLeadHandler`)
- * sem tocar `lib/i18n/dicionario.ts`, `traduzir` passou a cair no fallback — quem
+ * sem tocar `lib/i18n/dicionario-dados.ts`, `traduzir` passou a cair no fallback — quem
  * usa o produto em espanhol voltou a ler português — e as duas entradas antigas
  * ficaram órfãs. O `verify` ficou verde: o gate de i18n
  * (`tests/unit/i18n-espanhol-cobre-a-tela.test.ts`) varre `app` e `components` e

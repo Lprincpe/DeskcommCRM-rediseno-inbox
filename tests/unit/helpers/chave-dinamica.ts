@@ -595,7 +595,7 @@ export function varrerChavesDeI18n(raizes: readonly string[]): VarreduraDeChaves
   for (const arquivo of arquivosDeCodigo(raizes)) {
     const rel = caminhoRelativo(arquivo);
     // O dicionário declara as chaves; a função que as traduz não as usa.
-    if (rel === "lib/i18n/dicionario.ts") continue;
+    if (rel === "lib/i18n/dicionario-dados.ts") continue;
     const src = readFileSync(arquivo, "utf8");
     if (!/\bt\(|\btraduzir\(/.test(src)) continue;
     arquivosVarridos++;

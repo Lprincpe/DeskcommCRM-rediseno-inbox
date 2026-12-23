@@ -70,7 +70,7 @@ describe("o catálogo do menu tem espanhol", () => {
     expect(
       foraDaLista,
       `${foraDaLista.length} texto(s) do menu sem espanhol: quem escolheu espanhol vê isto em português. ` +
-        'Conserto: uma linha em lib/i18n/dicionario.ts — "texto em português": { es: "texto en español" }.',
+        'Conserto: uma linha em lib/i18n/dicionario-dados.ts — "texto em português": { es: "texto en español" }.',
     ).toEqual([]);
   });
 

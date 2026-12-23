@@ -81,7 +81,7 @@ const RAIZ = join(__dirname, "..", "..");
 const EM_CONSTRUCAO =
   IDIOMAS_EM_CONSTRUCAO.map((idioma) => idioma.nomeNativo).join(", ") || "nenhum hoje";
 const COMO_CONSERTAR =
-  'Conserto: uma linha em lib/i18n/dicionario.ts, no formato "texto em português": { es: "texto en español" }. ' +
+  'Conserto: uma linha em lib/i18n/dicionario-dados.ts, no formato "texto em português": { es: "texto en español" }. ' +
   "Não fala espanhol? Mande o PR assim mesmo e diga isso na descrição. " +
   `Idiomas em construção (${EM_CONSTRUCAO}) não reprovam: a frase sem tradução aparece em português. ` +
   "Confira com: pnpm test:unit tests/unit/i18n-espanhol-cobre-a-tela.test.ts";
@@ -404,7 +404,7 @@ function chavesUsadas(): Map<string, string[]> {
     anda(join(RAIZ, area));
     for (const arq of arquivos) {
       const rel = relative(RAIZ, arq).split(sep).join("/");
-      if (rel === "lib/i18n/dicionario.ts") continue;
+      if (rel === "lib/i18n/dicionario-dados.ts") continue;
       const src = readFileSync(arq, "utf8");
       if (!/\bt\(|\btraduzir\(/.test(src)) continue;
       const fonte = ts.createSourceFile(arq, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -548,7 +548,7 @@ describe("nenhuma prosa em português escapa de t()", () => {
 const temEspanholNoDicionario = (chave: string): boolean => Boolean(DICIONARIO[chave]?.es);
 
 const COMO_CONSERTAR_CHAVE_DINAMICA =
-  "Conserto: uma linha em lib/i18n/dicionario.ts para CADA valor que a expressão pode assumir — " +
+  "Conserto: uma linha em lib/i18n/dicionario-dados.ts para CADA valor que a expressão pode assumir — " +
   '"texto em português": { es: "texto en español" }. A chave vem de uma tabela de rótulo: traduza todos os valores dela. ' +
   "Não fala espanhol? Mande o PR assim mesmo e diga isso na descrição. " +
   "Se o valor não é texto de tela (identificador de wire, chave técnica), ele não deveria passar por t(): conserte a chamada. " +
@@ -711,7 +711,7 @@ describe("dente da catraca: a fixture prova os dois lados", () => {
       `${RAIZ_DAS_FIXTURES}/vermelha/painel.tsx:${linhaDoT("vermelha")} → "Rótulo que a fixture vermelha deixou sem tradução"`,
     ]);
     // A mensagem de falha é parte do gate: ela diz ONDE consertar e COMO conferir.
-    expect(COMO_CONSERTAR_CHAVE_DINAMICA).toContain("lib/i18n/dicionario.ts");
+    expect(COMO_CONSERTAR_CHAVE_DINAMICA).toContain("lib/i18n/dicionario-dados.ts");
     expect(COMO_CONSERTAR_CHAVE_DINAMICA).toContain("pnpm test:unit");
   });
 
@@ -892,7 +892,7 @@ function dadoDoOperador(raizes: readonly string[]): VarreduraDeDadoDeOperador {
   for (const arquivo of arquivosDeCodigo(raizes)) {
     const rel = caminhoRelativo(arquivo);
     // O dicionário declara as chaves; a função que as traduz não as usa.
-    if (rel === "lib/i18n/dicionario.ts") continue;
+    if (rel === "lib/i18n/dicionario-dados.ts") continue;
     const src = readFileSync(arquivo, "utf8");
     if (!/\bt\(|\btraduzir\(/.test(src)) continue;
     arquivosVarridos++;
@@ -1059,7 +1059,7 @@ const DADO_DO_OPERADOR_CONGELADO: { arquivo: string; expressao: string; motivo: 
     arquivo: "components/agenda/AgendaInterativa.tsx",
     expressao: "razao",
     motivo:
-      "razão do bloqueio de agenda (razaoDoBloco), a mesma família que lib/i18n/dicionario.ts já declara " +
+      "razão do bloqueio de agenda (razaoDoBloco), a mesma família que lib/i18n/dicionario-dados.ts já declara " +
       "à mão desde o PR #773",
   },
   {
@@ -1264,7 +1264,7 @@ describe("dado do operador: t() não traduz o que o operador digitou", () => {
  *
  * Por que reprova em vez de só avisar: `traduzir()` devolve a PRÓPRIA chave
  * quando ela não está no dicionário (`DICIONARIO[texto]?.[idioma] ?? texto`,
- * lib/i18n/dicionario.ts:14271). A frase montada em runtime não está em
+ * lib/i18n/dicionario-dados.ts:14271). A frase montada em runtime não está em
  * lugar nenhum, então quem escolheu espanhol recebe PORTUGUÊS — e o gate
  * ficava verde sobre a ausência. É o mesmo silêncio do defeito que o #600
  * achou vivo na `main` (`08257eed`).
@@ -1320,7 +1320,7 @@ function chaveDeRuntime(raizes: readonly string[]): {
   for (const arquivo of arquivosDeCodigo(raizes)) {
     const rel = caminhoRelativo(arquivo);
     // O dicionário declara as chaves; a função que as traduz não as usa.
-    if (rel === "lib/i18n/dicionario.ts") continue;
+    if (rel === "lib/i18n/dicionario-dados.ts") continue;
     const src = readFileSync(arquivo, "utf8");
     if (!/\bt\(|\btraduzir\(/.test(src)) continue;
     arquivosVarridos++;

@@ -21,7 +21,7 @@
  *  1. o texto EXIBIDO pelo diálogo, pelo botão, pelo toast, pelo card e pelo
  *     quadro vazio sai como "negócio" — lido por RENDER (Testing Library),
  *     não por grep no arquivo;
- *  2. o texto vem da FONTE ÚNICA (`lib/i18n/dicionario.ts`): o mesmo diálogo
+ *  2. o texto vem da FONTE ÚNICA (`lib/i18n/dicionario-dados.ts`): o mesmo diálogo
  *     renderizado em espanhol mostra "Nuevo negocio". Se alguém voltar a
  *     escrever o texto em duro no JSX, o português continua verde e é esta
  *     asserção que fica vermelha;

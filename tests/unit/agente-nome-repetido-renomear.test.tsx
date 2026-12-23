@@ -76,7 +76,7 @@ describe("renomear para um nome que já existe na organização", () => {
 
 it("o complemento do Salvar rascunho existe em es (dicionário) e en (catálogo)", () => {
   const frase = "O rascunho foi salvo; o nome do agente não mudou.";
-  const dicionario = readFileSync(join(process.cwd(), "lib/i18n/dicionario.ts"), "utf8");
+  const dicionario = readFileSync(join(process.cwd(), "lib/i18n/dicionario-dados.ts"), "utf8");
   expect(dicionario).toContain(`"${frase}": { es: "El borrador se guardó; el nombre del agente no cambió." }`);
   const en = JSON.parse(
     readFileSync(join(process.cwd(), "lib/i18n/traducoes/en.json"), "utf8"),

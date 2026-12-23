@@ -4,7 +4,7 @@
  * ─── O buraco que este arquivo fecha ────────────────────────────────────────
  *
  * O PR #2673 introduziu as frases da pausa agendada em português (a chave é o
- * próprio texto, em `lib/i18n/dicionario.ts`), espanhol (`dicionario.ts`) e
+ * próprio texto, em `lib/i18n/dicionario-dados.ts`), espanhol (`dicionario.ts`) e
  * inglês (`lib/i18n/traducoes/en.json`) — e não no catálogo chinês
  * (`lib/i18n/traducoes/zh-CN.json`). Ficou declarado como pendência no corpo
  * daquele PR. Aqui a lacuna é fechada e VIGIADA: a mesma lista de chaves da

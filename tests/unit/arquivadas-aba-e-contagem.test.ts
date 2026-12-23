@@ -115,7 +115,7 @@ describe("o botão de arquivar", () => {
   });
 
   it("as strings do botão existem no dicionário (pt-BR e es)", () => {
-    const dic = fonte("lib/i18n/dicionario.ts");
+    const dic = fonte("lib/i18n/dicionario-dados.ts");
     // `"Arquivar"` já existia no dicionário, e sem aspas: a chave é um
     // identificador válido. Com aspas obrigatórias o teste reprovava o
     // dicionário CERTO — o que se mede aqui é a chave existir, não como ela foi

@@ -209,7 +209,7 @@ describe("o interruptor de assunto jurídico na tela", () => {
     const ajuda =
       "Desligue se assunto jurídico é o trabalho normal deste agente. Quem pede para falar com uma pessoa continua sendo passado.";
 
-    const dicionario = readFileSync(join(process.cwd(), "lib/i18n/dicionario.ts"), "utf8");
+    const dicionario = readFileSync(join(process.cwd(), "lib/i18n/dicionario-dados.ts"), "utf8");
     for (const chave of [rotulo, ajuda]) {
       const linha = new RegExp(`"${chave.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"\\s*:\\s*\\{\\s*es:\\s*"[^"]+"`, "s");
       expect(linha.test(dicionario), `sem espanhol no dicionário: ${chave}`).toBe(true);

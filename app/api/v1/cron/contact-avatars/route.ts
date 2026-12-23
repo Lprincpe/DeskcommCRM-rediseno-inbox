@@ -60,6 +60,7 @@ import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PROVIDERS_DE_MENSAGEM } from "@/lib/channels/capabilities";
 import { autorizaCron } from "@/lib/auth/cron-auth";
+import { reduzirFoto } from "@/lib/contacts/reduzir-foto";
 import { chatIdDoContato, type ContatoDaFoto } from "@/lib/contacts/chat-id-do-contato";
 
 export const dynamic = "force-dynamic";
@@ -266,7 +267,7 @@ async function handle(req: NextRequest): Promise<Response> {
       const path = `${c.organization_id}/avatars/${c.id}.jpg`;
       const { error: upErr } = await admin.storage
         .from("whatsapp-media")
-        .upload(path, buf, { contentType: "image/jpeg", upsert: true });
+        .upload(path, await reduzirFoto(buf), { contentType: "image/jpeg", upsert: true });
       if (upErr) {
         await carimbar(null);
         falhas++;

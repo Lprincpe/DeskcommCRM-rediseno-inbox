@@ -69,7 +69,7 @@ const AREAS_QUE_EMITEM = ["lib/automation"];
 const COMO_CONSERTAR =
   "Conserto: uma linha no mapa MOTIVO_DA_PARADA em " +
   `${TELA}, no formato motivo: "frase em português", e a mesma frase em ` +
-  'lib/i18n/dicionario.ts como "frase em português": { es: "frase en español" }. ' +
+  'lib/i18n/dicionario-dados.ts como "frase em português": { es: "frase en español" }. ' +
   "Se o motivo não deveria chegar à tela (identificador de wire), tire-o do `detail.reason`. " +
   "Confira com: pnpm test:unit tests/unit/motivo-de-parada-tem-frase.test.ts";
 
@@ -362,7 +362,7 @@ describe("dente da catraca: a fixture prova os dois lados", () => {
     }
     // A mensagem de falha é parte do gate: ela diz ONDE consertar e COMO conferir.
     expect(COMO_CONSERTAR).toContain(TELA);
-    expect(COMO_CONSERTAR).toContain("lib/i18n/dicionario.ts");
+    expect(COMO_CONSERTAR).toContain("lib/i18n/dicionario-dados.ts");
     expect(COMO_CONSERTAR).toContain("pnpm test:unit");
   });
 });
