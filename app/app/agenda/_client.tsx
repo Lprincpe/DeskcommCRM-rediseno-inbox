@@ -1168,7 +1168,7 @@ export function AgendaClient({
                           : "border-border text-text-muted hover:border-border-strong hover:text-text",
                       )}
                     >
-                      {opcao.nome}
+                      {t(opcao.nome)}
                       <span className="ml-1 tabular-nums opacity-70">{opcao.duracaoMin}min</span>
                     </button>
                   ))}
@@ -1388,7 +1388,7 @@ export function AgendaClient({
                     isoladaId: donoDaMarcacao,
                   })
                 }
-                tipo={tipo.nome}
+                tipo={t(tipo.nome)}
                 tipoId={tipo.id}
                 duracaoMin={duracaoDoCompromisso ?? tipo.duracaoMin}
                 /*
@@ -1719,7 +1719,7 @@ export function AgendaClient({
           fechamentos={fechamentosDaGrade}
           bloqueios={bloqueiosVivos ?? []}
           recorte={recorteDaGrade}
-          tipos={tiposIniciais.map((t) => ({ id: t.id, nome: t.nome, duracaoMin: t.duracaoMin }))}
+          tipos={tiposIniciais.map((x) => ({ id: x.id, nome: t(x.nome), duracaoMin: x.duracaoMin }))}
           tipo={
             tipoSelecionado
               ? { id: tipoSelecionado.id, duracaoMin: tipoSelecionado.duracaoMin }
