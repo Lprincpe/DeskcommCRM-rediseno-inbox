@@ -17697,6 +17697,7 @@ export const DICIONARIO: Traducoes = {
   },
   "Direção": { es: "Dirección" },
   "Quem é": { es: "Quién es" },
+  "Ver todas": { es: "Ver todas" },
   "Publicar horários": { es: "Publicar horarios" },
   "Menos": { es: "Menos" },
   "O que sabe": { es: "Qué sabe" },

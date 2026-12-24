@@ -104,6 +104,13 @@ export function MiDiaClient() {
   const respondieron = useMemo(() => quemRespondeu(conversas.data ?? []), [conversas.data]);
   const caer = useMemo(() => porCair(conversas.data ?? [], agora), [conversas.data, agora]);
   const completa = vista === "completa";
+  // Vencidas antes de hoje ficam à parte: não são "de hoje".
+  const inicioDeHoje = new Date(agora).setHours(0, 0, 0, 0);
+  const vencida = (due: string | null | undefined) => !!due && new Date(due).getTime() < inicioDeHoje;
+  const grupos = [
+    { id: "atrasadas", titulo: t("Atrasadas"), lista: hoy.filter((x) => vencida(x.due_date)) },
+    { id: "hoy", titulo: t("Hoje"), lista: hoy.filter((x) => !vencida(x.due_date)) },
+  ];
 
   const abas: Array<{ id: Foco; rotulo: string }> = [
     { id: "todo", rotulo: t("Tudo") },
@@ -116,10 +123,10 @@ export function MiDiaClient() {
   const mostra = (f: Foco) => focoVisivel === "todo" || focoVisivel === f;
 
   return (
-    <div className="vista-legivel mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-5 p-4 md:p-8">
+    <div className="vista-legivel flex w-full min-w-0 max-w-5xl flex-col gap-5 p-4 md:p-6">
       <header className="flex min-w-0 flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">{t("Meu dia")}</h1>
-        <p className="text-base text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {hoy.length} {t("compromissos")} · {respondieron.length} {t("responderam")}
           {completa ? ` · ${caer.length} ${t("por cair")}` : ""}
         </p>
@@ -146,19 +153,29 @@ export function MiDiaClient() {
 
       {/* Uma coluna no celular em pé; duas quando há largura (celular deitado, tablet, tela grande). */}
       <div className="grid min-w-0 gap-6 [@media(orientation:landscape)_and_(max-height:600px)]:grid-cols-2 lg:grid-cols-2">
-        {mostra("hoy") && (
-          <Seccion id="hoy" titulo={t("Hoje")} vacio={t("Nada combinado para hoje.")}>
-            {hoy.map((tarefa) => (
-              <Cartao
-                key={tarefa.id}
-                titulo={tarefa.title}
-                detalhe={tarefa.due_date ? new Date(tarefa.due_date).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" }) : ""}
-                href={tarefa.contact_id ? `/app/contacts/${tarefa.contact_id}` : "/app/tasks"}
-                acao={tarefa.contact_id ? t("Abrir") : t("Ver tarefa")}
-              />
-            ))}
-          </Seccion>
-        )}
+        {mostra("hoy") &&
+          grupos.map((g) =>
+            g.id === "atrasadas" && g.lista.length === 0 ? null : (
+              <Seccion key={g.id} id={g.id} titulo={`${g.titulo} ${g.lista.length}`} vacio={t("Nada combinado para hoje.")}>
+                {g.lista.slice(0, 10).map((tarefa) => (
+                  <Cartao
+                    key={tarefa.id}
+                    titulo={tarefa.title}
+                    detalhe={tarefa.due_date ? new Date(tarefa.due_date).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" }) : ""}
+                    href={tarefa.contact_id ? `/app/contacts/${tarefa.contact_id}` : "/app/tasks"}
+                    acao={tarefa.contact_id ? t("Abrir") : t("Ver tarefa")}
+                  />
+                ))}
+                {g.lista.length > 10 ? (
+                  <li>
+                    <Button asChild variant="outline" className="min-h-11 w-full">
+                      <Link href="/app/tasks">{t("Ver todas")}</Link>
+                    </Button>
+                  </li>
+                ) : null}
+              </Seccion>
+            ),
+          )}
         {mostra("respondieron") && (
           <Seccion id="respondieron" titulo={t("Responderam")} vacio={t("Ninguém esperando resposta sua.")}>
             {respondieron.map((c) => (
