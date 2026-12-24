@@ -112,12 +112,10 @@ describe("visibleInboxTabs (lógica pura de visões)", () => {
 describe("InboxFilters render — 3 visões + escopo", () => {
   it("centraliza a aba selecionada e indica as abas fora da coluna", () => {
     setOrg("manager", "all");
-    // Há mais de um observador (aba centralizada e abas que cabem): avisa todos.
-    const observadores: ResizeObserverCallback[] = [];
-    const onResize: ResizeObserverCallback = (entradas, o) => observadores.forEach((c) => c(entradas, o));
+    let onResize: ResizeObserverCallback = () => {};
     const disconnect = vi.fn();
     vi.stubGlobal("ResizeObserver", class {
-      constructor(callback: ResizeObserverCallback) { observadores.push(callback); }
+      constructor(callback: ResizeObserverCallback) { onResize = callback; }
       observe() {}
       disconnect = disconnect;
     });
