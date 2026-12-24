@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useUser } from "@/hooks/auth/AuthProvider";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { useLinhasEmPartes } from "@/hooks/useEmPartes";
 import { useAssignableMembers } from "@/hooks/inbox/useAssignableMembers";
-import { juntarRepetidas } from "@/lib/tarefas/repetidas";
+import { juntarRepetidas, prazoNoDia } from "@/lib/tarefas/repetidas";
 import type { Sector } from "@/hooks/team/useSectors";
 import { COR_DA_PRIORIDADE, ESTILO_DA_URGENCIA } from "./estilo-da-prioridade";
 import { SeloDeSetor } from "./SeloDeSetor";
@@ -48,6 +49,7 @@ interface Props {
   setores?: ReadonlyMap<string, Sector>;
   /** A tela de Tarefas separa por prazo em abas; o dossiê e o inbox não. */
   comAbas?: boolean;
+  aoReprogramar?: (mudancas: { id: string; due_date: string }[]) => Promise<unknown>;
 }
 
 type AbaDePrazo = "hoje" | "atrasadas" | "proximas" | "sem_prazo";
@@ -247,6 +249,63 @@ function Linha({
   );
 }
 
+/** Muda o prazo do bloco inteiro. Dois passos: escolher o dia e confirmar. */
+function ReprogramarBloco({
+  tarefas,
+  aoReprogramar,
+}: {
+  tarefas: Tarefa[];
+  aoReprogramar: (mudancas: { id: string; due_date: string }[]) => Promise<unknown>;
+}) {
+  const t = useT();
+  const [aberto, setAberto] = useState(false);
+  const [dia, setDia] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+
+  async function confirmar() {
+    setOcupado(true);
+    setErro(null);
+    try {
+      await aoReprogramar(
+        tarefas.map((tarefa) => ({ id: tarefa.id, due_date: prazoNoDia(tarefa.due_date, dia) })),
+      );
+      setAberto(false);
+    } catch (e) {
+      setErro(e instanceof Error ? t(e.message) : t("Não foi possível salvar a tarefa."));
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 px-3 py-2">
+      {aberto ? (
+        <>
+          <Input
+            type="date"
+            aria-label={t("Novo prazo")}
+            className="h-11 w-auto lg:h-8"
+            value={dia}
+            onChange={(e) => setDia(e.target.value)}
+          />
+          <Button type="button" size="sm" className="h-11 lg:h-8" disabled={!dia || ocupado} onClick={() => void confirmar()}>
+            {t("Confirmar")} ({tarefas.length})
+          </Button>
+          <Button type="button" variant="ghost" size="sm" className="h-11 lg:h-8" disabled={ocupado} onClick={() => setAberto(false)}>
+            {t("Cancelar")}
+          </Button>
+        </>
+      ) : (
+        <Button type="button" variant="outline" size="sm" className="h-11 lg:h-8" onClick={() => setAberto(true)}>
+          {t("Reprogramar")}
+        </Button>
+      )}
+      {erro ? <p className="text-xs text-destructive">{erro}</p> : null}
+    </div>
+  );
+}
+
 export function ListaDeTarefas({
   tarefas,
   podeEditar,
@@ -256,6 +315,7 @@ export function ListaDeTarefas({
   mostrarNegocio = true,
   setores = SEM_SETOR,
   comAbas = false,
+  aoReprogramar,
 }: Props) {
   const t = useT();
   const usuario = useUser();
@@ -376,7 +436,12 @@ export function ListaDeTarefas({
                       {bloco.tarefas.length}
                     </span>
                   </summary>
-                  <div className="border-t pl-4">{linhas}</div>
+                  <div className="border-t pl-4">
+                    {podeEditar && aoReprogramar && grupo.faixa !== "encerrada" ? (
+                      <ReprogramarBloco tarefas={bloco.tarefas} aoReprogramar={aoReprogramar} />
+                    ) : null}
+                    {linhas}
+                  </div>
                 </details>
               );
             })}

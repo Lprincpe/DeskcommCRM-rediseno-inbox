@@ -26,3 +26,10 @@ export function juntarRepetidas(tarefas: Tarefa[]): BlocoDeTarefas[] {
   }
   return [...blocos.values()];
 }
+
+/** A tarefa muda de dia e mantém a hora marcada; sem prazo, fica às 9h. */
+export function prazoNoDia(prazoAtual: string | null | undefined, dia: string): string {
+  const [ano, mes, d] = dia.split("-").map(Number);
+  const antes = prazoAtual ? new Date(prazoAtual) : null;
+  return new Date(ano!, mes! - 1, d!, antes?.getHours() ?? 9, antes?.getMinutes() ?? 0).toISOString();
+}

@@ -144,6 +144,21 @@ export function useTasks(filtros: FiltrosDeTarefa = {}, opcoes: OpcoesDeTarefas 
     onSuccess: invalidar,
   });
 
+  // Um pedido por vez e uma só releitura no fim.
+  const reprogramar = useMutation({
+    mutationFn: async (mudancas: { id: string; due_date: string }[]) => {
+      for (const { id, due_date } of mudancas) {
+        const res = await fetch(`${BASE}/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ due_date }),
+        });
+        await leJson<{ task: Tarefa }>(res, "Não foi possível salvar a tarefa.");
+      }
+    },
+    onSettled: invalidar,
+  });
+
   const apagar = useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`${BASE}/${id}`, { method: "DELETE" });
@@ -160,6 +175,8 @@ export function useTasks(filtros: FiltrosDeTarefa = {}, opcoes: OpcoesDeTarefas 
     criarTarefa: (entrada: NovaTarefa) => criar.mutateAsync(entrada),
     editarTarefa: (id: string, entrada: EdicaoDaTarefa) => editar.mutateAsync({ id, entrada }),
     apagarTarefa: (id: string) => apagar.mutateAsync(id),
+    reprogramarTarefas: (mudancas: { id: string; due_date: string }[]) =>
+      reprogramar.mutateAsync(mudancas),
     alternarConcluida: (tarefa: Tarefa) =>
       editar.mutateAsync({
         id: tarefa.id,

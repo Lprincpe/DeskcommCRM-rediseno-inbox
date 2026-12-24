@@ -135,6 +135,7 @@ export function TarefasClient({
     editarTarefa,
     apagarTarefa,
     alternarConcluida,
+    reprogramarTarefas,
   } = useTasks(
     {
       ...(situacao === "aberto" ? { aberto: true } : { status: situacao }),
@@ -464,6 +465,7 @@ export function TarefasClient({
               tarefas={tarefas}
               podeEditar={podeEditar}
               aoAlternarConcluida={alternarConcluida}
+              aoReprogramar={reprogramarTarefas}
               aoEditar={abrirEdicao}
               aoApagar={(tarefa) => apagarTarefa(tarefa.id)}
               setores={setoresPorId}

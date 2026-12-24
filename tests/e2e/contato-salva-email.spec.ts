@@ -51,6 +51,13 @@ const sufixo = `${process.pid}`.slice(-6);
 const NOME = `Contato Email ${sufixo}`;
 const EMAIL = `contato.email.${sufixo}@exemplo.com.br`;
 
+// Excluir pela API é só do administrador; a limpeza do caso vai direto ao banco.
+async function apagarNoBanco(id: string): Promise<void> {
+  const conexao = credenciaisSupabaseDeTeste();
+  const db = createClient(conexao.url, conexao.serviceRole, { auth: { persistSession: false } });
+  expect((await db.from("contacts").delete().eq("id", id)).error, "limpeza do contato do próprio caso").toBeNull();
+}
+
 async function login(page: Page): Promise<void> {
   await page.goto("/login");
   await page.locator("#email").fill(creds.users.manager!.email);
@@ -186,10 +193,7 @@ test("documento inválido avisa no campo; corrigir permite criar e vazio continu
     expect(documentosEnviados).toEqual(["529.982.247-25", undefined]);
     await page.screenshot({ path: "evidence/lote-bugfixes-01a178b3/contatos-criados-apos-validacao.png" });
   } finally {
-    for (const id of criados) {
-      const removido = await page.request.delete(`/api/v1/contacts/${id}`);
-      expect(removido.ok(), "limpeza do contato do próprio caso").toBe(true);
-    }
+    for (const id of criados) await apagarNoBanco(id);
   }
 });
 
@@ -231,7 +235,7 @@ test("documento segue Portugal: CPF brasileiro não passa como NIF", async ({ pa
     contatoId = ((await resposta.json()) as { data: { contact: { id: string } } }).data.contact.id;
     await expect(dialogo).not.toBeVisible();
   } finally {
-    if (contatoId) expect((await page.request.delete(`/api/v1/contacts/${contatoId}`)).ok()).toBe(true);
+    if (contatoId) await apagarNoBanco(contatoId);
     expect((await db.from("organizations").update({ country: anterior.data!.country }).eq("id", creds.org_id)).error).toBeNull();
     // A próxima spec desta conta não pode herdar o "PT" que ficou no cache.
     await esperarCacheCurtoVencer();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { juntarRepetidas } from "@/lib/tarefas/repetidas";
+import { juntarRepetidas, prazoNoDia } from "@/lib/tarefas/repetidas";
 import type { Tarefa } from "@/lib/tarefas/tipos";
 
 const tarefa = (id: string, title: string) => ({ id, title }) as Tarefa;
@@ -15,5 +15,15 @@ describe("tarefas repetidas", () => {
       ["Recordar precio", ["1", "3"]],
       ["Confirmar pago", ["2"]],
     ]);
+  });
+});
+
+describe("prazoNoDia", () => {
+  it("muda o dia e mantém a hora", () => {
+    const antes = new Date(2026, 11, 1, 16, 30).toISOString();
+    expect(prazoNoDia(antes, "2026-12-28")).toBe(new Date(2026, 11, 28, 16, 30).toISOString());
+  });
+  it("sem prazo, marca às 9h", () => {
+    expect(prazoNoDia(null, "2026-12-28")).toBe(new Date(2026, 11, 28, 9, 0).toISOString());
   });
 });

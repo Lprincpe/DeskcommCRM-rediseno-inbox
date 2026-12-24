@@ -17698,6 +17698,8 @@ export const DICIONARIO: Traducoes = {
   "Direção": { es: "Dirección" },
   "Quem é": { es: "Quién es" },
   "Ver mais": { es: "Ver más" },
+  "Reprogramar": { es: "Reprogramar" },
+  "Novo prazo": { es: "Nuevo plazo" },
   "Próximas": { es: "Próximas" },
   "Ver todas": { es: "Ver todas" },
   "Publicar horários": { es: "Publicar horarios" },
