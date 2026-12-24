@@ -113,13 +113,15 @@ test.describe("contatos em cartão no celular", () => {
     for (const rotulo of [
       `Iniciar conversa com ${ANA} no Inbox`,
       `Editar contato ${ANA}`,
-      `Excluir contato ${ANA}`,
     ]) {
       const r = await medir(linhaDaAna.getByRole("button", { name: rotulo }));
       expect(r.height, rotulo).toBeGreaterThanOrEqual(PISO_DE_TOQUE);
       expect(r.width, rotulo).toBeGreaterThanOrEqual(PISO_DE_TOQUE);
       expect(r.right, rotulo).toBeLessThanOrEqual(375);
     }
+
+    // Excluir é só do administrador: o atendente não recebe o botão.
+    await expect(linhaDaAna.getByRole("button", { name: `Excluir contato ${ANA}` })).toHaveCount(0);
 
     const caixaDaAna = linhaDaAna.getByRole("checkbox");
     const toque = await caixaDaAna.evaluate((el) => {

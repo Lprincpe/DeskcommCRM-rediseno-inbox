@@ -22,7 +22,9 @@ vi.mock("@/hooks/auth/AuthProvider", () => ({
     country: "BR",
     orgId: "00000000-0000-4000-8000-000000000002",
     cliente_pela_agenda: false,
+    role: "admin",
   }),
+  useAuth: () => ({ user: { id: "u-1", support: null }, activeOrg: null }),
 }));
 vi.mock("@/components/channels/SeletorDeCanalParaConversa", () => ({
   useConversaNovaComEscolhaDeCanal: () => ({

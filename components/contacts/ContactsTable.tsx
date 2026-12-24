@@ -397,16 +397,18 @@ export function ContactsTable({
                     <PencilSimple size={16} weight="regular" aria-hidden />
                   </Button>
                 )}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-muted-foreground hover:text-error-fg md:h-8 md:w-8"
-                  title={t("Excluir contato")}
-                  aria-label={`${t("Excluir contato")} ${displayName(c, t)}`}
-                  onClick={() => setAlvo(c)}
-                >
-                  <Trash size={16} weight="regular" aria-hidden />
-                </Button>
+                {orgAtiva?.role === "admin" && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-muted-foreground hover:text-error-fg md:h-8 md:w-8"
+                    title={t("Excluir contato")}
+                    aria-label={`${t("Excluir contato")} ${displayName(c, t)}`}
+                    onClick={() => setAlvo(c)}
+                  >
+                    <Trash size={16} weight="regular" aria-hidden />
+                  </Button>
+                )}
               </div>
             </TableCell>
           </TableRow>
