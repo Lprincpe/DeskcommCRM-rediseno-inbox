@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { metadadosDaSessao, requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { moduloLigado } from "@/lib/instalacao/modulos";
+import { lerInterface } from "@/lib/navigation/interface";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { escopoDaTelaDeTarefas } from "@/lib/tarefas/escopo-do-atendente";
@@ -60,6 +61,13 @@ export default async function TarefasPage({
 
   const podeEditar = (user.is_platform_admin && !user.support) || ROLE_RANK[activeOrg.role] >= ROLE_RANK.agent;
 
+  // Apagar várias de uma vez: gerente para cima; o atendente, se a empresa ligou.
+  const podeApagarVarias =
+    podeEditar &&
+    ((user.is_platform_admin && !user.support) ||
+      ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager ||
+      lerInterface(activeOrg.interface_settings).settings.asesorEliminaVarias === true);
+
   // `?assigned_to=me` é o endereço que o lembrete e o push de tarefa abrem.
   const { assigned_to } = await searchParams;
 
@@ -102,6 +110,7 @@ export default async function TarefasPage({
     <VistaDaPagina>
       <TarefasClient
         podeEditar={podeEditar}
+        podeApagarVarias={podeApagarVarias}
         filtroInicial={filtroInicial}
         escopoProprio={escopoProprio}
         funis={(funis ?? []) as Array<{ id: string; name: string }>}

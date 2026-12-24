@@ -42,12 +42,15 @@ export interface FunilDoFiltro {
 
 export function TarefasClient({
   podeEditar,
+  podeApagarVarias = false,
   filtroInicial = "todos",
   escopoProprio = null,
   funis = [],
   setoresLigados = false,
 }: {
   podeEditar: boolean;
+  /** Apagar um grupo ou as marcadas de uma vez; decidido no servidor. */
+  podeApagarVarias?: boolean;
   /**
    * O filtro com que a tela ABRE (#4737), decidido no servidor: o
    * `?assigned_to=me` do endereço, ou o último que a pessoa escolheu, ou
@@ -467,7 +470,7 @@ export function TarefasClient({
               podeEditar={podeEditar}
               aoAlternarConcluida={alternarConcluida}
               aoReprogramar={reprogramarTarefas}
-              aoApagarVarias={apagarTarefas}
+              aoApagarVarias={podeApagarVarias ? apagarTarefas : undefined}
               aoEditar={abrirEdicao}
               aoApagar={(tarefa) => apagarTarefa(tarefa.id)}
               setores={setoresPorId}

@@ -437,7 +437,7 @@ export function ListaDeTarefas({
   const [marcadas, setMarcadas] = useState<ReadonlySet<string>>(new Set());
   const daAba = grupos.filter((g) => g.faixa !== "encerrada").flatMap((g) => g.tarefas);
   const escolhidas = daAba.filter((tarefa) => marcadas.has(tarefa.id));
-  const podeSelecionar = comAbas && podeEditar && !!aoApagarVarias;
+  const podeSelecionar = comAbas && podeEditar && !!(aoApagarVarias || aoReprogramar);
   const emSelecao = podeSelecionar && selecionando;
   function marcar(ids: string[], sim: boolean) {
     setMarcadas((antes) => {

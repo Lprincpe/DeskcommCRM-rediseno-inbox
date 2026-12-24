@@ -16,6 +16,7 @@ import { CatalogoDaEmpresaForm } from "./_catalogo";
 import { ZonaDePerigoDaOrganizacao } from "./_danger-zone";
 import { InboxDaEmpresaForm } from "./_inbox";
 import { VistaDaEmpresaForm } from "./_vista";
+import { TarefasDaEmpresaForm } from "./_tarefas";
 import { TenantForm } from "./_form";
 import { InterfaceDaEmpresaForm } from "./_interface";
 import { PerfisDoTextoRetidoForm } from "./_permissoes";
@@ -134,6 +135,7 @@ export default async function TenantSettingsPage() {
       )}
       {row && <InboxDaEmpresaForm initial={row.interface_settings} />}
       {row && <VistaDaEmpresaForm initial={row.interface_settings} />}
+      {row && <TarefasDaEmpresaForm initial={row.interface_settings} />}
       {/* Permissões (#4500): quem pode revelar o texto de uma mensagem que o
           contato apagou. Abre VAZIA — o admin marca e salva. */}
       {row && <PerfisDoTextoRetidoForm inicial={perfisDoTextoRetido(row.settings)} />}

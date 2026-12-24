@@ -63,13 +63,19 @@ export async function atualizarInterfaceDaEmpresa(input: InterfaceSettings): Pro
   // valor do input é descartado SEMPRE, presente ou ausente, e o gravado fica.
   // A vista do Inbox (fork) tem o MESMO tratamento: é o cartão do Inbox que a
   // grava, e o menu só preserva o que está lá.
-  const { bloquearAteAssumir: _doInput, vistaDoInbox: _vistaDoInput, ...menu } = parsed.data;
+  const {
+    bloquearAteAssumir: _doInput,
+    vistaDoInbox: _vistaDoInput,
+    asesorEliminaVarias: _exclusaoDoInput,
+    ...menu
+  } = parsed.data;
   return gravarInterface(activeOrg.orgId, authUser.id, (gravada) => {
-    const { vistaDoInbox } = lerInterface(gravada).settings;
+    const { vistaDoInbox, asesorEliminaVarias } = lerInterface(gravada).settings;
     return {
       ...menu,
       ...(travaGravada(gravada) ? { bloquearAteAssumir: true } : {}),
       ...(vistaDoInbox ? { vistaDoInbox } : {}),
+      ...(asesorEliminaVarias ? { asesorEliminaVarias: true } : {}),
     };
   });
 }
@@ -100,6 +106,27 @@ export async function atualizarBloqueioAteAssumir(ligado: boolean): Promise<Inte
   return gravarInterface(activeOrg.orgId, authUser.id, (gravada) => {
     const { bloquearAteAssumir: _anterior, ...menu } = lerInterface(gravada).settings;
     return entrada.data ? { ...menu, bloquearAteAssumir: true } : menu;
+  });
+}
+
+/** Liga ou desliga, para o atendente, apagar várias tarefas de uma vez. Mesmos gates da trava do Inbox. */
+export async function atualizarExclusaoDeTarefas(ligado: boolean): Promise<InterfaceDaEmpresaResult> {
+  const entrada = z.boolean().safeParse(ligado);
+  if (!entrada.success) return { ok: false, error: "validation_failed" };
+
+  const authUser = await loadAuthUser();
+  if (!authUser) return { ok: false, error: "unauthenticated" };
+  if (supportWriteError(authUser.support)) return { ok: false, error: "forbidden" };
+  const activeOrg = await resolveActiveOrg(authUser);
+  if (!activeOrg) return { ok: false, error: "forbidden_tenant" };
+  if (!podeAdministrarEmpresa(authUser, activeOrg)) {
+    return { ok: false, error: "forbidden_role" };
+  }
+  if (await mfaEmDivida()) return { ok: false, error: "mfa_required" };
+
+  return gravarInterface(activeOrg.orgId, authUser.id, (gravada) => {
+    const { asesorEliminaVarias: _anterior, ...resto } = lerInterface(gravada).settings;
+    return entrada.data ? { ...resto, asesorEliminaVarias: true } : resto;
   });
 }
 

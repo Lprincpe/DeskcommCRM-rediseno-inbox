@@ -83,6 +83,8 @@ export const interfaceSettingsSchema = z
      * vista completa, como sempre foi. Ver `lib/inbox/vista.ts`.
      */
     vistaDoInbox: vistaDoInboxSchema.optional(),
+    /** O atendente pode apagar várias tarefas de uma vez (fork). Ausente = só gerente e administrador. */
+    asesorEliminaVarias: z.boolean().optional(),
   })
   .strict();
 export type InterfaceSettings = z.infer<typeof interfaceSettingsSchema>;
@@ -210,6 +212,7 @@ export function lerInterface(raw: unknown): {
     ...(vistaDoInboxSchema.safeParse(value.vistaDoInbox).success
       ? { vistaDoInbox: value.vistaDoInbox }
       : {}),
+    ...(value.asesorEliminaVarias === true ? { asesorEliminaVarias: true } : {}),
   });
   if (!parsed.success) return { settings: INTERFACE_COMPLETA, needsAdjustment: true };
   return {
@@ -350,8 +353,11 @@ export function combinarInterfaces(daEmpresa: unknown, doVinculo: unknown): Inte
    * o mesmo descuido que a nota do preset logo abaixo descreve para a exceção
    * do módulo ligado.
    */
-  const daOrganizacao: Pick<InterfaceSettings, "bloquearAteAssumir"> =
-    sEmpresa.bloquearAteAssumir ? { bloquearAteAssumir: true } : {};
+  const daOrganizacao: Pick<InterfaceSettings, "bloquearAteAssumir" | "vistaDoInbox" | "asesorEliminaVarias"> = {
+    ...(sEmpresa.bloquearAteAssumir ? { bloquearAteAssumir: true } : {}),
+    ...(sEmpresa.vistaDoInbox ? { vistaDoInbox: sEmpresa.vistaDoInbox } : {}),
+    ...(sEmpresa.asesorEliminaVarias ? { asesorEliminaVarias: true } : {}),
+  };
   const empresa = conjuntoEscolhido(sEmpresa);
   const vinculo = conjuntoEscolhido(sVinculo);
   /**
