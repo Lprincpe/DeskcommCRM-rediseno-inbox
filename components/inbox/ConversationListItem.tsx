@@ -280,6 +280,14 @@ export function ConversationListItem({
   const preview = ocultarPrevia ? "" : conversation.last_message_preview?.trim() || t("Sem mensagens");
   const truncated = preview.length > 60 ? `${preview.slice(0, 60)}…` : preview;
   const naFila = queuePosition !== undefined;
+  // Fora da Fila, quem escreveu e ainda não teve resposta também mostra a
+  // espera. Grupo e conversa encerrada não esperam ninguém.
+  const semResposta =
+    !naFila &&
+    !conversation.is_group &&
+    !STATUS_ENCERRADOS.has(conversation.status) &&
+    !!conversation.last_inbound_at &&
+    (!conversation.last_outbound_at || conversation.last_inbound_at > conversation.last_outbound_at);
   /**
    * A HORA DO CANTO RESPONDE À MESMA PERGUNTA QUE ORDENA A LISTA.
    *
@@ -577,6 +585,11 @@ export function ConversationListItem({
       </div>
 
       <div className="min-w-0 flex-1">
+        {semResposta && (
+          <span className="mb-0.5 block truncate text-[11px] text-text-muted" data-testid="espera-sem-resposta">
+            {waitingLabel(conversation, t, localeDaData)}
+          </span>
+        )}
         {naFila && (
           <div className="mb-0.5 flex min-w-0 items-center gap-1.5">
             <span

@@ -244,3 +244,23 @@ describe("ConversationListItem — etiquetas que não couberam (#3649, teto de 4
     expect(screen.queryByText(/^\+\d+$/)).toBeNull();
   });
 });
+
+describe("ConversationListItem — espera fora da Fila", () => {
+  const base = { ...conversaDeExemplo.conversation, status: "open" as const, is_group: false };
+  const linha = (inbound: string, outbound: string) => (
+    <ConversationListItem
+      conversation={{ ...base, last_inbound_at: inbound, last_outbound_at: outbound, awaiting_since: inbound }}
+      {...conversaDeExemplo.props}
+    />
+  );
+
+  it("sem resposta: mostra desde quando espera", () => {
+    render(linha("2026-05-02T10:00:00Z", "2026-05-01T10:00:00Z"));
+    expect(screen.getByTestId("espera-sem-resposta")).toHaveTextContent("Aguardando");
+  });
+
+  it("já respondida: não mostra", () => {
+    render(linha("2026-05-01T10:00:00Z", "2026-05-02T10:00:00Z"));
+    expect(screen.queryByTestId("espera-sem-resposta")).toBeNull();
+  });
+});
