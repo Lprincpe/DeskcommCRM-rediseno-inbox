@@ -17699,6 +17699,7 @@ export const DICIONARIO: Traducoes = {
   "Quem é": { es: "Quién es" },
   "Ver mais": { es: "Ver más" },
   "Reprogramar": { es: "Reprogramar" },
+  "Desfazer": { es: "Deshacer" },
   "Novo prazo": { es: "Nuevo plazo" },
   "Próximas": { es: "Próximas" },
   "Ver todas": { es: "Ver todas" },

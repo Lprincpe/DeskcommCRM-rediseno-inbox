@@ -759,7 +759,22 @@ function ValorDoNegocio({
   // O eco do quadro: dinheiro nunca é interpretado em silêncio.
   const entendido = texto.trim() === "" ? null : lerCampoDeMoeda(texto, moeda);
 
+  const [anterior, setAnterior] = useState<number | null>(null);
+
+  async function desfazer(cents: number) {
+    try {
+      await edit.mutateAsync({ leadId: lead.id, patch: { value_cents: cents } });
+      setTexto(valorDoCampoDeMoeda(cents / 100, moeda));
+      setAnterior(null);
+      onSalvo();
+    } catch {
+      // o hook já mostrou o erro
+    }
+  }
+
   async function salvar() {
+    // Sai do campo sem mexer: nada a gravar.
+    if (texto === textoDoBanco) return;
     if (texto.trim() === "") {
       setErro(t("Informe o valor."));
       return;
@@ -774,7 +789,7 @@ function ValorDoNegocio({
       await edit.mutateAsync({ leadId: lead.id, patch: { value_cents: cents } });
       // O que acabou de gravar fica escrito na régua da moeda — «R$ 1.234,56».
       setTexto(valorDoCampoDeMoeda(cents / 100, moeda));
-      toast.success(t("Valor atualizado."));
+      setAnterior(lead.value_cents ?? null);
       onSalvo();
     } catch {
       // o hook já mostrou o erro
@@ -805,19 +820,15 @@ function ValorDoNegocio({
               void salvar();
             }
           }}
+          onBlur={() => void salvar()}
         />
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="h-8 shrink-0 text-xs"
-          data-testid="inbox-valor-salvar"
-          disabled={edit.isPending}
-          onClick={() => void salvar()}
-        >
-          {t("Salvar")}
-        </Button>
       </div>
+      {edit.isPending || anterior !== null ? (
+        <AvisoDeSalvo
+          salvando={edit.isPending}
+          aoDesfazer={anterior !== null ? () => void desfazer(anterior) : null}
+        />
+      ) : null}
       {entendido !== null && (
         <p className="text-xs text-muted-foreground">= {formatValorDoNegocio(entendido, moeda)}</p>
       )}
@@ -1116,6 +1127,21 @@ function LevarParaOutroFunil({
   );
 }
 
+/** "Guardado · Desfazer": o que substitui o botão de salvar. */
+function AvisoDeSalvo({ salvando, aoDesfazer }: { salvando: boolean; aoDesfazer: (() => void) | null }) {
+  const t = useT();
+  return (
+    <div role="status" className="flex min-h-11 items-center gap-2 text-xs text-muted-foreground lg:min-h-7">
+      <span>{salvando ? t("Salvando…") : t("Salvo")}</span>
+      {!salvando && aoDesfazer ? (
+        <button type="button" className="min-h-11 underline lg:min-h-7" onClick={aoDesfazer}>
+          {t("Desfazer")}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 function CamposDoFunil({
   leadId,
   pipelineId,
@@ -1135,23 +1161,40 @@ function CamposDoFunil({
   // A RÉGUA do diff (issue #2132): o valor carregado quando o painel abriu.
   // Só o que a pessoa mudar daqui vai viajar — o merge é do servidor.
   const [camposCarregados, setCamposCarregados] = useState(valores);
+  const [anterior, setAnterior] = useState<Record<string, unknown> | null>(null);
+
+  // Salva sozinho quando a pessoa para de mexer. O que ficou por salvar quando
+  // o bloco some da tela (troca de conversa) sai na desmontagem.
+  const pendente = useRef<(() => void) | null>(null);
+  useEffect(() => () => pendente.current?.(), []);
+  useEffect(() => {
+    const payload = soChavesAlteradas(camposCarregados, customFields);
+    if (Object.keys(payload).length === 0) {
+      pendente.current = null;
+      return;
+    }
+    const gravar = async () => {
+      pendente.current = null;
+      try {
+        await edit.mutateAsync({ leadId, patch: { custom_fields: payload } });
+        // O que acabou de gravar vira a nova régua: o próximo salvamento não
+        // reenvia este, e uma limpeza alheia no intervalo não é atropelada.
+        setAnterior(camposCarregados);
+        setCamposCarregados({ ...customFields });
+        onSalvo();
+      } catch {
+        // o hook já mostrou o erro
+      }
+    };
+    pendente.current = () => void gravar();
+    const id = setTimeout(() => void gravar(), 1200);
+    return () => clearTimeout(id);
+    // Só a mudança dos valores dispara: `edit` e `onSalvo` mudam a cada render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customFields, camposCarregados, leadId]);
 
   if (fieldDefs.length === 0) {
     return <p className="text-xs text-muted-foreground">{t("Este funil não tem campos extras.")}</p>;
-  }
-
-  async function salvar() {
-    const payload = soChavesAlteradas(camposCarregados, customFields);
-    try {
-      await edit.mutateAsync({ leadId, patch: { custom_fields: payload } });
-      // O que acabou de gravar vira a nova régua: o próximo salvamento não
-      // reenvia este, e uma limpeza alheia no intervalo não é atropelada.
-      setCamposCarregados({ ...customFields });
-      toast.success(t("Campos atualizados"));
-      onSalvo();
-    } catch {
-      // toast already shown
-    }
   }
 
   const preenchidos = fieldDefs.filter((d) => {
@@ -1173,14 +1216,22 @@ function CamposDoFunil({
         leadId={leadId}
         className="gap-3 md:grid-cols-1"
       />
-      <Button
-        size="sm"
-        className="h-11 w-full text-xs lg:h-7"
-        disabled={edit.isPending}
-        onClick={() => void salvar()}
-      >
-        {edit.isPending ? t("Salvando…") : t("Salvar")}
-      </Button>
+      {edit.isPending || anterior ? (
+        <AvisoDeSalvo
+          salvando={edit.isPending}
+          aoDesfazer={
+            anterior
+              ? () => {
+                  // Volta os valores; o mesmo salvamento automático os grava.
+                  const volta = { ...camposCarregados };
+                  for (const chave of Object.keys(camposCarregados)) volta[chave] = anterior[chave] ?? null;
+                  setCustomFields(volta);
+                  setAnterior(null);
+                }
+              : null
+          }
+        />
+      ) : null}
     </details>
   );
 }
@@ -2130,6 +2181,13 @@ export function CRMSidePanel({
                   {phoneForDisplay(contact.phone_number)}
                 </p>
               )}
+              {tags.length > 0 && (
+                <div className="mt-1 flex flex-wrap gap-1" data-testid="inbox-identidade-etiquetas">
+                  {tags.slice(0, 3).map((tag) => (
+                    <ChipDeEtiqueta key={tag} tag={tag} className="h-4 px-1.5 text-xs" />
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         }
@@ -2160,17 +2218,15 @@ export function CRMSidePanel({
         modulos={modulos}
         conteudo={conteudo}
         destaque={
-          <>
-          {negocioAtivo ? (
+          negocioAtivo ? (
             <NegocioEmDestaque
               lead={negocioAtivo}
               moeda={activeOrg?.currency ?? MOEDA_PADRAO}
               onMovido={recarregar}
             />
-          ) : null}
-          {acoesRapidas}
-          </>
+          ) : null
         }
+        acoes={acoesRapidas}
         rodape={
           /*
             "MARCAR SEM INTERESSE" (decisão D3): o "não" que chegou por áudio, ligação ou

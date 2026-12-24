@@ -187,7 +187,7 @@ describe("painel do inbox — valor do negócio editável", () => {
     const campo = screen.getByTestId("inbox-valor-input") as HTMLInputElement;
     await user.clear(campo);
     await user.type(campo, "1.234,56");
-    await user.click(screen.getByTestId("inbox-valor-salvar"));
+    await user.tab();
 
     // O MESMO caminho do quadro: `PATCH /api/v1/leads/[id]` via `useEditLead`.
     await waitFor(() =>
@@ -218,7 +218,7 @@ describe("painel do inbox — valor do negócio editável", () => {
 
     const campo = (await screen.findByTestId("inbox-valor-input")) as HTMLInputElement;
     await user.clear(campo);
-    await user.click(screen.getByTestId("inbox-valor-salvar"));
+    await user.tab();
 
     // Nada é enviado: apagar exige um pedido explícito, e este não é um.
     await new Promise((r) => setTimeout(r, 50));
@@ -232,7 +232,7 @@ describe("painel do inbox — valor do negócio editável", () => {
     const campo = (await screen.findByTestId("inbox-valor-input")) as HTMLInputElement;
     await user.clear(campo);
     await user.type(campo, "abc");
-    await user.click(screen.getByTestId("inbox-valor-salvar"));
+    await user.tab();
 
     await new Promise((r) => setTimeout(r, 50));
     expect(patch).not.toHaveBeenCalled();

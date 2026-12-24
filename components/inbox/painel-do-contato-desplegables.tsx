@@ -38,11 +38,13 @@ interface Props {
   conteudo: Record<IdModuloDaLateral, ReactNode>;
   /** O negócio em destaque (etapa alterável), logo acima dos desplegables. */
   destaque?: ReactNode;
+  /** Atalhos, depois da etapa e do vendedor. */
+  acoes?: ReactNode;
   /** A ação que encerra o atendimento comercial, no pé da ficha. */
   rodape?: ReactNode;
 }
 
-export function PainelDoContatoDesplegables({ topo, identidade, aviso, modulos, conteudo, destaque, rodape }: Props) {
+export function PainelDoContatoDesplegables({ topo, identidade, aviso, modulos, conteudo, destaque, acoes, rodape }: Props) {
   const t = useT();
   const { vista, setVista, secoes } = useVista();
   const [abertas, setAbertas] = useState<ReadonlySet<SecaoDaFicha>>(() => new Set<SecaoDaFicha>(["negocio"]));
@@ -87,6 +89,8 @@ export function PainelDoContatoDesplegables({ topo, identidade, aviso, modulos, 
           {conteudo[m.id]}
         </div>
       ))}
+
+      {acoes}
 
       {aviso}
 

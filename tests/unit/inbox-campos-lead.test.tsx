@@ -130,9 +130,8 @@ describe("painel do inbox — campos do lead", () => {
     await userEvent.clear(empresa);
     await userEvent.type(empresa, "Nova Co");
     const chamadasAntes = get.mock.calls.length;
-    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
-
-    await waitFor(() => expect(patch).toHaveBeenCalled());
+    // Sem botão: grava sozinho quando a pessoa para de digitar.
+    await waitFor(() => expect(patch).toHaveBeenCalled(), { timeout: 4_000 });
     const [rota, corpo] = patch.mock.calls[0] as [string, Record<string, unknown>];
     expect(rota).toBe("/api/v1/leads/l-1");
     expect(corpo.custom_fields).toEqual({ empresa: "Nova Co" });
