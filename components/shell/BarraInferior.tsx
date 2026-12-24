@@ -61,14 +61,15 @@ export const BARRA_INFERIOR: PecaDoRodape = {
  * declarada, e o primeiro que a organização PUDER ver ganha a vaga.
  *
  * A escolha segue quem usa o produto no celular: alguém atendendo fora da mesa.
- * Inbox é a conversa; Funis é onde o negócio anda; Agenda é o compromisso de
- * hoje; Desempenho é o número que se confere no caminho. A lista tem sobra
+ * Mi día é por onde o dia começa; Inbox é a conversa; Funis é onde o negócio anda; Agenda é o compromisso de
+ * hoje; Desempenho fica de reserva. A lista tem sobra
  * depois dessas quatro porque toda uma dessas portas pode estar fechada — o
  * plano da empresa pode não incluir Análise, a organização pode não ter ligado
  * a Agenda —, e uma barra com um buraco no meio é pior que uma barra com outra
  * aba. Contatos e Casos entram nessa ordem como reserva.
  */
 const PREFERIDAS = [
+  "/app/mi-dia",
   "/app/inbox",
   "/app/kanban",
   "/app/agenda",
