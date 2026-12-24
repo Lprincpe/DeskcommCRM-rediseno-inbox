@@ -1135,7 +1135,7 @@ describe("o ramo do token em contatos e contact-tags", () => {
 
 describe("o que segue só de sessão", () => {
   it("DELETE /api/v1/contacts/[id]: fica só de sessão (remoção irreversível, LGPD)", async () => {
-    // A rota não converteu DELETE: continua com `requireRole("agent")`, que sem
+    // A rota não converteu DELETE: continua com `requireRole("admin")`, que sem
     // cookie recusa o Bearer com 401.
     vi.mocked(requireRole).mockResolvedValue({
       ok: false,
@@ -1151,7 +1151,7 @@ describe("o que segue só de sessão", () => {
     );
 
     expect(res.status).toBe(401);
-    expect(requireRole).toHaveBeenCalledWith("agent", expect.objectContaining({ resource: "contacts" }));
+    expect(requireRole).toHaveBeenCalledWith("admin", expect.objectContaining({ resource: "contacts" }));
     expect(validateBearerToken).not.toHaveBeenCalled();
     expect(createAdminClient).not.toHaveBeenCalled();
   });

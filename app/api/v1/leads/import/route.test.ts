@@ -26,6 +26,7 @@ import { NextRequest } from "next/server";
 import { createLeadHandler } from "@/app/api/v1/leads/_handler";
 import { ApiError } from "@/lib/api/types";
 import { requireRole } from "@/lib/auth/require-role";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 vi.mock("@/lib/auth/require-role", () => ({ requireRole: vi.fn() }));
@@ -34,6 +35,8 @@ vi.mock("@/lib/impersonate/support", async (importOriginal) => ({
   requireSupportWrite: vi.fn(async () => null),
 }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
+// O desfazimento apaga com service role: o mesmo fake responde pelos dois.
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ audit: vi.fn(async () => undefined) }));
 vi.mock("@/app/api/v1/leads/_handler", () => ({ createLeadHandler: vi.fn() }));
 
@@ -137,6 +140,7 @@ async function importar(entrada: {
   } as never);
   const fake = supabaseFake({ contatosComNegocio: entrada.contatosComNegocio ?? [] });
   vi.mocked(createClient).mockResolvedValue(fake.cliente as never);
+  vi.mocked(createAdminClient).mockReturnValue(fake.cliente as never);
   let chamada = 0;
   vi.mocked(createLeadHandler).mockImplementation(async () => {
     chamada += 1;

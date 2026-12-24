@@ -39,6 +39,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { lerPlanilhaDeLeads, type ErroDaLinha } from "@/lib/leads/planilha";
 import { createLeadHandler } from "@/app/api/v1/leads/_handler";
 import { logger } from "@/lib/logger";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { buscaEmLotes } from "@/lib/supabase/em-lotes";
 import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 
@@ -372,7 +373,9 @@ async function desfazContatosCriados(
     if (orfaos.length === 0) return;
 
     const { error: erroDoDelete } = await buscaEmLotes(orfaos, async (lote) => {
-      const { error } = await supabase.from("contacts").delete().eq("organization_id", orgId).in("id", lote);
+      // Service role: excluir contato pela sessão é só do administrador, e aqui
+      // só saem os que esta mesma importação acabou de criar, nesta organização.
+      const { error } = await createAdminClient().from("contacts").delete().eq("organization_id", orgId).in("id", lote);
       return { data: [], error };
     });
     if (erroDoDelete) throw new Error(erroDoDelete.message);
