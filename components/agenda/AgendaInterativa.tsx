@@ -6,6 +6,7 @@ import { useT } from "@/hooks/i18n/useT";
 
 import { differenceInMinutes, format } from "date-fns";
 import * as React from "react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { useHorariosLivres } from "@/hooks/agenda/useHorariosLivres";
@@ -264,6 +265,7 @@ export function AgendaInterativa({
   const remarcar = useRemarcarAgendamento();
   const [pendente, setPendente] = React.useState<{ id: string; instante: string } | null>(null);
   const [recusa, setRecusa] = React.useState<string | null>(null);
+  const [todosOsTipos, setTodosOsTipos] = React.useState(false);
   /**
    * O card na posição NOVA antes de o servidor confirmar.
    *
@@ -563,23 +565,35 @@ export function AgendaInterativa({
           className="flex flex-wrap items-center gap-1.5 text-xs text-text-muted"
         >
           <span className="shrink-0">{t("Horários livres de")}</span>
-          {tipos.map((t) => (
+          {tipos.map((opcao, i) => (
             <button
-              key={t.id}
+              key={opcao.id}
               type="button"
-              data-testid={`tipo-da-grade-${t.id}`}
-              aria-pressed={t.id === tipo?.id}
-              onClick={() => onEscolherTipo(t.id)}
+              data-testid={`tipo-da-grade-${opcao.id}`}
+              aria-pressed={opcao.id === tipo?.id}
+              onClick={() => onEscolherTipo(opcao.id)}
               className={cn(
                 "rounded-full border px-2.5 py-0.5 transition-colors duration-fast",
-                t.id === tipo?.id
+                // Poucas opções à vista; o tipo escolhido nunca some.
+                !todosOsTipos && i >= 4 && opcao.id !== tipo?.id && "hidden",
+                opcao.id === tipo?.id
                   ? "border-transparent bg-accent text-accent-foreground"
                   : "border-border hover:border-border-strong hover:text-text",
               )}
             >
-              {t.nome}
+              {opcao.nome}
             </button>
           ))}
+          {tipos.length > 4 ? (
+            <button
+              type="button"
+              aria-expanded={todosOsTipos}
+              onClick={() => setTodosOsTipos((v) => !v)}
+              className="rounded-full px-2.5 py-0.5 font-medium text-text underline underline-offset-2"
+            >
+              {todosOsTipos ? t("Menos") : t("Mais")}
+            </button>
+          ) : null}
         </div>
       )}
 
@@ -611,7 +625,10 @@ export function AgendaInterativa({
                     da dona). Quem é, o cabeçalho acima já nomeia. */}
                 {t("A jornada de atendimento ainda não foi publicada.")}
               </span>{" "}
-              {t("Sem eles ninguém consegue marcar clicando na grade — nem você, nem o agente.")}
+              {t("Sem eles ninguém consegue marcar clicando na grade — nem você, nem o agente.")}{" "}
+              <Link href="/app/team" className="font-semibold text-text underline underline-offset-2">
+                {t("Publicar horários")}
+              </Link>
             </>
           ) : motivo === "erro" ? (
             <>

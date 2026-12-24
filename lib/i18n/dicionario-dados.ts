@@ -14386,7 +14386,7 @@ export const DICIONARIO: Traducoes = {
   // ─── Agenda interativa (PR #382, entrou pela main durante este PR) ───
   "Horários livres de": { es: "Horarios libres de" },
   "Você ainda não publicou seus horários de atendimento.": { es: "Todavía no has publicado tus horarios de atención." },
-  "Sem eles ninguém consegue marcar clicando na grade — nem você, nem o agente.": { es: "Sin ellos, nadie puede programar citas haciendo clic en la cuadrícula, ni tú ni el agente." },
+  "Sem eles ninguém consegue marcar clicando na grade — nem você, nem o agente.": { es: "Sin esos horarios nadie puede programar citas en la cuadrícula, ni tú ni el agente." },
   // #896: a jornada de atendimento que ainda não foi publicada — DOIS textos, um
   // com ponto final (painel da grade) e outro sem (painel de marcação), e o
   // "Sem eles..." da tela de quem atende sem poder de gerente.
@@ -17697,6 +17697,8 @@ export const DICIONARIO: Traducoes = {
   },
   "Direção": { es: "Dirección" },
   "Quem é": { es: "Quién es" },
+  "Publicar horários": { es: "Publicar horarios" },
+  "Menos": { es: "Menos" },
   "O que sabe": { es: "Qué sabe" },
   "Passos para criar o agente": { es: "Pasos para crear el agente" },
   "Atendido por": { es: "Atendido por" },
