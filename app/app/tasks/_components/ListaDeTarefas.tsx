@@ -46,7 +46,19 @@ interface Props {
    * inbox e a do dossiê não pedem setores a ninguém.
    */
   setores?: ReadonlyMap<string, Sector>;
+  /** A tela de Tarefas separa por prazo em abas; o dossiê e o inbox não. */
+  comAbas?: boolean;
 }
+
+type AbaDePrazo = "hoje" | "atrasadas" | "proximas" | "sem_prazo";
+
+const ABA_DA_FAIXA: Partial<Record<FaixaDePrazo, AbaDePrazo>> = {
+  hoje: "hoje",
+  atrasada: "atrasadas",
+  esta_semana: "proximas",
+  mais_tarde: "proximas",
+  sem_prazo: "sem_prazo",
+};
 
 function Linha({
   tarefa,
@@ -243,10 +255,22 @@ export function ListaDeTarefas({
   aoApagar,
   mostrarNegocio = true,
   setores = SEM_SETOR,
+  comAbas = false,
 }: Props) {
   const t = useT();
   const usuario = useUser();
-  const grupos = agrupaPorPrazo(tarefas);
+  const todos = agrupaPorPrazo(tarefas);
+  const [escolhida, setEscolhida] = useState<AbaDePrazo | null>(null);
+  const total = (aba: AbaDePrazo) =>
+    todos.reduce((soma, g) => soma + (ABA_DA_FAIXA[g.faixa] === aba ? g.tarefas.length : 0), 0);
+  // Abre em Hoje; sem nada para hoje, na primeira que tiver o que fazer.
+  const aba =
+    escolhida ??
+    (["hoje", "atrasadas", "proximas", "sem_prazo"] as const).find((a) => total(a) > 0) ??
+    "hoje";
+  // Só encerradas na lista: não há prazo a separar.
+  const usaAbas = comAbas && todos.some((g) => ABA_DA_FAIXA[g.faixa]);
+  const grupos = usaAbas ? todos.filter((g) => ABA_DA_FAIXA[g.faixa] === aba) : todos;
   // Centenas de linhas de uma vez travavam a tela ao abrir.
   const limite = useLinhasEmPartes(tarefas.length, 30);
   const gruposNaTela = grupos.flatMap((grupo, i) => {
@@ -275,7 +299,7 @@ export function ListaDeTarefas({
     encerrada: t("Encerradas"),
   };
 
-  if (grupos.length === 0) {
+  if (todos.length === 0) {
     return (
       <div className="rounded-xl border border-dashed p-10 text-center">
         <p className="text-sm font-medium">{t("Nenhuma tarefa por aqui")}</p>
@@ -288,6 +312,36 @@ export function ListaDeTarefas({
 
   return (
     <div className="space-y-6">
+      {usaAbas ? (
+        <div role="tablist" aria-label={t("Prazo")} className="flex flex-wrap gap-2">
+          {(
+            [
+              ["hoje", t("Hoje")],
+              ["atrasadas", t("Atrasadas")],
+              ["proximas", t("Próximas")],
+              ["sem_prazo", t("Sem prazo")],
+            ] as const
+          ).map(([id, rotulo]) => (
+            <Button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={aba === id}
+              variant={aba === id ? "default" : "outline"}
+              size="sm"
+              className="h-11 lg:h-8"
+              onClick={() => setEscolhida(id)}
+            >
+              {rotulo} {total(id)}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+      {usaAbas && grupos.length === 0 ? (
+        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+          {t("Nenhuma tarefa por aqui")}
+        </p>
+      ) : null}
       {gruposNaTela.map((grupo) => (
         <section key={grupo.faixa}>
           <h2

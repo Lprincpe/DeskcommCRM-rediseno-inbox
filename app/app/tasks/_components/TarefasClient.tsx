@@ -460,6 +460,7 @@ export function TarefasClient({
           )}
           <div data-testid="tarefas-lista" className={cn(modo !== "lista" && "md:hidden")}>
             <ListaDeTarefas
+              comAbas
               tarefas={tarefas}
               podeEditar={podeEditar}
               aoAlternarConcluida={alternarConcluida}
