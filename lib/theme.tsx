@@ -39,7 +39,17 @@ function getSystemTheme(): ResolvedTheme {
 
 function applyTheme(resolved: ResolvedTheme) {
   if (typeof document === "undefined") return;
-  document.documentElement.setAttribute("data-theme", resolved);
+  const raiz = document.documentElement;
+  if (raiz.getAttribute("data-theme") === resolved) return;
+  // Sem transições durante a troca: cada peça esmaecia no seu tempo, o que
+  // arrastava a troca e deixava faixas na tela.
+  const semTransicao = document.createElement("style");
+  semTransicao.textContent = "*,*::before,*::after{transition:none!important}";
+  document.head.appendChild(semTransicao);
+  raiz.setAttribute("data-theme", resolved);
+  // Ler um estilo força o navegador a aplicar as cores antes de religar.
+  void window.getComputedStyle(raiz).opacity;
+  window.setTimeout(() => semTransicao.remove(), 1);
 }
 
 /**

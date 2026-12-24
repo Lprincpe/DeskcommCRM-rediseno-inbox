@@ -1154,8 +1154,17 @@ function CamposDoFunil({
     }
   }
 
+  const preenchidos = fieldDefs.filter((d) => {
+    const v = camposCarregados[d.key];
+    return v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && v.length === 0);
+  }).length;
+
+  // Fechado por padrão: eram muitos campos vazios empurrando o resto da ficha.
   return (
-    <div className="space-y-3">
+    <details data-testid="inbox-campos-do-negocio" className="space-y-3">
+      <summary className="flex min-h-11 cursor-pointer items-center text-xs font-medium text-text lg:min-h-7">
+        {t("Dados do negócio")} ({preenchidos}/{fieldDefs.length})
+      </summary>
       <CustomFieldsEditor
         fields={fieldDefs}
         value={customFields}
@@ -1170,9 +1179,9 @@ function CamposDoFunil({
         disabled={edit.isPending}
         onClick={() => void salvar()}
       >
-        {edit.isPending ? "Salvando…" : "Salvar"}
+        {edit.isPending ? t("Salvando…") : t("Salvar")}
       </Button>
-    </div>
+    </details>
   );
 }
 
