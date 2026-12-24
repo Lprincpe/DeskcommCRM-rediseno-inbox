@@ -167,6 +167,16 @@ export function useTasks(filtros: FiltrosDeTarefa = {}, opcoes: OpcoesDeTarefas 
     onSuccess: invalidar,
   });
 
+  const apagarEmMassa = useMutation({
+    mutationFn: async (ids: string[]) => {
+      for (const id of ids) {
+        const res = await fetch(`${BASE}/${id}`, { method: "DELETE" });
+        await leJson<{ deleted: boolean }>(res, "Não foi possível apagar a tarefa.");
+      }
+    },
+    onSettled: invalidar,
+  });
+
   return {
     tarefas: query.data?.tasks ?? [],
     carregando: query.isLoading,
@@ -175,6 +185,7 @@ export function useTasks(filtros: FiltrosDeTarefa = {}, opcoes: OpcoesDeTarefas 
     criarTarefa: (entrada: NovaTarefa) => criar.mutateAsync(entrada),
     editarTarefa: (id: string, entrada: EdicaoDaTarefa) => editar.mutateAsync({ id, entrada }),
     apagarTarefa: (id: string) => apagar.mutateAsync(id),
+    apagarTarefas: (ids: string[]) => apagarEmMassa.mutateAsync(ids),
     reprogramarTarefas: (mudancas: { id: string; due_date: string }[]) =>
       reprogramar.mutateAsync(mudancas),
     alternarConcluida: (tarefa: Tarefa) =>

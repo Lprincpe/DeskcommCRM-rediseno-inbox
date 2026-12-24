@@ -1,13 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-import { InterruptorDeVista } from "@/components/inbox/InterruptorDeVista";
-import { useVista } from "@/components/inbox/vista-context";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { nomeDoContato } from "@/lib/contacts/rotulo-do-contato";
@@ -19,8 +16,7 @@ import {
   type ConversaDoDia,
   type TarefaDoDia,
 } from "@/lib/mi-dia/listas";
-
-type Foco = "todo" | "hoy" | "respondieron" | "caer";
+import { juntarRepetidas } from "@/lib/tarefas/repetidas";
 
 /** As conversas da pessoa, em aberto: a base de "respondieron" e de "por caer". */
 function useMinhasConversas() {
@@ -94,8 +90,6 @@ function Seccion({ id, titulo, vacio, children }: { id: string; titulo: string; 
 
 export function MiDiaClient() {
   const t = useT();
-  const { vista } = useVista();
-  const [foco, setFoco] = useState<Foco>("todo");
   const tareas = useMinhasTarefas();
   const conversas = useMinhasConversas();
   const agora = useMemo(() => new Date(), [tareas.dataUpdatedAt, conversas.dataUpdatedAt]);
@@ -103,47 +97,63 @@ export function MiDiaClient() {
   const hoy = useMemo(() => tarefasDeHoje(tareas.data ?? [], agora), [tareas.data, agora]);
   const respondieron = useMemo(() => quemRespondeu(conversas.data ?? []), [conversas.data]);
   const caer = useMemo(() => porCair(conversas.data ?? [], agora), [conversas.data, agora]);
-  const completa = vista === "completa";
   // Vencidas antes de hoje ficam à parte: não são "de hoje".
   const inicioDeHoje = new Date(agora).setHours(0, 0, 0, 0);
   const vencida = (due: string | null | undefined) => !!due && new Date(due).getTime() < inicioDeHoje;
-  const grupos = [
-    { id: "atrasadas", titulo: t("Atrasadas"), lista: hoy.filter((x) => vencida(x.due_date)) },
-    { id: "hoy", titulo: t("Hoje"), lista: hoy.filter((x) => !vencida(x.due_date)) },
-  ];
+  const atrasadas = hoy.filter((x) => vencida(x.due_date));
+  const deHoje = hoy.filter((x) => !vencida(x.due_date));
 
-  const abas: Array<{ id: Foco; rotulo: string }> = [
-    { id: "todo", rotulo: t("Tudo") },
-    { id: "hoy", rotulo: `${t("Hoje")} ${hoy.length}` },
-    { id: "respondieron", rotulo: `${t("Responderam")} ${respondieron.length}` },
-    ...(completa ? [{ id: "caer" as const, rotulo: `${t("Por cair")} ${caer.length}` }] : []),
-  ];
-  // Mudou para a vista simples com "Por cair" escolhido: volta para Tudo.
-  const focoVisivel: Foco = foco === "caer" && !completa ? "todo" : foco;
-  const mostra = (f: Foco) => focoVisivel === "todo" || focoVisivel === f;
+  const quando = (due: string | null | undefined) =>
+    due ? new Date(due).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" }) : "";
+  const cartaoDaTarefa = (tarefa: TarefaDoDia) => (
+    <Cartao
+      key={tarefa.id}
+      titulo={tarefa.title}
+      detalhe={quando(tarefa.due_date)}
+      href={tarefa.contact_id ? `/app/contacts/${tarefa.contact_id}` : "/app/tasks"}
+      acao={tarefa.contact_id ? t("Abrir") : t("Ver tarefa")}
+    />
+  );
+  // As repetidas viram uma linha que se abre, como na tela de Tarefas.
+  const emBlocos = (lista: TarefaDoDia[]) => {
+    const blocos = juntarRepetidas(lista);
+    const itens = blocos.slice(0, 10).map((bloco) =>
+      bloco.tarefas.length < 2 ? (
+        cartaoDaTarefa(bloco.tarefas[0]!)
+      ) : (
+        <li key={bloco.chave}>
+          <details className="rounded-xl bg-surface-elevated" data-testid="mi-dia-repetidas">
+            <summary className="flex min-h-11 cursor-pointer items-center gap-2 p-3.5 text-sm font-medium">
+              <span className="line-clamp-2 min-w-0 flex-1">{bloco.titulo}</span>
+              <span className="rounded-full bg-background px-2 py-0.5 text-xs text-muted-foreground">
+                {bloco.tarefas.length}
+              </span>
+            </summary>
+            <ul className="flex flex-col gap-2 p-2">{bloco.tarefas.map(cartaoDaTarefa)}</ul>
+          </details>
+        </li>
+      ),
+    );
+    if (blocos.length > 10) {
+      itens.push(
+        <li key="ver-todas">
+          <Button asChild variant="outline" className="min-h-11 w-full">
+            <Link href="/app/tasks">{t("Ver todas")}</Link>
+          </Button>
+        </li>,
+      );
+    }
+    return itens;
+  };
 
   return (
     <div className="vista-legivel flex w-full min-w-0 max-w-5xl flex-col gap-5 p-4 md:p-6">
       <header className="flex min-w-0 flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">{t("Meu dia")}</h1>
         <p className="text-sm text-muted-foreground">
-          {hoy.length} {t("compromissos")} · {respondieron.length} {t("responderam")}
-          {completa ? ` · ${caer.length} ${t("por cair")}` : ""}
+          {hoy.length} {t("compromissos")} · {respondieron.length} {t("responderam")} · {caer.length} {t("por cair")}
         </p>
       </header>
-
-      <div className="flex min-w-0 flex-col gap-2">
-        <InterruptorDeVista />
-        <Tabs value={focoVisivel} onValueChange={(v) => setFoco(v as Foco)} className="min-w-0">
-          <TabsList aria-label={t("Seções de Meu dia")}>
-            {abas.map((a) => (
-              <TabsTrigger key={a.id} value={a.id}>
-                {a.rotulo}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-      </div>
 
       {(tareas.isError || conversas.isError) && (
         <p role="alert" className="rounded-xl border border-border p-3 text-sm">
@@ -151,58 +161,39 @@ export function MiDiaClient() {
         </p>
       )}
 
-      {/* Uma coluna no celular em pé; duas quando há largura (celular deitado, tablet, tela grande). */}
-      <div className="grid min-w-0 gap-6 [@media(orientation:landscape)_and_(max-height:600px)]:grid-cols-2 lg:grid-cols-2">
-        {mostra("hoy") &&
-          grupos.map((g) =>
-            g.id === "atrasadas" && g.lista.length === 0 ? null : (
-              <Seccion key={g.id} id={g.id} titulo={`${g.titulo} ${g.lista.length}`} vacio={t("Nada combinado para hoje.")}>
-                {g.lista.slice(0, 10).map((tarefa) => (
-                  <Cartao
-                    key={tarefa.id}
-                    titulo={tarefa.title}
-                    detalhe={tarefa.due_date ? new Date(tarefa.due_date).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" }) : ""}
-                    href={tarefa.contact_id ? `/app/contacts/${tarefa.contact_id}` : "/app/tasks"}
-                    acao={tarefa.contact_id ? t("Abrir") : t("Ver tarefa")}
-                  />
-                ))}
-                {g.lista.length > 10 ? (
-                  <li>
-                    <Button asChild variant="outline" className="min-h-11 w-full">
-                      <Link href="/app/tasks">{t("Ver todas")}</Link>
-                    </Button>
-                  </li>
-                ) : null}
-              </Seccion>
-            ),
-          )}
-        {mostra("respondieron") && (
-          <Seccion id="respondieron" titulo={t("Responderam")} vacio={t("Ninguém esperando resposta sua.")}>
-            {respondieron.map((c) => (
-              <Cartao
-                key={c.id}
-                titulo={nomeDoContato({ name: c.contacts?.name, display_name: c.contacts?.display_name }) ?? t("Sem nome")}
-                detalhe={c.last_message_preview ?? ""}
-                href={`/app/inbox?id=${c.id}`}
-                acao={t("Responder")}
-              />
-            ))}
+      {/* Tudo à vista: primeiro quem está esperando, depois o dia; o atrasado por último. */}
+      <div className="grid min-w-0 items-start gap-6 [@media(orientation:landscape)_and_(max-height:600px)]:grid-cols-2 lg:grid-cols-2">
+        <Seccion id="respondieron" titulo={`${t("Responderam")} ${respondieron.length}`} vacio={t("Ninguém esperando resposta sua.")}>
+          {respondieron.map((c) => (
+            <Cartao
+              key={c.id}
+              titulo={nomeDoContato({ name: c.contacts?.name, display_name: c.contacts?.display_name }) ?? t("Sem nome")}
+              detalhe={c.last_message_preview ?? ""}
+              href={`/app/inbox?id=${c.id}`}
+              acao={t("Responder")}
+            />
+          ))}
+        </Seccion>
+        <Seccion id="hoy" titulo={`${t("Hoje")} ${deHoje.length}`} vacio={t("Nada combinado para hoje.")}>
+          {emBlocos(deHoje)}
+        </Seccion>
+        <Seccion id="caer" titulo={`${t("Por cair")} ${caer.length}`} vacio={t("Nenhuma conversa esfriando.")}>
+          {caer.map((c) => (
+            <Cartao
+              key={c.id}
+              titulo={nomeDoContato({ name: c.contacts?.name, display_name: c.contacts?.display_name }) ?? t("Sem nome")}
+              detalhe={`${t("Sem contato há")} ${diasSemContato(c, agora)} ${t("dias")}`}
+              href={`/app/inbox?id=${c.id}`}
+              acao={t("Escrever")}
+              principal={false}
+            />
+          ))}
+        </Seccion>
+        {atrasadas.length > 0 ? (
+          <Seccion id="atrasadas" titulo={`${t("Atrasadas")} ${atrasadas.length}`} vacio="">
+            {emBlocos(atrasadas)}
           </Seccion>
-        )}
-        {completa && mostra("caer") && (
-          <Seccion id="caer" titulo={t("Por cair")} vacio={t("Nenhuma conversa esfriando.")}>
-            {caer.map((c) => (
-              <Cartao
-                key={c.id}
-                titulo={nomeDoContato({ name: c.contacts?.name, display_name: c.contacts?.display_name }) ?? t("Sem nome")}
-                detalhe={`${t("Sem contato há")} ${diasSemContato(c, agora)} ${t("dias")}`}
-                href={`/app/inbox?id=${c.id}`}
-                acao={t("Escrever")}
-                principal={false}
-              />
-            ))}
-          </Seccion>
-        )}
+        ) : null}
       </div>
     </div>
   );

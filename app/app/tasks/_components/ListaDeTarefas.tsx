@@ -22,7 +22,7 @@ import {
   type PrioridadeDaTarefa,
   type Tarefa,
 } from "@/lib/tarefas/tipos";
-import { Check, Kanban, PencilSimple, Trash, UserCircle } from "@/lib/ui/icons";
+import { CalendarBlank, Check, Kanban, PencilSimple, Trash, UserCircle } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
 
 const SEM_SETOR: ReadonlyMap<string, Sector> = new Map();
@@ -50,6 +50,8 @@ interface Props {
   /** A tela de Tarefas separa por prazo em abas; o dossiê e o inbox não. */
   comAbas?: boolean;
   aoReprogramar?: (mudancas: { id: string; due_date: string }[]) => Promise<unknown>;
+  /** Com ele a tela ganha "Selecionar" e o apagar por grupo. */
+  aoApagarVarias?: (ids: string[]) => Promise<unknown>;
 }
 
 type AbaDePrazo = "hoje" | "atrasadas" | "proximas" | "sem_prazo";
@@ -71,8 +73,15 @@ function Linha({
   mostrarNegocio,
   nomeDoResponsavel,
   setores,
+  aoReprogramar,
+  marcada,
+  aoMarcar,
 }: {
   tarefa: Tarefa;
+  aoReprogramar?: (mudancas: { id: string; due_date: string }[]) => Promise<unknown>;
+  /** Presente só no modo de seleção. */
+  marcada?: boolean;
+  aoMarcar?: () => void;
   podeEditar: boolean;
   aoAlternarConcluida: (t: Tarefa) => Promise<unknown>;
   aoEditar: (t: Tarefa) => void;
@@ -86,6 +95,7 @@ function Linha({
   const tag = useTagDeIdioma();
   const [ocupada, setOcupada] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
+  const [mudandoPrazo, setMudandoPrazo] = useState(false);
 
   const encerrada = estaEncerrada(tarefa);
   const urgencia = calcularUrgenciaDoPrazo(tarefa);
@@ -108,15 +118,26 @@ function Linha({
   }
 
   return (
+    <div>
     <div
       className={cn(
         "group flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-muted/40",
         encerrada && "opacity-60",
       )}
     >
+      {aoMarcar ? (
+        <input
+          type="checkbox"
+          className="mt-0.5 size-4 shrink-0 accent-primary pointer-coarse:size-6"
+          aria-label={`${t("Selecionar a tarefa")}: ${tarefa.title}`}
+          checked={marcada ?? false}
+          onChange={aoMarcar}
+        />
+      ) : null}
       <button
         type="button"
         role="checkbox"
+        hidden={!!aoMarcar}
         aria-checked={encerrada}
         aria-label={encerrada ? t("Reabrir a tarefa") : t("Marcar como concluída")}
         disabled={ocupada || !podeEditar}
@@ -202,7 +223,7 @@ function Linha({
         </div>
       </div>
 
-      {podeEditar ? (
+      {podeEditar && !aoMarcar ? (
         // Escondidas até o hover SÓ onde existe hover: no toque elas ficavam
         // invisíveis. Mesma regra de `components/kanban/KanbanCardActions.tsx`.
         <div className="flex shrink-0 items-center gap-1 transition-opacity focus-within:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
@@ -215,6 +236,18 @@ function Linha({
           >
             <PencilSimple size={14} aria-hidden />
           </Button>
+          {aoReprogramar && !encerrada ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:h-7 md:w-7"
+              aria-label={t("Reprogramar a tarefa")}
+              aria-expanded={mudandoPrazo}
+              onClick={() => setMudandoPrazo((v) => !v)}
+            >
+              <CalendarBlank size={14} aria-hidden />
+            </Button>
+          ) : null}
           {/*
             Confirmação em DOIS TOQUES no lugar de `confirm()`, que era o do
             original: `window.confirm` é bloqueado em iframe, ignora o tema e
@@ -246,41 +279,64 @@ function Linha({
         </div>
       ) : null}
     </div>
+    {mudandoPrazo && aoReprogramar ? (
+      <AcoesEmMassa
+        tarefas={[tarefa]}
+        aoReprogramar={aoReprogramar}
+        jaEscolhendoDia
+        aoFechar={() => setMudandoPrazo(false)}
+      />
+    ) : null}
+    </div>
   );
 }
 
-/** Muda o prazo do bloco inteiro. Dois passos: escolher o dia e confirmar. */
-function ReprogramarBloco({
+/**
+ * Reprogramar e apagar várias de uma vez (um grupo, as marcadas ou uma só).
+ * Os dois pedem um segundo passo: escolher o dia, ou confirmar.
+ */
+function AcoesEmMassa({
   tarefas,
   aoReprogramar,
+  aoApagarVarias,
+  jaEscolhendoDia = false,
+  aoFechar,
 }: {
   tarefas: Tarefa[];
-  aoReprogramar: (mudancas: { id: string; due_date: string }[]) => Promise<unknown>;
+  aoReprogramar?: (mudancas: { id: string; due_date: string }[]) => Promise<unknown>;
+  aoApagarVarias?: (ids: string[]) => Promise<unknown>;
+  jaEscolhendoDia?: boolean;
+  aoFechar?: () => void;
 }) {
   const t = useT();
-  const [aberto, setAberto] = useState(false);
+  const [passo, setPasso] = useState<"nada" | "dia" | "apagar">(jaEscolhendoDia ? "dia" : "nada");
   const [dia, setDia] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const vazio = tarefas.length === 0;
 
-  async function confirmar() {
+  function voltar() {
+    setPasso("nada");
+    aoFechar?.();
+  }
+
+  async function executar(acao: () => Promise<unknown>, falhou: string) {
     setOcupado(true);
     setErro(null);
     try {
-      await aoReprogramar(
-        tarefas.map((tarefa) => ({ id: tarefa.id, due_date: prazoNoDia(tarefa.due_date, dia) })),
-      );
-      setAberto(false);
+      await acao();
+      voltar();
     } catch (e) {
-      setErro(e instanceof Error ? t(e.message) : t("Não foi possível salvar a tarefa."));
+      setErro(e instanceof Error ? t(e.message) : falhou);
     } finally {
       setOcupado(false);
     }
   }
 
+  const botao = "h-11 lg:h-8";
   return (
     <div className="flex flex-wrap items-center gap-2 px-3 py-2">
-      {aberto ? (
+      {passo === "dia" && aoReprogramar ? (
         <>
           <Input
             type="date"
@@ -289,17 +345,61 @@ function ReprogramarBloco({
             value={dia}
             onChange={(e) => setDia(e.target.value)}
           />
-          <Button type="button" size="sm" className="h-11 lg:h-8" disabled={!dia || ocupado} onClick={() => void confirmar()}>
+          <Button
+            type="button"
+            size="sm"
+            className={botao}
+            disabled={!dia || ocupado || vazio}
+            onClick={() =>
+              void executar(
+                () =>
+                  aoReprogramar(
+                    tarefas.map((tarefa) => ({ id: tarefa.id, due_date: prazoNoDia(tarefa.due_date, dia) })),
+                  ),
+                t("Não foi possível salvar a tarefa."),
+              )
+            }
+          >
             {t("Confirmar")} ({tarefas.length})
           </Button>
-          <Button type="button" variant="ghost" size="sm" className="h-11 lg:h-8" disabled={ocupado} onClick={() => setAberto(false)}>
+          <Button type="button" variant="ghost" size="sm" className={botao} disabled={ocupado} onClick={voltar}>
+            {t("Cancelar")}
+          </Button>
+        </>
+      ) : passo === "apagar" && aoApagarVarias ? (
+        <>
+          <Button
+            type="button"
+            variant="destructive"
+            size="sm"
+            className={botao}
+            disabled={ocupado || vazio}
+            onClick={() =>
+              void executar(
+                () => aoApagarVarias(tarefas.map((tarefa) => tarefa.id)),
+                t("Não foi possível apagar a tarefa."),
+              )
+            }
+          >
+            {t("Confirmar apagar")} ({tarefas.length})
+          </Button>
+          <Button type="button" variant="ghost" size="sm" className={botao} disabled={ocupado} onClick={voltar}>
             {t("Cancelar")}
           </Button>
         </>
       ) : (
-        <Button type="button" variant="outline" size="sm" className="h-11 lg:h-8" onClick={() => setAberto(true)}>
-          {t("Reprogramar")}
-        </Button>
+        <>
+          {aoReprogramar ? (
+            <Button type="button" variant="outline" size="sm" className={botao} disabled={vazio} onClick={() => setPasso("dia")}>
+              {t("Reprogramar")} ({tarefas.length})
+            </Button>
+          ) : null}
+          {aoApagarVarias ? (
+            <Button type="button" variant="outline" size="sm" className={botao} disabled={vazio} onClick={() => setPasso("apagar")}>
+              {t("Apagar")} ({tarefas.length})
+            </Button>
+          ) : null}
+        </>
       )}
       {erro ? <p className="text-xs text-destructive">{erro}</p> : null}
     </div>
@@ -316,6 +416,7 @@ export function ListaDeTarefas({
   setores = SEM_SETOR,
   comAbas = false,
   aoReprogramar,
+  aoApagarVarias,
 }: Props) {
   const t = useT();
   const usuario = useUser();
@@ -331,6 +432,27 @@ export function ListaDeTarefas({
   // Só encerradas na lista: não há prazo a separar.
   const usaAbas = comAbas && todos.some((g) => ABA_DA_FAIXA[g.faixa]);
   const grupos = usaAbas ? todos.filter((g) => ABA_DA_FAIXA[g.faixa] === aba) : todos;
+  // Seleção: só vale o que está na aba à vista.
+  const [selecionando, setSelecionando] = useState(false);
+  const [marcadas, setMarcadas] = useState<ReadonlySet<string>>(new Set());
+  const daAba = grupos.filter((g) => g.faixa !== "encerrada").flatMap((g) => g.tarefas);
+  const escolhidas = daAba.filter((tarefa) => marcadas.has(tarefa.id));
+  const podeSelecionar = comAbas && podeEditar && !!aoApagarVarias;
+  const emSelecao = podeSelecionar && selecionando;
+  function marcar(ids: string[], sim: boolean) {
+    setMarcadas((antes) => {
+      const depois = new Set(antes);
+      for (const id of ids) {
+        if (sim) depois.add(id);
+        else depois.delete(id);
+      }
+      return depois;
+    });
+  }
+  function sairDaSelecao() {
+    setSelecionando(false);
+    setMarcadas(new Set());
+  }
   // Centenas de linhas de uma vez travavam a tela ao abrir.
   const limite = useLinhasEmPartes(tarefas.length, 30);
   const gruposNaTela = grupos.flatMap((grupo, i) => {
@@ -397,6 +519,35 @@ export function ListaDeTarefas({
           ))}
         </div>
       ) : null}
+      {podeSelecionar && daAba.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2" data-testid="tarefas-selecao">
+          {emSelecao ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-11 lg:h-8"
+                onClick={() => marcar(daAba.map((x) => x.id), escolhidas.length < daAba.length)}
+              >
+                {escolhidas.length < daAba.length ? t("Marcar todas") : t("Desmarcar todas")}
+              </Button>
+              <AcoesEmMassa
+                tarefas={escolhidas}
+                aoReprogramar={aoReprogramar}
+                aoApagarVarias={aoApagarVarias}
+              />
+              <Button type="button" variant="ghost" size="sm" className="h-11 lg:h-8" onClick={sairDaSelecao}>
+                {t("Sair da seleção")}
+              </Button>
+            </>
+          ) : (
+            <Button type="button" variant="outline" size="sm" className="h-11 lg:h-8" onClick={() => setSelecionando(true)}>
+              {t("Selecionar")}
+            </Button>
+          )}
+        </div>
+      ) : null}
       {usaAbas && grupos.length === 0 ? (
         <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
           {t("Nenhuma tarefa por aqui")}
@@ -425,20 +576,41 @@ export function ListaDeTarefas({
                   mostrarNegocio={mostrarNegocio}
                   nomeDoResponsavel={nomeDoResponsavel(tarefa)}
                   setores={setores}
+                  aoReprogramar={aoReprogramar}
+                  marcada={marcadas.has(tarefa.id)}
+                  aoMarcar={
+                    emSelecao && grupo.faixa !== "encerrada"
+                      ? () => marcar([tarefa.id], !marcadas.has(tarefa.id))
+                      : undefined
+                  }
                 />
               ));
               if (bloco.tarefas.length < 2) return linhas;
               return (
                 <details key={bloco.chave} data-testid="tarefas-repetidas">
                   <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm font-medium hover:bg-muted/40">
+                    {emSelecao && grupo.faixa !== "encerrada" ? (
+                      <input
+                        type="checkbox"
+                        className="size-4 shrink-0 accent-primary pointer-coarse:size-6"
+                        aria-label={`${t("Selecionar o grupo")}: ${bloco.titulo}`}
+                        checked={bloco.tarefas.every((x) => marcadas.has(x.id))}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => marcar(bloco.tarefas.map((x) => x.id), e.target.checked)}
+                      />
+                    ) : null}
                     <span className="min-w-0 flex-1 truncate">{bloco.titulo}</span>
                     <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
                       {bloco.tarefas.length}
                     </span>
                   </summary>
                   <div className="border-t pl-4">
-                    {podeEditar && aoReprogramar && grupo.faixa !== "encerrada" ? (
-                      <ReprogramarBloco tarefas={bloco.tarefas} aoReprogramar={aoReprogramar} />
+                    {podeEditar && !emSelecao && (aoReprogramar || aoApagarVarias) && grupo.faixa !== "encerrada" ? (
+                      <AcoesEmMassa
+                        tarefas={bloco.tarefas}
+                        aoReprogramar={aoReprogramar}
+                        aoApagarVarias={aoApagarVarias}
+                      />
                     ) : null}
                     {linhas}
                   </div>

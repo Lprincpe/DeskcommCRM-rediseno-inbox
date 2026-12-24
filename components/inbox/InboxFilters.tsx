@@ -1052,7 +1052,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
               numa linha que se desloca por dentro; nada empilha. */}
           <div
             data-testid="fila-de-filtros"
-            className="hidden w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto [scrollbar-width:none] md:flex [&>div]:flex-none [&>div]:flex-nowrap [&_[role=combobox]]:w-44 [&_[role=combobox]]:flex-none"
+            className="hidden w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto [scrollbar-width:none] md:flex md:flex-wrap md:overflow-visible [&>div]:flex-none [&>div]:flex-wrap [&_[role=combobox]]:w-44 [&_[role=combobox]]:flex-none"
           >
             {/* No computador os dois chips descem para a linha de baixo da
                 busca (#6051); no celular eles moram na gaveta (abaixo),
@@ -1205,7 +1205,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                Com `justify-between` cada aba ocupa o que o rótulo pede e a
                sobra vira espaço entre elas. `flex-nowrap` vence o `flex-wrap`
                abaixo do `md`; do `md` para cima nada mudou. */
-            className="h-auto min-w-0 flex-1 flex-nowrap justify-start gap-x-4 overflow-x-auto rounded-none bg-transparent p-0 [scrollbar-width:none] max-md:justify-between max-md:gap-x-0.5 max-md:overflow-visible"
+            className="h-auto min-w-0 flex-1 flex-nowrap justify-start gap-x-4 overflow-x-auto rounded-none bg-transparent p-0 [scrollbar-width:none] md:flex-wrap md:gap-y-1 max-md:justify-between max-md:gap-x-0.5 max-md:overflow-visible"
           >
             {tabs.map((tab) => {
               const meta = INBOX_TABS.find((t) => t.value === tab)!;
