@@ -22,7 +22,7 @@ import {
   type PrioridadeDaTarefa,
   type Tarefa,
 } from "@/lib/tarefas/tipos";
-import { CalendarBlank, Check, Kanban, PencilSimple, Trash, UserCircle } from "@/lib/ui/icons";
+import { CalendarBlank, CaretRight, Check, Kanban, PencilSimple, Trash, UserCircle } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
 
 const SEM_SETOR: ReadonlyMap<string, Sector> = new Map();
@@ -587,8 +587,9 @@ export function ListaDeTarefas({
               ));
               if (bloco.tarefas.length < 2) return linhas;
               return (
-                <details key={bloco.chave} data-testid="tarefas-repetidas">
+                <details key={bloco.chave} className="group/bloco" data-testid="tarefas-repetidas">
                   <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm font-medium hover:bg-muted/40">
+                    <CaretRight size={14} aria-hidden className="shrink-0 text-muted-foreground transition-transform group-open/bloco:rotate-90" />
                     {emSelecao && grupo.faixa !== "encerrada" ? (
                       <input
                         type="checkbox"
@@ -599,7 +600,7 @@ export function ListaDeTarefas({
                         onChange={(e) => marcar(bloco.tarefas.map((x) => x.id), e.target.checked)}
                       />
                     ) : null}
-                    <span className="min-w-0 flex-1 truncate">{bloco.titulo}</span>
+                    <span className="min-w-0 flex-1 truncate first-letter:uppercase">{bloco.titulo}</span>
                     <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
                       {bloco.tarefas.length}
                     </span>

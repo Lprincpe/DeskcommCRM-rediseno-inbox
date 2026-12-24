@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
+import { CaretRight } from "@/lib/ui/icons";
 import { nomeDoContato } from "@/lib/contacts/rotulo-do-contato";
 import {
   diasSemContato,
@@ -122,9 +123,10 @@ export function MiDiaClient() {
         cartaoDaTarefa(bloco.tarefas[0]!)
       ) : (
         <li key={bloco.chave}>
-          <details className="rounded-xl bg-surface-elevated" data-testid="mi-dia-repetidas">
+          <details className="group/bloco rounded-xl bg-surface-elevated" data-testid="mi-dia-repetidas">
             <summary className="flex min-h-11 cursor-pointer items-center gap-2 p-3.5 text-sm font-medium">
-              <span className="line-clamp-2 min-w-0 flex-1">{bloco.titulo}</span>
+              <CaretRight size={14} aria-hidden className="shrink-0 text-muted-foreground transition-transform group-open/bloco:rotate-90" />
+              <span className="line-clamp-2 min-w-0 flex-1 first-letter:uppercase">{bloco.titulo}</span>
               <span className="rounded-full bg-background px-2 py-0.5 text-xs text-muted-foreground">
                 {bloco.tarefas.length}
               </span>
