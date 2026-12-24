@@ -68,6 +68,45 @@ export function AgentInboxList({ canResolve, podeDisparar = false }: { canResolv
    * a leitura está desabilitada) e um controle que não controla nada é a mesma
    * família do defeito — a tela oferecendo o que ela não faz.
    */
+  // Com muitos avisos abertos, um bloco por causa. A ordem é a que já vem: os
+  // mais graves primeiro.
+  const porCausa = useMemo(() => {
+    if (tab !== "open" || itens.length <= 8) return null;
+    const causas = new Map<string, { kind: AgentInboxItem["kind"]; itens: typeof itens }>();
+    for (const item of itens) {
+      const causa = causas.get(item.kind);
+      if (causa) causa.itens.push(item);
+      else causas.set(item.kind, { kind: item.kind, itens: [item] });
+    }
+    return [...causas.values()];
+  }, [tab, itens]);
+
+  const linha = (item: (typeof itens)[number]) =>
+            item.grupo ? (
+      <InboxGrupo
+        key={`grupo-${item.grupo.lead_id}`}
+        item={item}
+        grupo={item.grupo}
+        canResolve={canResolve}
+        pending={update.isPending}
+        onToggle={(id, status) => update.mutate({ id, status })}
+      />
+    ) : (
+      <InboxRow
+        key={item.id}
+        item={item}
+        canResolve={canResolve}
+        pending={update.isPending}
+        onToggle={(status) => update.mutate({ id: item.id, status })}
+        onDisparar={
+          podeDisparar && item.ref_kind === ("automation_rule_run" satisfies typeof REF_DO_AVISO_DE_PARADA) && item.ref_id && item.status !== "resolved"
+            ? () => disparar.mutate(item.ref_id!)
+            : undefined
+        }
+        disparando={disparar.isPending}
+      />
+    );
+
   if (!podeConsultar) {
     return (
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 py-16 text-center">
@@ -151,37 +190,47 @@ export function AgentInboxList({ canResolve, podeDisparar = false }: { canResolv
             {t("Os mais graves primeiro; entre iguais, os mais recentes.")}
           </p>
         ) : null}
-        <ul className="divide-y divide-border rounded-lg border border-border">
-          {itens.map((item) =>
-            item.grupo ? (
-              <InboxGrupo
-                key={`grupo-${item.grupo.lead_id}`}
-                item={item}
-                grupo={item.grupo}
-                canResolve={canResolve}
-                pending={update.isPending}
-                onToggle={(id, status) => update.mutate({ id, status })}
-              />
-            ) : (
-              <InboxRow
-                key={item.id}
-                item={item}
-                canResolve={canResolve}
-                pending={update.isPending}
-                onToggle={(status) => update.mutate({ id: item.id, status })}
-                onDisparar={
-                  podeDisparar && item.ref_kind === ("automation_rule_run" satisfies typeof REF_DO_AVISO_DE_PARADA) && item.ref_id && item.status !== "resolved"
-                    ? () => disparar.mutate(item.ref_id!)
-                    : undefined
-                }
-                disparando={disparar.isPending}
-              />
-            ),
-          )}
-        </ul>
+        {porCausa ? (
+          <div className="space-y-2">
+            {porCausa.map((causa, i) => (
+              <Causa key={causa.kind} causa={causa} aberta={i === 0} linha={linha} />
+            ))}
+          </div>
+        ) : (
+          <ul className="divide-y divide-border rounded-lg border border-border">{itens.map(linha)}</ul>
+        )}
         </>
       )}
     </div>
+  );
+}
+
+function Causa<T extends AgentInboxItem>({
+  causa,
+  aberta,
+  linha,
+}: {
+  causa: { kind: T["kind"]; itens: T[] };
+  aberta: boolean;
+  linha: (item: T) => React.ReactNode;
+}) {
+  const t = useT();
+  const [limite, setLimite] = useState(10);
+  const gravidade = causa.itens[0]!.severity;
+  return (
+    <details open={aberta} className="rounded-lg border border-border" data-testid="avisos-por-causa">
+      <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-2 px-4 py-2 text-sm font-medium">
+        <Badge variant={SEVERITY_VARIANT[gravidade]}>{t(SEVERITY_LABEL[gravidade])}</Badge>
+        <span className="min-w-0 flex-1">{kindLabel(causa.kind, t)}</span>
+        <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{causa.itens.length}</span>
+      </summary>
+      <ul className="divide-y divide-border border-t border-border">{causa.itens.slice(0, limite).map(linha)}</ul>
+      {causa.itens.length > limite ? (
+        <Button variant="ghost" className="min-h-11 w-full" onClick={() => setLimite((n) => n + 10)}>
+          {t("Ver mais")}
+        </Button>
+      ) : null}
+    </details>
   );
 }
 
