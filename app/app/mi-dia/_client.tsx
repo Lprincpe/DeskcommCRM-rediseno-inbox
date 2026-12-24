@@ -67,7 +67,7 @@ function Cartao({
   return (
     <li className="flex items-center gap-3 rounded-xl bg-surface-elevated p-3.5">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold">{titulo}</p>
+        <p className="line-clamp-2 text-sm font-medium">{titulo}</p>
         <p className="truncate text-sm text-muted-foreground">{detalhe}</p>
       </div>
       <Button asChild variant={principal ? "default" : "outline"} className="min-h-11 shrink-0 px-4">
@@ -118,7 +118,7 @@ export function MiDiaClient() {
   return (
     <div className="vista-legivel mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-5 p-4 md:p-8">
       <header className="flex min-w-0 flex-col gap-1">
-        <h1 className="text-[clamp(1.75rem,5vw,2.25rem)] font-extrabold tracking-tight">{t("Meu dia")}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("Meu dia")}</h1>
         <p className="text-base text-muted-foreground">
           {hoy.length} {t("compromissos")} · {respondieron.length} {t("responderam")}
           {completa ? ` · ${caer.length} ${t("por cair")}` : ""}

@@ -184,16 +184,6 @@ export const NAV_CATALOG = [
   },
   // ---- Atendimento — onde o operador passa o dia ----
   {
-    href: "/app/inbox",
-    label: "Inbox",
-    description: "As conversas de WhatsApp, com você e a IA atendendo lado a lado.",
-    icon: "Inbox",
-    group: "atendimento",
-    sidebar: true,
-    // Quantas conversas a IA passou para a equipe e esperam uma pessoa (aba Fila).
-    contador: "fila",
-  },
-  {
     // Fork: "Mi día" — tarefas de hoje, quem respondeu e o que está por cair, numa
     // tela só. Porta nova, ao lado do Inbox, que é de onde o atendente sai para
     // responder. Lê as mesmas rotas do Inbox e de Tarefas: nenhum dado novo.
@@ -202,9 +192,18 @@ export const NAV_CATALOG = [
     description: "O que fazer hoje: tarefas do dia, clientes que responderam e conversas por cair.",
     icon: "CalendarBlank",
     group: "atendimento",
-    // Fora do sidebar de propósito: o menu já está no teto da dobra a 1280x900
-    // (15 itens, vigiado por interface-por-empresa.test.ts). Chega-se pelo ⌘K e
-    // pelo menu "Mais" do celular; promover ao sidebar é decisão do dono do produto.
+    // Primeiro do menu por decisão do dono (23/12/2026): é por onde o dia começa.
+    sidebar: true,
+  },
+  {
+    href: "/app/inbox",
+    label: "Inbox",
+    description: "As conversas de WhatsApp, com você e a IA atendendo lado a lado.",
+    icon: "Inbox",
+    group: "atendimento",
+    sidebar: true,
+    // Quantas conversas a IA passou para a equipe e esperam uma pessoa (aba Fila).
+    contador: "fila",
   },
   {
     href: "/app/radar",
