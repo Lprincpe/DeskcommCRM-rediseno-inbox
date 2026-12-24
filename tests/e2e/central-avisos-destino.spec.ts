@@ -150,7 +150,7 @@ for (const role of ["manager", "admin"]) test(`${role}: destinos conforme papel 
   await row(page, "Orçamento para revisar").getByRole("link", { name: "Abrir uso de IA" }).click();
   await expect(page).toHaveURL(/\/app\/ai\/usage/);
   await expect(page.getByRole("heading", { name: /Uso de IA|Uso e custos/i }).first()).toBeVisible();
-  await page.goBack(); await expect(row(page, "Conexão para revisar")).toBeVisible();
+  await page.goBack(); await abrirGruposDaCentral(page); await expect(row(page, "Conexão para revisar")).toBeVisible();
   if (role === "manager") {
     await expect(row(page, "Conexão para revisar").getByRole("link")).toHaveCount(0);
     await expect(row(page, "Modelo do canal mudou").getByRole("link")).toHaveCount(0);
@@ -158,7 +158,7 @@ for (const role of ["manager", "admin"]) test(`${role}: destinos conforme papel 
     await row(page, "Conexão para revisar").getByRole("link").click();
     await expect(page).toHaveURL(/\/app\/connections/);
     await expect(page.getByRole("heading", { name: /Conexões/ }).first()).toBeVisible();
-    await page.goBack();
+    await page.goBack(); await abrirGruposDaCentral(page);
     await row(page, "Modelo do canal mudou").getByRole("link").click();
     await expect(page).toHaveURL(/aba=parceiro&sub=templates/);
     await expect(page.getByRole("heading", { name: /Conexões/ }).first()).toBeVisible();

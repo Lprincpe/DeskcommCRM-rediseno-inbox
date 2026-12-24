@@ -15,8 +15,14 @@ import { expect, type Page } from "./test";
 export async function abrirGruposDaCentral(page: Page): Promise<void> {
   // A lista carregou: existe ao menos um aviso solto ou um grupo.
   await expect(
-    page.getByTestId("inbox-item").or(page.getByTestId("inbox-grupo")).first(),
+    page.getByTestId("inbox-item").or(page.getByTestId("inbox-grupo")).or(page.getByTestId("avisos-por-causa")).first(),
   ).toBeVisible({ timeout: 30_000 });
+  // Com muitos avisos abertos a lista sai por causa, e só a primeira nasce aberta.
+  const causasFechadas = page.locator('[data-testid="avisos-por-causa"]:not([open]) > summary');
+  for (let restantes = await causasFechadas.count(); restantes > 0; restantes--) {
+    await causasFechadas.first().click();
+  }
+  await expect(causasFechadas).toHaveCount(0);
   const fechados = page
     .getByTestId("inbox-grupo")
     .getByRole("button", { name: /^(Ver os itens|Ver los elementos)$/ });
