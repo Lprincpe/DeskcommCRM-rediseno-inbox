@@ -21,13 +21,14 @@ import { useT } from "@/hooks/i18n/useT";
  */
 export function ThemeToggle({ className }: { className?: string }) {
   const t = useT();
-  const { theme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
 
   const cycle = () => {
-    setTheme(theme === "light" ? "dark" : theme === "dark" ? "system" : "light");
+    // Um clique sempre muda o que se vê. "Sistema" se escolhe em Aparência.
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
   };
 
-  useHotkeys("mod+shift+l", cycle, { preventDefault: true }, [theme]);
+  useHotkeys("mod+shift+l", cycle, { preventDefault: true }, [resolvedTheme]);
 
   const Icon = theme === "dark" ? Moon : theme === "system" ? MonitorPlay : Sun;
 
