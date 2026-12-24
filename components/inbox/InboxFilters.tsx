@@ -711,7 +711,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
             >
               <SelectTrigger
                 className={cn(
-                  "h-8 min-w-0 flex-1 rounded-full border-transparent bg-surface-elevated px-3 text-xs shadow-none",
+                  "ds-alvo-44 h-8 min-w-0 flex-1 rounded-full border-transparent bg-surface-elevated px-3 text-xs shadow-none",
                   value.channel_session_id != null && "border-accent bg-accent-soft text-accent",
                 )}
                 aria-label={t("Filtrar por número de WhatsApp")}
@@ -767,7 +767,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                 <button
                   type="button"
                   className={cn(
-                    "h-8 min-w-0 flex-1 truncate rounded-full border border-transparent bg-surface-elevated px-3 text-left text-xs shadow-none",
+                    "ds-alvo-44 h-8 min-w-0 flex-1 truncate rounded-full border border-transparent bg-surface-elevated px-3 text-left text-xs shadow-none",
                     "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                     etiquetas.length > 0 && "border-accent bg-accent-soft text-accent",
                   )}
@@ -918,7 +918,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
             <SelectTrigger
               data-testid="filtro-de-fila"
               className={cn(
-                "h-8 min-w-0 flex-1 rounded-full border-transparent bg-surface-elevated px-3 text-xs shadow-none",
+                "ds-alvo-44 h-8 min-w-0 flex-1 rounded-full border-transparent bg-surface-elevated px-3 text-xs shadow-none",
                 value.sector_id != null && "border-accent bg-accent-soft text-accent",
               )}
               aria-label={t("Filtrar por fila")}
