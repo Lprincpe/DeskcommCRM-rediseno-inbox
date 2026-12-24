@@ -38,6 +38,7 @@ import { useContactTagVocabulary } from "@/hooks/contacts/useContactTagVocabular
 import { useConversationTagVocabulary } from "@/hooks/inbox/useConversationTags";
 import { useConversationCounts } from "@/hooks/inbox/useConversationCounts";
 import { useDepoisDeMontar } from "@/hooks/ui/useDepoisDeMontar";
+import { RESERVA_DO_MENU, abasSemEspaco } from "@/lib/inbox/abas-que-cabem";
 import { roleAtLeast, type Role, type VisibilityMode } from "@/lib/auth/types";
 import { SeletorDeAtendente } from "@/components/inbox/SeletorDeAtendente";
 import { InterruptorDeVista } from "@/components/inbox/InterruptorDeVista";
@@ -484,6 +485,34 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
     // `ConversationCounts`), então `undefined` some, não vira zero.
     pessoal: counts?.pessoal,
   };
+  // NO COMPUTADOR AS ABAS FICAM NUMA LINHA SÓ: as que não cabem na largura
+  // da coluna entram no menu «Mais», junto das ocultas pela pessoa.
+  const linhaDasAbas = useRef<HTMLDivElement>(null);
+  const largurasDasAbas = useRef<Partial<Record<InboxTab, number>>>({});
+  const [semEspaco, setSemEspaco] = useState<InboxTab[]>([]);
+  const assinaturaDasAbas = tabs.map((a) => `${a}:${countFor[a] ?? ""}`).join("|");
+  useEffect(() => {
+    const linha = linhaDasAbas.current;
+    if (!linha) return;
+    const lista = assinaturaDasAbas.split("|").map((x) => x.split(":")[0] as InboxTab);
+    const medir = () => {
+      linha.querySelectorAll<HTMLElement>("[data-aba]").forEach((el) => {
+        if (el.offsetWidth > 0) largurasDasAbas.current[el.dataset.aba as InboxTab] = el.offsetWidth;
+      });
+      const computador = window.matchMedia?.("(min-width: 768px)").matches ?? false;
+      const fora = computador
+        ? abasSemEspaco(lista, largurasDasAbas.current, linha.clientWidth - RESERVA_DO_MENU, value.tab)
+        : [];
+      setSemEspaco((antes) => (antes.join() === fora.join() ? antes : fora));
+    };
+    medir();
+    if (typeof ResizeObserver === "undefined") return;
+    const observador = new ResizeObserver(medir);
+    observador.observe(linha);
+    linha.querySelectorAll<HTMLElement>("[data-aba]").forEach((el) => observador.observe(el));
+    return () => observador.disconnect();
+  }, [assinaturaDasAbas, value.tab, depoisDeMontar]);
+  const noMenu = [...ocultas, ...semEspaco];
   // O NOME do botão do menu das abas, para o leitor de tela. Sem ocultas, é a
   // porta do diálogo; com ocultas, "Mais abas" — no celular a barra de baixo já
   // tem um "Mais" (a navegação), e dois controles com o mesmo nome na mesma tela
@@ -493,7 +522,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
   // montar), para servidor e cliente não divergirem na hidratação.
   const contadorDaAtiva = countFor[value.tab];
   const nomeDoMenuDasAbas =
-    ocultas.length === 0
+    noMenu.length === 0
       ? t("Personalizar abas")
       : ativaOculta
         ? [
@@ -1052,7 +1081,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
               numa linha que se desloca por dentro; nada empilha. */}
           <div
             data-testid="fila-de-filtros"
-            className="hidden w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto [scrollbar-width:none] md:flex md:flex-wrap md:overflow-visible [&>div]:flex-none [&>div]:flex-wrap [&_[role=combobox]]:w-44 [&_[role=combobox]]:flex-none"
+            className="hidden w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto [scrollbar-width:none] md:flex md:flex-wrap md:overflow-visible [&>div]:min-w-0 [&>div:not(:first-child)]:w-full [&_[role=combobox]]:min-w-0 [&_[role=combobox]]:flex-1"
           >
             {/* No computador os dois chips descem para a linha de baixo da
                 busca (#6051); no celular eles moram na gaveta (abaixo),
@@ -1178,7 +1207,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
         onValueChange={(v) => onChange(comAba(value, v as InboxTab))}
         className="px-3"
       >
-        <div className="flex items-center gap-1">
+        <div ref={linhaDasAbas} className="flex items-center gap-1">
           {moreTabs.left ? (
             <button
               type="button"
@@ -1188,9 +1217,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
             >
               <CaretLeft size={13} aria-hidden />
             </button>
-          ) : (
-            <span className="w-4 shrink-0 max-md:hidden" aria-hidden />
-          )}
+          ) : null}
           <TabsList
             ref={tabsListRef}
             onScroll={updateMoreTabs}
@@ -1205,7 +1232,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                Com `justify-between` cada aba ocupa o que o rótulo pede e a
                sobra vira espaço entre elas. `flex-nowrap` vence o `flex-wrap`
                abaixo do `md`; do `md` para cima nada mudou. */
-            className="h-auto min-w-0 flex-1 flex-nowrap justify-start gap-x-4 overflow-x-auto rounded-none bg-transparent p-0 [scrollbar-width:none] md:flex-wrap md:gap-y-1 max-md:justify-between max-md:gap-x-0.5 max-md:overflow-visible"
+            className="h-auto min-w-0 flex-1 flex-nowrap justify-start gap-x-3 overflow-x-auto rounded-none bg-transparent p-0 [scrollbar-width:none] max-md:justify-between max-md:gap-x-0.5 max-md:overflow-visible"
           >
             {tabs.map((tab) => {
               const meta = INBOX_TABS.find((t) => t.value === tab)!;
@@ -1217,6 +1244,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                 <TabsTrigger
                   key={tab}
                   value={tab}
+                  data-aba={tab}
                   className={cn(
                     "shrink-0 gap-1 rounded-none border-b-2 border-transparent px-0 pb-2 pt-1 text-xs font-medium text-text-muted data-[state=active]:border-accent data-[state=active]:bg-transparent data-[state=active]:text-text data-[state=active]:shadow-none",
                     // `max-md:shrink` + `min-w-0`: se a tela for estreita
@@ -1224,6 +1252,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                     // «…» em vez de empurrar a linha para fora da tela.
                     "max-md:min-w-0 max-md:shrink max-md:gap-0.5 max-md:text-[11px] max-md:whitespace-nowrap",
                     foraDaLinha && "max-md:hidden",
+                    semEspaco.includes(tab) && "md:hidden",
                   )}
                 >
                   <span className="max-md:truncate">{t(meta.label)}</span>
@@ -1260,9 +1289,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
             >
               <CaretRight size={13} aria-hidden />
             </button>
-          ) : (
-            <span className="w-4 shrink-0 max-md:hidden" aria-hidden />
-          )}
+          ) : null}
           {/* O MENU DAS ABAS (#3313): as ocultas e a porta para organizar.
               Só no computador — no celular quem faz o papel dele é o menu
               único logo abaixo (#5465).
@@ -1279,7 +1306,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                 type="button"
                 data-testid="menu-das-abas"
                 aria-label={nomeDoMenuDasAbas}
-                title={ocultas.length === 0 ? t("Personalizar abas") : undefined}
+                title={noMenu.length === 0 ? t("Personalizar abas") : undefined}
                 data-state-aba={ativaOculta ? "active" : undefined}
                 className={cn(
                   "flex shrink-0 items-center gap-1 self-start rounded-none border-b-2 border-transparent pb-2 pt-1 text-xs font-medium text-text-muted hover:text-text focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring max-md:hidden",
@@ -1294,7 +1321,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                     )}
                     <CaretDown size={11} aria-hidden />
                   </>
-                ) : ocultas.length > 0 ? (
+                ) : noMenu.length > 0 ? (
                   <>
                     {t("Mais")}
                     <CaretDown size={11} aria-hidden />
@@ -1305,14 +1332,14 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
-              {ocultas.length > 0 && (
+              {noMenu.length > 0 && (
                 <>
-                  <DropdownMenuLabel className="text-xs">{t("Abas ocultas")}</DropdownMenuLabel>
+                  <DropdownMenuLabel className="text-xs">{t("Mais abas")}</DropdownMenuLabel>
                   <DropdownMenuRadioGroup
                     value={ativaOculta ? value.tab : ""}
                     onValueChange={(v) => onChange(comAba(value, v as InboxTab))}
                   >
-                    {ocultas.map((tab) => {
+                    {noMenu.map((tab) => {
                       const count = countFor[tab];
                       return (
                         <DropdownMenuRadioItem key={tab} value={tab} className="text-xs">

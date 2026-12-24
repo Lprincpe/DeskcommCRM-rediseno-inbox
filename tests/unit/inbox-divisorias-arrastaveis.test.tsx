@@ -8,7 +8,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
  * Duas camadas, duas garantias:
  *
  *   1. `lib/inbox/larguras-do-inbox.ts` é quem decide o valor. Os testes de
- *      função prendem o que não pode mudar: limite próprio (lista 240–520,
+ *      função prendem o que não pode mudar: limite próprio (lista 272–520,
  *      ficha 260–560), o piso da conversa de 420px apertando o TETO de quem
  *      está do lado, a memória separada por faixa (notebook e monitor não
  *      brigam pela mesma chave) e o passo da seta.
@@ -339,7 +339,7 @@ describe("no layout — duas divisorias arrastáveis (#2579)", () => {
     const ficha = await alca(1);
     expect(lista).toHaveAttribute("aria-orientation", "vertical");
     expect(lista).toHaveAttribute("aria-valuenow", "272");
-    expect(lista).toHaveAttribute("aria-valuemin", "240");
+    expect(lista).toHaveAttribute("aria-valuemin", "272");
     expect(lista).toHaveAttribute("aria-valuemax", "520");
     expect(lista).toHaveAttribute("tabindex", "0");
     expect(ficha).toHaveAttribute("aria-valuenow", "296");

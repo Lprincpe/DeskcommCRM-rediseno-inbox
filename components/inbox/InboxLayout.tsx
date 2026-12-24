@@ -1122,22 +1122,39 @@ function InboxNoEscopo({
     const temFicha = fichaOcupaEspaco;
     const faixaAtual = faixa;
 
+    const painel = evento.currentTarget.parentElement;
+    let arrastada: LargurasDoInbox | null = null;
+    // Durante o arraste só o estilo muda: redesenhar o Inbox inteiro (lista,
+    // conversa e ficha) a cada movimento era o que travava a divisória.
     const aoMover = (movimento: PointerEvent) => {
       const pedido =
         coluna === "lista"
           ? { ...base, lista: movimento.clientX - retangulo.left }
           : { ...base, ficha: retangulo.right - movimento.clientX };
-      aplicarLarguras(
-        resolverLarguras({ ...pedido, larguraContainer: retangulo.width, temFicha }),
-      );
+      const proximas = resolverLarguras({ ...pedido, larguraContainer: retangulo.width, temFicha });
+      arrastada = proximas;
+      largurasRef.current = proximas;
+      grade.style.gridTemplateColumns = gradeDoDesktop(proximas, {
+        temFicha: faixaAtual.temFicha,
+        painelRecolhido,
+      });
+      for (const nome of ["lista", "ficha"] as const) {
+        const alca = painel?.querySelector<HTMLElement>(`[data-divisoria="${nome}"]`);
+        if (!alca) continue;
+        alca.style[nome === "lista" ? "left" : "right"] = `${proximas[nome]}px`;
+        alca.setAttribute("aria-valuenow", String(proximas[nome]));
+      }
     };
     const aoSoltar = () => {
       window.removeEventListener("pointermove", aoMover);
       window.removeEventListener("pointerup", aoSoltar);
+      window.removeEventListener("pointercancel", aoSoltar);
+      if (arrastada) aplicarLarguras(arrastada);
       gravarLarguras(armazenamentoDoNavegador(), faixaAtual.id, largurasRef.current);
     };
     window.addEventListener("pointermove", aoMover);
     window.addEventListener("pointerup", aoSoltar);
+    window.addEventListener("pointercancel", aoSoltar);
   };
 
   const teclarNaDivisoria = (

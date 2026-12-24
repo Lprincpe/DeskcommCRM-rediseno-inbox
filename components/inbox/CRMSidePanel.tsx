@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
-import { Tag, Receipt, Users, ArrowRight, CaretDoubleLeft, CaretDoubleRight, CalendarCheck } from "@/lib/ui/icons";
+import { Tag, Receipt, Users, ArrowRight, CaretDoubleLeft, CaretDoubleRight, CalendarCheck, CalendarBlank } from "@/lib/ui/icons";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/types";
 import { toast } from "sonner";
@@ -1631,12 +1631,19 @@ export function CRMSidePanel({
    */
   // As ações frequentes ficam à vista, acima das seções que abrem e fecham.
   const acoesRapidas = (
-          <div className="flex flex-wrap gap-1.5 [&>*]:grow [&>a]:px-2 [&>a]:flex [&>a]:min-h-11 [&>a]:items-center [&>a]:justify-center [&>a]:rounded-md [&>a]:border [&>a]:border-border [&>a]:text-center [&>a]:text-xs lg:[&>a]:min-h-7" data-testid="inbox-acoes-rapidas">
-            {contactId&&conversation?<Link href={`/app/agenda?contato=${contactId}&conversa=${conversation.id}`}>{t("Marcar compromisso")}</Link>:null}
+          <div className="grid grid-cols-2 gap-1.5 [&>*:last-child:nth-child(odd)]:col-span-2" data-testid="inbox-acoes-rapidas">
+            {contactId && conversation ? (
+              <Button asChild size="sm" variant="outline" className="h-11 px-2 text-xs lg:h-8">
+                <Link href={`/app/agenda?contato=${contactId}&conversa=${conversation.id}`}>
+                  <CalendarBlank size={12} className="mr-1" weight="regular" aria-hidden />
+                  {t("Marcar compromisso")}
+                </Link>
+              </Button>
+            ) : null}
             <Button
               size="sm"
               variant="outline"
-              className="h-11 px-2 text-xs lg:h-7"
+              className="h-11 px-2 text-xs lg:h-8"
               disabled={readonly || !contactId || (leadDialogOpen && defaultPipeline.isLoading)}
               onClick={() => setLeadDialogOpen(true)}
             >
@@ -1647,7 +1654,7 @@ export function CRMSidePanel({
               <Button
                 size="sm"
                 variant="outline"
-                className="h-11 px-2 text-xs lg:h-7"
+                className="h-11 px-2 text-xs lg:h-8"
                 disabled={readonly}
                 onClick={() => setTarefaDialogOpen(true)}
               >
@@ -1656,7 +1663,7 @@ export function CRMSidePanel({
               </Button>
             )}
             {contactId && (
-              <Button asChild size="sm" variant="ghost" className="h-11 basis-full px-2 text-xs lg:h-7">
+              <Button asChild size="sm" variant="outline" className="h-11 px-2 text-xs lg:h-8">
                 <Link href={`/app/contacts/${contactId}`}>
                   {t("Ver contato")}
                   <ArrowRight size={12} className="ml-1" weight="regular" aria-hidden />

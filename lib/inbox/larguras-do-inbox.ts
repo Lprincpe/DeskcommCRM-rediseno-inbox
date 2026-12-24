@@ -54,7 +54,7 @@ export interface Faixa {
   temFicha: boolean;
 }
 
-export const LIMITES_LISTA = { min: 240, max: 520 } as const;
+export const LIMITES_LISTA = { min: 272, max: 520 } as const;
 export const LIMITES_FICHA = { min: 260, max: 560 } as const;
 export const CONVERSA_MINIMA = 420;
 /** Passo da seta do teclado, igual ao do explorador de dados. */
