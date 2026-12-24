@@ -238,7 +238,7 @@ export function TarefasClient({
             >
               <SelectTrigger
                 aria-label={t("Situação")}
-                className="h-11 w-[168px] text-xs lg:h-9"
+                className="h-11 w-[calc(50%-0.25rem)] text-xs sm:w-[168px] lg:h-9"
                 data-testid="tarefas-filtro-situacao"
               >
                 <SelectValue />
@@ -260,7 +260,7 @@ export function TarefasClient({
             >
               <SelectTrigger
                 aria-label={t("Setor")}
-                className="h-11 w-[168px] text-xs lg:h-9"
+                className="h-11 w-[calc(50%-0.25rem)] text-xs sm:w-[168px] lg:h-9"
                 data-testid="tarefas-filtro-setor"
               >
                 <SelectValue placeholder={t("Todos os setores")} />
@@ -277,7 +277,7 @@ export function TarefasClient({
           )}
 
           <Select value={responsavel} onValueChange={(v) => mudarResponsavel(v as FiltroDeResponsavel)}>
-            <SelectTrigger aria-label={t("Responsável")} className="h-11 w-[168px] text-xs lg:h-9" data-testid="tarefas-filtro-responsavel">
+            <SelectTrigger aria-label={t("Responsável")} className="h-11 w-[calc(50%-0.25rem)] text-xs sm:w-[168px] lg:h-9" data-testid="tarefas-filtro-responsavel">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -300,7 +300,7 @@ export function TarefasClient({
           {/* Com um funil só não há o que escolher: o seletor aparece quando há dois ou mais. */}
           {funis.length > 1 && (
             <Select value={funil} onValueChange={setFunil}>
-              <SelectTrigger aria-label={t("Funil")} className="h-11 w-[168px] text-xs lg:h-9" data-testid="tarefas-filtro-funil">
+              <SelectTrigger aria-label={t("Funil")} className="h-11 w-[calc(50%-0.25rem)] text-xs sm:w-[168px] lg:h-9" data-testid="tarefas-filtro-funil">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

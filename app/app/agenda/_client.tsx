@@ -1688,15 +1688,6 @@ export function AgendaClient({
         </SheetContent>
       </Sheet>
 
-      {/* O PAINEL DO DIA (#4029, saída 3) — leitura, só na visão de dia.
-          Ele responde "quantas reservas, quantas pessoas esperadas e quantas
-          confirmadas" por turma, num lugar só; confirmar/remarcar continuam no
-          card da reserva. Só existe na visão de DIA porque o número é do dia:
-          numa semana, "total do dia" seria uma linha por dia e o resumo deixaria
-          de responder a pergunta que o painel existe para responder. */}
-      {visao === "dia" && tiposIniciais.some((tipo) => tipo.servicoColetivo) ? (
-        <PainelDoDia dia={diaLocalISO(ancora, fusoDaAgenda)} fuso={fusoDaAgenda} />
-      ) : null}
       {/* A grade vem PRIMEIRO: lista, vazio e avisos ficam abaixo dela, para o
           calendário com as horas aparecer sem rolar. A altura mínima impede que
           o que vem depois a esprema. */}
@@ -1785,6 +1776,15 @@ export function AgendaClient({
           className="min-h-0 flex-1"
         />
       </div>
+      {/* O PAINEL DO DIA (#4029, saída 3) — leitura, só na visão de dia.
+          Ele responde "quantas reservas, quantas pessoas esperadas e quantas
+          confirmadas" por turma, num lugar só; confirmar/remarcar continuam no
+          card da reserva. Só existe na visão de DIA porque o número é do dia:
+          numa semana, "total do dia" seria uma linha por dia e o resumo deixaria
+          de responder a pergunta que o painel existe para responder. */}
+      {visao === "dia" && tiposIniciais.some((tipo) => tipo.servicoColetivo) ? (
+        <PainelDoDia dia={diaLocalISO(ancora, fusoDaAgenda)} fuso={fusoDaAgenda} />
+      ) : null}
       {/*
         ⚠️ A LISTA DAQUI NÃO É A MESMA DA GRADE, e a diferença é uma linha.
 
