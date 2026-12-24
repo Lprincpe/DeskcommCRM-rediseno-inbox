@@ -9,6 +9,7 @@ import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { useLinhasEmPartes } from "@/hooks/useEmPartes";
 import { useAssignableMembers } from "@/hooks/inbox/useAssignableMembers";
+import { juntarRepetidas } from "@/lib/tarefas/repetidas";
 import type { Sector } from "@/hooks/team/useSectors";
 import { COR_DA_PRIORIDADE, ESTILO_DA_URGENCIA } from "./estilo-da-prioridade";
 import { SeloDeSetor } from "./SeloDeSetor";
@@ -298,19 +299,33 @@ export function ListaDeTarefas({
             {rotuloDaFaixa[grupo.faixa]}
           </h2>
           <div className="rounded-xl border bg-card py-1">
-            {grupo.tarefas.map((tarefa) => (
-              <Linha
-                key={tarefa.id}
-                tarefa={tarefa}
-                podeEditar={podeEditar}
-                aoAlternarConcluida={aoAlternarConcluida}
-                aoEditar={aoEditar}
-                aoApagar={aoApagar}
-                mostrarNegocio={mostrarNegocio}
-                nomeDoResponsavel={nomeDoResponsavel(tarefa)}
-                setores={setores}
-              />
-            ))}
+            {juntarRepetidas(grupo.tarefas).map((bloco) => {
+              const linhas = bloco.tarefas.map((tarefa) => (
+                <Linha
+                  key={tarefa.id}
+                  tarefa={tarefa}
+                  podeEditar={podeEditar}
+                  aoAlternarConcluida={aoAlternarConcluida}
+                  aoEditar={aoEditar}
+                  aoApagar={aoApagar}
+                  mostrarNegocio={mostrarNegocio}
+                  nomeDoResponsavel={nomeDoResponsavel(tarefa)}
+                  setores={setores}
+                />
+              ));
+              if (bloco.tarefas.length < 2) return linhas;
+              return (
+                <details key={bloco.chave} data-testid="tarefas-repetidas">
+                  <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm font-medium hover:bg-muted/40">
+                    <span className="min-w-0 flex-1 truncate">{bloco.titulo}</span>
+                    <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                      {bloco.tarefas.length}
+                    </span>
+                  </summary>
+                  <div className="border-t pl-4">{linhas}</div>
+                </details>
+              );
+            })}
           </div>
         </section>
       ))}
