@@ -1571,7 +1571,7 @@ export function CRMSidePanel({
    */
   // As ações frequentes ficam à vista, acima das seções que abrem e fecham.
   const acoesRapidas = (
-          <div className="grid grid-cols-3 gap-1.5 [&>a]:flex [&>a]:min-h-11 [&>a]:items-center [&>a]:justify-center [&>a]:rounded-md [&>a]:border [&>a]:border-border [&>a]:text-center [&>a]:text-xs lg:[&>a]:min-h-7" data-testid="inbox-acoes-rapidas">
+          <div className="flex flex-wrap gap-1.5 [&>*]:grow [&>a]:px-2 [&>a]:flex [&>a]:min-h-11 [&>a]:items-center [&>a]:justify-center [&>a]:rounded-md [&>a]:border [&>a]:border-border [&>a]:text-center [&>a]:text-xs lg:[&>a]:min-h-7" data-testid="inbox-acoes-rapidas">
             {contactId&&conversation?<Link href={`/app/agenda?contato=${contactId}&conversa=${conversation.id}`}>{t("Marcar compromisso")}</Link>:null}
             <Button
               size="sm"
@@ -1596,7 +1596,7 @@ export function CRMSidePanel({
               </Button>
             )}
             {contactId && (
-              <Button asChild size="sm" variant="ghost" className="col-span-3 h-11 px-2 text-xs lg:h-7">
+              <Button asChild size="sm" variant="ghost" className="h-11 basis-full px-2 text-xs lg:h-7">
                 <Link href={`/app/contacts/${contactId}`}>
                   {t("Ver contato")}
                   <ArrowRight size={12} className="ml-1" weight="regular" aria-hidden />
