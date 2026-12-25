@@ -1,4 +1,5 @@
 "use client";
+import { ConfirmarAcao } from "@/components/ConfirmarAcao";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -65,6 +66,7 @@ export function CanalBotClient() {
     }
   };
 
+  const [confirmarSaida, setConfirmarSaida] = useState(false);
   const desconectar = async () => {
     if (!estado?.channel_session_id) return;
     setOcupado("desconectar");
@@ -81,6 +83,14 @@ export function CanalBotClient() {
 
   return (
     <div className="flex flex-col gap-4" data-testid="canal-bot">
+      <ConfirmarAcao
+        aberto={confirmarSaida}
+        aoMudar={setConfirmarSaida}
+        titulo={t("Desconectar o robô?")}
+        descricao={t("As mensagens dele deixam de chegar ao Inbox. Para voltar, cole o token de novo.")}
+        acao={t("Desconectar")}
+        aoConfirmar={() => void desconectar()}
+      />
       <Card className="flex flex-col gap-4 p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -108,7 +118,7 @@ export function CanalBotClient() {
               </p>
               <p className="text-xs text-muted-foreground">{estado?.status ?? "—"}</p>
             </div>
-            <Button variant="outline" size="sm" onClick={desconectar} disabled={ocupado !== null}>
+            <Button variant="outline" size="sm" onClick={() => setConfirmarSaida(true)} disabled={ocupado !== null}>
               {ocupado === "desconectar" ? t("Desconectando…") : t("Desconectar")}
             </Button>
           </div>

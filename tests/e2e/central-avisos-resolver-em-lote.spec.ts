@@ -121,6 +121,7 @@ test("um clique fecha os abertos da minha organização e não encosta na vizinh
   await evidencia(page, info, "antes");
 
   await page.getByRole("button", { name: "Marcar todos resolvidos" }).click();
+  await page.getByTestId("confirmar-acao").click();
 
   await expect(page.getByText("Nenhum aviso em aberto")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("button", { name: "Marcar todos resolvidos" })).toHaveCount(0);

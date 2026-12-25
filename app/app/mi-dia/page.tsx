@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 
-import { requireAuth } from "@/lib/auth/server";
+import { orgTemAutomatico } from "@/lib/ai/agents/org-tem-automatico";
+import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
+import { comandosDaFila } from "@/lib/inbox/comando-da-conversa";
+import { createClient } from "@/lib/supabase/server";
 
 import { MiDiaClient } from "./_client";
 
@@ -15,6 +18,8 @@ export const metadata: Metadata = { title: "Mi día" };
  * filtradas pelo que a pessoa pode ver (RLS).
  */
 export default async function MiDiaPage() {
-  await requireAuth();
-  return <MiDiaClient />;
+  const activeOrg = await resolveActiveOrg(await requireAuth());
+  // A mesma regra da aba Fila do Inbox: quem espera uma pessoa e não tem dono.
+  const automatico = activeOrg ? await orgTemAutomatico(await createClient(), activeOrg.orgId) : undefined;
+  return <MiDiaClient comandosFila={comandosDaFila(automatico).join(",")} />;
 }

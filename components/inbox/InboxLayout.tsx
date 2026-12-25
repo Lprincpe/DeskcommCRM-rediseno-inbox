@@ -1,4 +1,5 @@
 "use client";
+import { ConfirmarAcao } from "@/components/ConfirmarAcao";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, startTransition, useDeferredValue } from "react";
 import { useT } from "@/hooks/i18n/useT";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -892,6 +893,14 @@ function InboxNoEscopo({
     [lote, selecao, podeAgir],
   );
 
+  // Fechar ou arquivar VÁRIAS de uma vez pede confirmação; uma só vai direto.
+  const [aConfirmar, setAConfirmar] = useState<"close" | "archive" | null>(null);
+  const quantasNoLote = Array.from(selecao.selecionados).filter(podeAgir).length;
+  const pedirLote = (action: "close" | "archive") => {
+    if (quantasNoLote > 1) setAConfirmar(action);
+    else rodarLote(action);
+  };
+
   // A leitura da conversa aberta é do upstream e fica: sem ela o contador de
   // não-lidas nunca zera para quem abre a conversa.
   useMarkAsRead(
@@ -1299,8 +1308,8 @@ function InboxNoEscopo({
           <BarraDeAcoesEmLote
             quantidade={selecao.quantidade}
             pendente={lote.isPending}
-            onFechar={() => rodarLote("close")}
-            onArquivar={() => rodarLote("archive")}
+            onFechar={() => pedirLote("close")}
+            onArquivar={() => pedirLote("archive")}
             onMarcarComoLida={() => rodarLote("mark-read")}
             onPausarIa={() => rodarLote("pause-ai")}
             onDevolverAoAutomatico={() => rodarLote("reactivate-bot")}
@@ -1308,6 +1317,16 @@ function InboxNoEscopo({
             onLimpar={selecao.limpar}
           />
         )}
+        <ConfirmarAcao
+          aberto={aConfirmar !== null}
+          aoMudar={(aberto) => !aberto && setAConfirmar(null)}
+          titulo={aConfirmar === "archive" ? t("Arquivar as conversas selecionadas?") : t("Fechar as conversas selecionadas?")}
+          descricao={`${quantasNoLote} ${t("conversas selecionadas")}. ${
+            aConfirmar === "archive" ? t("Elas passam para a aba Arquivadas.") : t("Elas passam para a aba Fechadas.")
+          }`}
+          acao={aConfirmar === "archive" ? t("Arquivar") : t("Fechar")}
+          aoConfirmar={() => aConfirmar && rodarLote(aConfirmar)}
+        />
         {filterValue.tab === "unassigned" && (
           <div
             className="@container flex flex-nowrap items-center gap-1 border-b border-border px-3 py-px text-xs"

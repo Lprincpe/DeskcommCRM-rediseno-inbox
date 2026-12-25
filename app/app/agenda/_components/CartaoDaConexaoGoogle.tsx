@@ -2,6 +2,7 @@
 
 import { useT } from "@/hooks/i18n/useT";
 
+import { ConfirmarAcao } from "@/components/ConfirmarAcao";
 import { Button } from "@/components/ui/button";
 import * as React from "react";
 import { useRouter } from "next/navigation";
@@ -48,6 +49,7 @@ export function CartaoDaConexaoGoogle({
   const t = useT();
   const router = useRouter();
   const [desconectando, setDesconectando] = React.useState(false);
+  const [confirmarSaida, setConfirmarSaida] = React.useState(false);
 
   if (!configurado) {
     return (
@@ -135,7 +137,17 @@ export function CartaoDaConexaoGoogle({
           size="sm"
           data-testid="desconectar-google"
           disabled={desconectando}
-          onClick={() => {
+          onClick={() => setConfirmarSaida(true)}
+        >
+          {desconectando ? t("Desconectando…") : t("Desconectar")}
+        </Button>
+        <ConfirmarAcao
+          aberto={confirmarSaida}
+          aoMudar={setConfirmarSaida}
+          titulo={t("Desconectar o Google?")}
+          descricao={t("A agenda deixa de trocar compromissos com o Google até você conectar de novo.")}
+          acao={t("Desconectar")}
+          aoConfirmar={() => {
             setDesconectando(true);
             void fetch("/api/v1/agenda/google/desconectar", { method: "DELETE" })
               .then(async (r) => {
@@ -147,9 +159,7 @@ export function CartaoDaConexaoGoogle({
               })
               .catch(() => setDesconectando(false));
           }}
-        >
-          {desconectando ? t("Desconectando…") : t("Desconectar")}
-        </Button>
+        />
       </div>
     );
   }

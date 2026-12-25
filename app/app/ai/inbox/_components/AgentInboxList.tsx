@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { formatDistanceToNowStrict } from "date-fns";
 
+import { ConfirmarAcao } from "@/components/ConfirmarAcao";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -43,6 +44,7 @@ export function AgentInboxList({ canResolve, podeDisparar = false }: { canResolv
   const data = acessoNegado ? undefined : cachedData;
   const update = useUpdateInboxItem();
   const resolveAll = useResolveAllInboxItems();
+  const [confirmarTodos, setConfirmarTodos] = useState(false);
   const disparar = useDispararAcoesParadas();
   // Issue #5351: agrupar é coisa da TELA. A rota segue 1:1 com
   // agent_inbox_items porque o sino (useSonsDaCentral) e o cartão de proposta
@@ -137,13 +139,22 @@ export function AgentInboxList({ canResolve, podeDisparar = false }: { canResolv
             size="sm"
             variant="outline"
             disabled={resolveAll.isPending}
-            onClick={() => resolveAll.mutate()}
+            onClick={() => setConfirmarTodos(true)}
           >
             <Check size={14} aria-hidden />
             {t("Marcar todos resolvidos")}
           </Button>
         ) : null}
       </div>
+
+      <ConfirmarAcao
+        aberto={confirmarTodos}
+        aoMudar={setConfirmarTodos}
+        titulo={t("Marcar todos os avisos como resolvidos?")}
+        descricao={t("Eles saem de Abertos. Dá para reabrir um por um em Resolvidos.")}
+        acao={t("Marcar todos resolvidos")}
+        aoConfirmar={() => resolveAll.mutate()}
+      />
 
       {isError ? (
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-4 text-sm">

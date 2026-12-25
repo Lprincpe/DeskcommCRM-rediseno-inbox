@@ -60,5 +60,7 @@ it("conectado: mostra o robô e desconecta pela exclusão neutra da conexão", a
   expect((await screen.findByTestId("canal-bot-nome")).textContent).toBe("Acme");
 
   fireEvent.click(screen.getByRole("button", { name: "Desconectar" }));
+  expect(h.remove).not.toHaveBeenCalled();
+  fireEvent.click(await screen.findByTestId("confirmar-acao"));
   await waitFor(() => expect(h.remove).toHaveBeenCalledWith("/api/v1/channel-sessions/sess-1"));
 });

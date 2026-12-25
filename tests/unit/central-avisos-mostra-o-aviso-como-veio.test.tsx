@@ -119,6 +119,8 @@ describe("Central de avisos: resolver todos de uma vez", () => {
     render(<AgentInboxList canResolve />);
 
     fireEvent.click(screen.getByRole("button", { name: "ES:Marcar todos resolvidos" }));
+    expect(resolverTodos).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("confirmar-acao"));
     expect(resolverTodos).toHaveBeenCalledOnce();
   });
 

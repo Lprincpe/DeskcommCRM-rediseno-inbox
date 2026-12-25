@@ -34,6 +34,27 @@ function useMinhasConversas() {
   });
 }
 
+/** Quantas da fila aparecem aqui; o resto fica no Inbox. */
+const FILA_NO_MI_DIA = 5;
+
+/** A fila: sem dono e esperando uma pessoa, quem espera há mais tempo primeiro. */
+function useFila(comandos: string) {
+  return useQuery({
+    queryKey: ["mi-dia", "fila", comandos],
+    queryFn: async () => {
+      const [lista, contagem] = await Promise.all([
+        apiClient.get<{ data: ConversaDoDia[] }>(
+          `/api/v1/conversations?comando=${comandos}&ordem_fila=espera&limit=${FILA_NO_MI_DIA}`,
+        ),
+        apiClient.get<{ data: { fila: number } }>("/api/v1/conversations/counts?somente=fila"),
+      ]);
+      return { conversas: lista.data, total: contagem.data.fila };
+    },
+    staleTime: 15_000,
+    refetchOnWindowFocus: true,
+  });
+}
+
 function useMinhasTarefas() {
   return useQuery({
     queryKey: ["mi-dia", "tarefas"],
@@ -89,10 +110,13 @@ function Seccion({ id, titulo, vacio, children }: { id: string; titulo: string; 
   );
 }
 
-export function MiDiaClient() {
+export function MiDiaClient({ comandosFila }: { comandosFila: string }) {
   const t = useT();
   const tareas = useMinhasTarefas();
   const conversas = useMinhasConversas();
+  const fila = useFila(comandosFila);
+  const naFila = fila.data?.conversas ?? [];
+  const totalNaFila = fila.data?.total ?? 0;
   const agora = useMemo(() => new Date(), [tareas.dataUpdatedAt, conversas.dataUpdatedAt]);
 
   const hoy = useMemo(() => tarefasDeHoje(tareas.data ?? [], agora), [tareas.data, agora]);
@@ -153,11 +177,11 @@ export function MiDiaClient() {
       <header className="flex min-w-0 flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">{t("Meu dia")}</h1>
         <p className="text-sm text-muted-foreground">
-          {hoy.length} {t("compromissos")} · {respondieron.length} {t("responderam")} · {caer.length} {t("por cair")}
+          {hoy.length} {t("compromissos")} · {respondieron.length} {t("responderam")} · {totalNaFila} {t("na fila")} · {caer.length} {t("por cair")}
         </p>
       </header>
 
-      {(tareas.isError || conversas.isError) && (
+      {(tareas.isError || conversas.isError || fila.isError) && (
         <p role="alert" className="rounded-xl border border-border p-3 text-sm">
           {t("Não foi possível carregar tudo. Tente de novo em instantes.")}
         </p>
@@ -175,6 +199,29 @@ export function MiDiaClient() {
               acao={t("Responder")}
             />
           ))}
+        </Seccion>
+        <Seccion id="fila" titulo={`${t("Na fila")} ${totalNaFila}`} vacio={t("Ninguém na fila.")}>
+          {[
+            ...naFila.map((c) => (
+              <Cartao
+                key={c.id}
+                titulo={nomeDoContato({ name: c.contacts?.name, display_name: c.contacts?.display_name }) ?? t("Sem nome")}
+                detalhe={c.last_message_preview ?? ""}
+                href={`/app/inbox?id=${c.id}`}
+                acao={t("Abrir")}
+                principal={false}
+              />
+            )),
+            ...(totalNaFila > naFila.length
+              ? [
+                  <li key="ver-fila">
+                    <Button asChild variant="outline" className="min-h-11 w-full">
+                      <Link href="/app/inbox?filter=unassigned">{t("Ver todas")}</Link>
+                    </Button>
+                  </li>,
+                ]
+              : []),
+          ]}
         </Seccion>
         <Seccion id="hoy" titulo={`${t("Hoje")} ${deHoje.length}`} vacio={t("Nada combinado para hoje.")}>
           {emBlocos(deHoje)}
