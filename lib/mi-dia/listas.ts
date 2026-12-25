@@ -23,6 +23,7 @@ export interface TarefaDoDia {
 export interface ConversaDoDia {
   id: string;
   last_message_at: string | null;
+  awaiting_since?: string | null;
   last_message_preview?: string | null;
   unread_count_for_assignee?: number | null;
   contacts?: { display_name?: string | null; name?: string | null } | null;
