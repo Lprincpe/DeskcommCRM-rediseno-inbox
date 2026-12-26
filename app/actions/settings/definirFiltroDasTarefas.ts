@@ -23,6 +23,7 @@
  * troca de filtro geraria um evento — encheria o histórico de ruído que não
  * audita nada. A MESMA decisão da action da camada de datas.
  */
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { invalidarUsuario } from "@/lib/auth/cache-curto";
@@ -77,7 +78,7 @@ export async function definirFiltroDasTarefas(
     return { ok: false, erro: "falha" };
   }
 
-  // Sem `revalidatePath`: a página de Tarefas é `force-dynamic` e o próximo
-  // carregamento lê o metadata invalidado acima.
+  // A tela de Tarefas fica guardada no navegador: sem isto, voltar a ela mostraria o filtro anterior.
+  revalidatePath("/app/tasks");
   return { ok: true, filtro: parsed.data };
 }

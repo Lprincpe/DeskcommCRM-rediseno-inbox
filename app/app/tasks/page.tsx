@@ -14,6 +14,8 @@ import { VistaDaPagina } from "@/components/inbox/VistaDaPagina";
 import { TarefasClient } from "./_components/TarefasClient";
 
 export const dynamic = "force-dynamic";
+// Voltar a esta tela em até 3 min reaproveita o que já veio; os dados são pedidos pelo navegador.
+export const unstable_dynamicStaleTime = 180;
 export const generateMetadata = tituloDaTela((t) => t("Tarefas"));
 
 /**

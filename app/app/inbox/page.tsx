@@ -13,6 +13,8 @@ import { carregarVistaDoInbox } from "@/app/actions/inbox/vistaDaPessoa";
 import { lerLayoutDaExtensaoDaOrganizacao } from "@/lib/extensions/layout-da-organizacao";
 
 export const dynamic = "force-dynamic";
+// Voltar a esta tela em até 3 min reaproveita o que já veio; os dados são pedidos pelo navegador.
+export const unstable_dynamicStaleTime = 180;
 export const generateMetadata = tituloDaTela((t) => t("Inbox"));
 
 export default async function InboxPage({
