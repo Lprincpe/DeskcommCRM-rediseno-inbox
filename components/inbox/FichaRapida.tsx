@@ -1,0 +1,179 @@
+"use client";
+
+/**
+ * FICHA RÁPIDA: os dados que o negócio marcou como importantes, no alto do
+ * painel da conversa. Salva sozinha quando a pessoa para de digitar, com
+ * Desfazer. Não há um segundo sistema de campos: são os mesmos campos
+ * personalizados do funil (`ficha_rapida: true`), gravados pelas mesmas rotas.
+ */
+import { useEffect, useRef, useState, type ReactNode } from "react";
+
+import { CustomFieldsEditor, type CustomFieldDef } from "@/components/contacts/CustomFieldsEditor";
+import { Input } from "@/components/ui/input";
+import { useUpdateContact } from "@/hooks/contacts/useUpdateContact";
+import { useT } from "@/hooks/i18n/useT";
+import { useEditLead } from "@/hooks/kanban/useUpdateLead";
+import { apiClient } from "@/lib/api/client";
+import { soChavesAlteradas } from "@/lib/leads/custom-fields-so-diff";
+
+export interface DadosDoContatoNaFicha {
+  name: string | null;
+  custom_fields: Record<string, unknown>;
+  campos: CustomFieldDef[];
+}
+
+interface Rascunho {
+  nome: string;
+  contato: Record<string, unknown>;
+  negocio: Record<string, unknown>;
+}
+
+interface Props {
+  contactId: string;
+  nome: string | null;
+  camposDoContato: CustomFieldDef[];
+  valoresDoContato: Record<string, unknown>;
+  negocio: { id: string; pipeline_id: string; custom_fields: Record<string, unknown> | null } | null;
+  camposDoNegocio: CustomFieldDef[];
+  /** O bloco de valor do negócio, que já salva sozinho. */
+  valor: ReactNode;
+  podeEditar: boolean;
+  onSalvo: () => void;
+}
+
+export function FichaRapida({
+  contactId,
+  nome,
+  camposDoContato,
+  valoresDoContato,
+  negocio,
+  camposDoNegocio,
+  valor,
+  podeEditar,
+  onSalvo,
+}: Props) {
+  const t = useT();
+  const editarContato = useUpdateContact(contactId);
+  const editarNegocio = useEditLead(negocio?.pipeline_id ?? "");
+  const inicial: Rascunho = {
+    nome: nome ?? "",
+    contato: valoresDoContato,
+    negocio: negocio?.custom_fields ?? {},
+  };
+  const [rascunho, setRascunho] = useState(inicial);
+  const [gravado, setGravado] = useState(inicial);
+  const [anterior, setAnterior] = useState<Rascunho | null>(null);
+  const [salvando, setSalvando] = useState(false);
+
+  // O que ficou por salvar quando o bloco some (troca de conversa) sai na desmontagem.
+  const pendente = useRef<(() => void) | null>(null);
+  useEffect(() => () => pendente.current?.(), []);
+
+  useEffect(() => {
+    const nomeNovo = rascunho.nome.trim();
+    const mudouNome = nomeNovo !== "" && nomeNovo !== gravado.nome.trim();
+    const doContato = soChavesAlteradas(gravado.contato, rascunho.contato);
+    const doNegocio = soChavesAlteradas(gravado.negocio, rascunho.negocio);
+    const mudouContato = Object.keys(doContato).length > 0;
+    const mudouNegocio = negocio !== null && Object.keys(doNegocio).length > 0;
+    if (!mudouNome && !mudouContato && !mudouNegocio) {
+      pendente.current = null;
+      return;
+    }
+    const gravar = async () => {
+      pendente.current = null;
+      setSalvando(true);
+      try {
+        if (mudouNome || mudouContato) {
+          const patch: { name?: string; custom_fields?: Record<string, unknown> } = {};
+          if (mudouNome) patch.name = nomeNovo;
+          if (mudouContato) {
+            // O PATCH do contato SUBSTITUI o mapa: relê antes para não apagar
+            // o que outra tela ou pessoa gravou nesse meio tempo.
+            const atual = await apiClient.get<{ data: { custom_fields?: Record<string, unknown> | null } }>(
+              `/api/v1/contacts/${contactId}`,
+            );
+            patch.custom_fields = { ...(atual.data.custom_fields ?? {}), ...doContato };
+          }
+          await editarContato.mutateAsync(patch);
+        }
+        if (mudouNegocio && negocio) {
+          await editarNegocio.mutateAsync({ leadId: negocio.id, patch: { custom_fields: doNegocio } });
+        }
+        setAnterior(gravado);
+        setGravado(rascunho);
+        onSalvo();
+      } catch {
+        // os hooks já mostram o erro
+      } finally {
+        setSalvando(false);
+      }
+    };
+    pendente.current = () => void gravar();
+    const id = setTimeout(() => void gravar(), 1200);
+    return () => clearTimeout(id);
+    // Só a mudança dos valores dispara: os hooks e `onSalvo` mudam a cada render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rascunho, gravado]);
+
+  function desfazer() {
+    if (!anterior) return;
+    // Chave que não existia volta como `null`, para o diff enxergar a volta.
+    const volta = (antes: Record<string, unknown>, agora: Record<string, unknown>) =>
+      Object.fromEntries(Object.keys(agora).map((c) => [c, antes[c] ?? null]));
+    setRascunho({
+      nome: anterior.nome,
+      contato: volta(anterior.contato, gravado.contato),
+      negocio: volta(anterior.negocio, gravado.negocio),
+    });
+    setAnterior(null);
+  }
+
+  return (
+    <section data-testid="inbox-ficha-rapida" className="space-y-3 rounded-lg border border-border bg-surface p-3">
+      <h3 className="text-sm font-semibold text-text">{t("Ficha rápida")}</h3>
+      <fieldset disabled={!podeEditar} className="min-w-0 space-y-3">
+        <label className="block space-y-1 text-xs font-medium text-text">
+          {t("Nome")}
+          <Input
+            data-testid="ficha-rapida-nome"
+            value={rascunho.nome}
+            onChange={(e) => setRascunho((r) => ({ ...r, nome: e.target.value }))}
+          />
+        </label>
+        {camposDoContato.length > 0 && (
+          <CustomFieldsEditor
+            fields={camposDoContato}
+            value={rascunho.contato}
+            onChange={(contato) => setRascunho((r) => ({ ...r, contato }))}
+            mode="contact"
+            disabled={!podeEditar}
+            className="gap-3 md:grid-cols-1"
+          />
+        )}
+        {camposDoNegocio.length > 0 && negocio && (
+          <CustomFieldsEditor
+            fields={camposDoNegocio}
+            value={rascunho.negocio}
+            onChange={(valores) => setRascunho((r) => ({ ...r, negocio: valores }))}
+            mode="lead"
+            leadId={negocio.id}
+            disabled={!podeEditar}
+            className="gap-3 md:grid-cols-1"
+          />
+        )}
+        {valor}
+      </fieldset>
+      {salvando || anterior ? (
+        <div role="status" className="flex min-h-11 items-center gap-2 text-xs text-muted-foreground lg:min-h-7">
+          <span>{salvando ? t("Salvando…") : t("Salvo")}</span>
+          {!salvando && anterior ? (
+            <button type="button" className="min-h-11 underline lg:min-h-7" onClick={desfazer}>
+              {t("Desfazer")}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
+  );
+}

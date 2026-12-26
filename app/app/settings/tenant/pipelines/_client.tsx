@@ -106,6 +106,8 @@ export interface PipelineRow {
  * Derivar do schema faz a divergência deixar de ser possível: tipo novo lá
  * nasce oferecido aqui.
  */
+const MAX_CAMPOS_DA_FICHA = 7;
+
 export const TIPOS_DE_CAMPO = customFieldSchema.shape.type.options;
 
 /** Tipos cujo valor sai de uma lista fechada — são os que mostram o campo de opções. */
@@ -1966,6 +1968,26 @@ function PipelineEditor({
                 {t(
                   "Sem marca nenhuma este campo nunca é exigido — é o comportamento de sempre. Marcado, ele precisa estar preenchido para o negócio entrar na etapa escolhida ou ser fechado como ganho/perdido.",
                 )}
+              </p>
+            </div>
+            <div className="space-y-1 lg:col-span-4">
+              <label className="flex items-center gap-1 text-xs">
+                <input
+                  type="checkbox"
+                  aria-label={`${t("Mostrar na ficha rápida")} — ${f.label || i + 1}`}
+                  checked={f.ficha_rapida === true}
+                  disabled={f.ficha_rapida !== true && fields.filter((c) => c.ficha_rapida).length >= MAX_CAMPOS_DA_FICHA}
+                  onChange={(ev) => {
+                    const next = [...fields];
+                    const { ficha_rapida: _apagada, ...semOpcao } = f;
+                    next[i] = ev.target.checked ? { ...f, ficha_rapida: true } : (semOpcao as CustomFieldDef);
+                    setFields(next);
+                  }}
+                />
+                {t("Mostrar na ficha rápida")}
+              </label>
+              <p className="text-xs text-muted-foreground">
+                {t("Aparece no alto do painel da conversa, para quem atende preencher sem sair do chat. Até 7 campos.")}
               </p>
             </div>
             {/* ── NO RESUMO DA PASSAGEM (issue #4303) ────────────────────────

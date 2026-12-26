@@ -38,6 +38,7 @@ import { ok, fail } from "@/lib/api/wrappers";
 import { ALVO_DE_CONTATO, VINCULO_DE_CONTATO } from "@/app/api/v1/leads/[id]/contatos-relacionados/route";
 import { atalhosDoFunil } from "@/lib/leads/atalhos-do-card";
 import { camposDoFunil, camposPorEscopo, settingsDoEmbed } from "@/lib/leads/campos-do-funil";
+import { defsDeContatoDaOrg } from "@/lib/leads/padrao-do-campo";
 import { motivoDeGanhoExigido, motivosDeGanhoDoFunil } from "@/lib/leads/motivo-do-ganho-do-funil";
 import { motivosDoFunil } from "@/lib/leads/motivos-de-perda-do-funil";
 import { resolveAuthDual, tetoDeEscritaDoToken } from "@/lib/api/auth-dual";
@@ -158,7 +159,7 @@ async function responderCrmSummary(
   requestId: string,
 ): Promise<Response> {
   const { data: contactScope, error: scopeError } = await supabase.from("contacts")
-    .select("organization_id, is_anonymized, source_metadata, consent").eq("id", contactId).eq("organization_id", organizationId).maybeSingle();
+    .select("organization_id, is_anonymized, source_metadata, consent, name, custom_fields").eq("id", contactId).eq("organization_id", organizationId).maybeSingle();
   if (scopeError) return fail("internal_error", scopeError.message, 500, { requestId });
   if (!contactScope) return fail("not_found", "Contato não encontrado.", 404, { requestId });
   // Candidates are worker-only. Authorize the contact through RLS first, then
@@ -339,6 +340,13 @@ async function responderCrmSummary(
       fatos: fatos.data ?? [], historico: historico.data ?? [],
       ...anuncios,
       recusa_de_ofertas: situacaoDaRecusaDeOfertas(contactScope.consent),
+      // Ficha rápida: vem junto para o painel não fazer outro pedido.
+      ...(contactScope.is_anonymized
+        ? {}
+        : {
+            campos_do_contato: await defsDeContatoDaOrg(supabase, organizationId),
+            contato: { name: contactScope.name ?? null, custom_fields: contactScope.custom_fields ?? {} },
+          }),
     },
     { requestId },
   );

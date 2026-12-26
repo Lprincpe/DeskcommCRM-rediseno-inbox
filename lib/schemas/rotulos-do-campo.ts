@@ -31,6 +31,7 @@ export const ROTULOS_DO_TIPO: Record<CustomFieldDef["type"], string> = {
   phone: "Telefone",
   url: "Link (URL)",
   file: "Arquivo",
+  horario: "Dias e horário",
 };
 
 /**

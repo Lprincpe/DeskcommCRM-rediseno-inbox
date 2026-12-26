@@ -217,6 +217,7 @@ export const customFieldSchema = z.object({
     "phone",
     "url",
     "file",
+    "horario",
   ]),
   required: z.boolean().optional(),
   /**
@@ -235,6 +236,8 @@ export const customFieldSchema = z.object({
    * `contato`.
    */
   escopo: z.enum(["negocio", "contato"]).optional(),
+  /** Aparece na "Ficha rápida" do painel da conversa. Ausente = não. */
+  ficha_rapida: z.boolean().optional(),
   /**
    * QUANDO este campo passa a OBRIGAR (issue #1536).
    *

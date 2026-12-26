@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { camposVisiveis, type MostrarQuando } from "@/lib/schemas/mostrar-quando";
 import { mensagemDoCampo } from "@/lib/leads/padrao-do-campo";
 
+import { DIAS_DO_HORARIO, escreverHorario, lerHorario, nomeDoDia } from "@/lib/leads/horario";
 import { FileUploadCustomField } from "@/components/kanban/FileUploadCustomField";
 
 export type CustomFieldType =
@@ -47,7 +48,8 @@ export type CustomFieldType =
   | "email"
   | "phone"
   | "url"
-  | "file";
+  | "file"
+  | "horario";
 
 export interface CustomFieldDef {
   key: string;
@@ -78,6 +80,8 @@ export interface CustomFieldDef {
    * tornava o `multiselect` inviável com listas longas.
    */
   multiple?: boolean;
+  /** Aparece na "Ficha rápida" do painel da conversa. */
+  ficha_rapida?: boolean;
 }
 
 interface Props {
@@ -273,6 +277,43 @@ export function CustomFieldsEditor({ fields, value, onChange, mode, disabled, cl
                 />
               </div>
             );
+          case "horario": {
+            const { dias, hora } = lerHorario(v);
+            return (
+              <div key={f.key} className="space-y-2">
+                {labelEl}
+                <div className="flex flex-wrap gap-1" role="group" aria-label={f.label}>
+                  {DIAS_DO_HORARIO.map((dia) => {
+                    const marcado = dias.includes(dia);
+                    return (
+                      <button
+                        key={dia}
+                        type="button"
+                        aria-pressed={marcado}
+                        disabled={disabled}
+                        onClick={() =>
+                          set(f.key, escreverHorario(marcado ? dias.filter((d) => d !== dia) : [...dias, dia], hora, t))
+                        }
+                        className={cn(
+                          "h-9 min-w-9 rounded-md border px-2 text-xs lg:h-7",
+                          marcado ? "border-accent bg-accent/10 font-semibold" : "border-border",
+                        )}
+                      >
+                        {nomeDoDia(dia, t)}
+                      </button>
+                    );
+                  })}
+                </div>
+                <Input
+                  id={id}
+                  type="time"
+                  value={hora}
+                  onChange={(e) => set(f.key, escreverHorario(dias, e.target.value, t))}
+                  disabled={disabled}
+                />
+              </div>
+            );
+          }
           case "select":
             return (
               <div key={f.key} className="space-y-2">

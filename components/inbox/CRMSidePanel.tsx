@@ -70,6 +70,7 @@ import { phoneForDisplay } from "@/lib/channels/phone-variants";
 import { AtalhosDoNegocio } from "@/components/kanban/AtalhosDoCard";
 import type { AtalhoDoCard } from "@/lib/leads/atalhos-do-card";
 import { AnotacoesDoCliente } from "@/components/inbox/AnotacoesDoCliente";
+import { FichaRapida, type DadosDoContatoNaFicha } from "@/components/inbox/FichaRapida";
 import { VendasDoNegocio } from "@/components/vendas/VendasDoNegocio";
 import { useVendasDoNegocio } from "@/hooks/vendas/useVendasRegistradas";
 
@@ -501,7 +502,10 @@ function InboxLeadEditor({
   podeEditarValor,
   moedaDaOrg,
   onTrocouDeNegocio,
+  naFichaRapida,
 }: {
+  /** Há ficha rápida: o valor e os campos marcados são editados LÁ. */
+  naFichaRapida: boolean;
   leads: LeadRow[];
   selecionadoId: string | null;
   onSelecionar: (id: string) => void;
@@ -624,18 +628,19 @@ function InboxLeadEditor({
         podeLevar={podeLevarParaOutroFunil}
         onTrocouDeNegocio={onTrocouDeNegocio}
       />
-      <CamposDoFunil
+      {/* Todos os campos subiram para a ficha rápida: não sobra bloco vazio. */}
+      {naFichaRapida && (ativo.field_defs ?? []).length > 0 && (ativo.field_defs ?? []).every((d) => d.ficha_rapida) ? null : <CamposDoFunil
         key={ativo.id}
         leadId={ativo.id}
         pipelineId={ativo.pipeline_id}
-        fieldDefs={ativo.field_defs ?? []}
+        fieldDefs={(ativo.field_defs ?? []).filter((d) => !(naFichaRapida && d.ficha_rapida))}
         valores={ativo.custom_fields ?? {}}
         onSalvo={onSalvo}
-      />
+      />}
       {/* Tudo que é FUNIL fica acima (etapa, abrir, levar, campos); o VALOR do
           negócio fica aqui embaixo, separado por uma linha. Antes ele ficava
           no meio dos botões do funil. */}
-      <div className="border-t border-border pt-3">
+      {!naFichaRapida && <div className="border-t border-border pt-3">
         <ValorDoNegocio
           key={`valor-${ativo.id}`}
           lead={ativo}
@@ -643,7 +648,7 @@ function InboxLeadEditor({
           podeEditar={podeEditarValor}
           onSalvo={onSalvo}
         />
-      </div>
+      </div>}
     </div>
   );
 }
@@ -1341,6 +1346,7 @@ export function CRMSidePanel({
   const [enrichmentError, setEnrichmentError] = useState(false);
   const [personalizacao, setPersonalizacao] =
     useState<PersonalizacaoProspeccao | null>(null);
+  const [dadosDaFicha, setDadosDaFicha] = useState<DadosDoContatoNaFicha | null>(null);
   const [leads, setLeads] = useState<LeadRow[] | null>(null);
   const [orders, setOrders] = useState<OrderRow[] | null>(null);
   const [activities, setActivities] = useState<ActivityRow[] | null>(null);
@@ -1459,6 +1465,8 @@ export function CRMSidePanel({
             anuncio_de_origem?: AnuncioDeOrigem | null;
             anuncio_mais_recente?: AnuncioMaisRecente | null;
             recusa_de_ofertas?: SituacaoDaRecusaDeOfertas;
+            campos_do_contato?: CustomFieldDef[];
+            contato?: { name: string | null; custom_fields: Record<string, unknown> };
           };
         }>(`/api/v1/contacts/${contactId}/crm-summary`, { signal: controller.signal });
         if (controller.signal.aborted) return;
@@ -1468,6 +1476,9 @@ export function CRMSidePanel({
         setEnrichmentError(r.data.enrichment_error ?? false);
         setPersonalizacao(r.data.personalizacao ?? null);
         setLeads(r.data.leads);
+        setDadosDaFicha(
+          r.data.contato ? { ...r.data.contato, campos: r.data.campos_do_contato ?? [] } : null,
+        );
         // A TROCA DE FUNIL cria um negócio que ESTE painel nunca viu, e o
         // diálogo reusado do Kanban não devolve o id dele. O negócio novo é o
         // que não estava na leitura anterior — e é ele que passa a ser o ATIVO,
@@ -1511,6 +1522,7 @@ export function CRMSidePanel({
         // contato lido antes cairia no ramo de cima sobre seções vazias.
         contatoLido.current = null;
         setErro(true);
+        setDadosDaFicha(null);
         setLeads(null);
         setOrders(null);
         setActivities(null);
@@ -1629,6 +1641,18 @@ export function CRMSidePanel({
    * esconder "Sobre a empresa" faria o "Novo negócio" parar de abrir qualquer
    * coisa — defeito que só apareceria na lateral de quem configurou.
    */
+  // FICHA RÁPIDA: só existe quando o funil marcou ao menos um campo.
+  const camposDoContatoNaFicha =
+    summaryContactId === contactId && !contact?.is_anonymized
+      ? (dadosDaFicha?.campos ?? []).filter((d) => d.ficha_rapida)
+      : [];
+  const camposDoNegocioNaFicha =
+    summaryContactId === contactId && !contact?.is_anonymized
+      ? (negocioAtivo?.field_defs ?? []).filter((d) => d.ficha_rapida)
+      : [];
+  const temFichaRapida =
+    Boolean(contactId) && camposDoContatoNaFicha.length + camposDoNegocioNaFicha.length > 0;
+
   // As ações frequentes ficam à vista, acima das seções que abrem e fecham.
   const acoesRapidas = (
           <div className="grid grid-cols-2 gap-1.5 [&>*:last-child:nth-child(odd)]:col-span-2" data-testid="inbox-acoes-rapidas">
@@ -2000,6 +2024,7 @@ export function CRMSidePanel({
             podeEditarValor={podeEditarValor && !readonly}
             moedaDaOrg={activeOrg?.currency ?? MOEDA_PADRAO}
             onTrocouDeNegocio={aoTrocarDeNegocio}
+            naFichaRapida={temFichaRapida}
           /></fieldset>
           </>
         ) : erro ? (
@@ -2225,12 +2250,40 @@ export function CRMSidePanel({
         modulos={modulos}
         conteudo={conteudo}
         destaque={
-          negocioAtivo ? (
-            <NegocioEmDestaque
-              lead={negocioAtivo}
-              moeda={activeOrg?.currency ?? MOEDA_PADRAO}
-              onMovido={recarregar}
-            />
+          temFichaRapida || negocioAtivo ? (
+            <>
+              {temFichaRapida && contactId && (
+                <FichaRapida
+                  key={`${contactId}:${negocioAtivo?.id ?? ""}`}
+                  contactId={contactId}
+                  nome={dadosDaFicha?.name ?? ""}
+                  camposDoContato={camposDoContatoNaFicha}
+                  valoresDoContato={dadosDaFicha?.custom_fields ?? {}}
+                  negocio={negocioAtivo}
+                  camposDoNegocio={camposDoNegocioNaFicha}
+                  podeEditar={podeEditarValor && !readonly}
+                  onSalvo={recarregar}
+                  valor={
+                    negocioAtivo ? (
+                      <ValorDoNegocio
+                        key={`ficha-valor-${negocioAtivo.id}`}
+                        lead={negocioAtivo}
+                        moeda={negocioAtivo.currency ?? activeOrg?.currency ?? MOEDA_PADRAO}
+                        podeEditar={podeEditarValor && !readonly}
+                        onSalvo={recarregar}
+                      />
+                    ) : null
+                  }
+                />
+              )}
+              {negocioAtivo && (
+                <NegocioEmDestaque
+                  lead={negocioAtivo}
+                  moeda={activeOrg?.currency ?? MOEDA_PADRAO}
+                  onMovido={recarregar}
+                />
+              )}
+            </>
           ) : null
         }
         acoes={acoesRapidas}
