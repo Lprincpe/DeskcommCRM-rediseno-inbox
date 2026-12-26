@@ -358,8 +358,8 @@ test.describe("webhooks & automações — fluxo completo", () => {
         await login(agentPage, creds.users.agent!.email);
         await expect(agentPage.getByRole("link", { name: "Webhooks" })).toHaveCount(0);
         await agentPage.goto(`${APP_URL}/app/webhooks`);
-        await agentPage.waitForURL(/\/app\/inbox/);
-        expect(agentPage.url()).toMatch(/\/app\/inbox/);
+        await agentPage.waitForURL(/\/403/);
+        expect(agentPage.url()).toMatch(/\/403/);
       } finally {
         await agentContext.close();
       }
