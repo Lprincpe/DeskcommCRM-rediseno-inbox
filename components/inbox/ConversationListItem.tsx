@@ -146,6 +146,8 @@ interface Props {
    * MOUSE e o Enter do teclado continuam abrindo: lá quem marca é a caixa.
    */
   emModoSelecao?: boolean;
+  /** A pessoa está para abrir esta conversa. */
+  onIntencao?: (id: string) => void;
 }
 
 /**
@@ -245,7 +247,14 @@ export function ConversationListItem({
   termoDaBusca = "",
   onToqueLongo,
   emModoSelecao = false,
+  onIntencao,
 }: Props) {
+  // Parar o ponteiro (ou encostar o dedo) já pede as mensagens: ao clicar, estão lá.
+  const relogioDaIntencao = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const desistir = () => {
+    if (relogioDaIntencao.current !== null) clearTimeout(relogioDaIntencao.current);
+  };
+  useEffect(() => desistir, []);
   const localeDaData = useLocaleDeData();
   const t = useT();
   const c = conversation.contacts ?? null;
@@ -440,8 +449,14 @@ export function ConversationListItem({
         "group/linha relative flex w-full items-start border-b border-border/70",
         selecionado && "bg-accent-soft",
       )}
+      onPointerEnter={() => {
+        desistir();
+        relogioDaIntencao.current = setTimeout(() => onIntencao?.(conversation.id), 100);
+      }}
+      onPointerLeave={desistir}
       onPointerDownCapture={(e) => {
         ultimoPonteiro.current = e.pointerType;
+        onIntencao?.(conversation.id);
       }}
       onContextMenu={
         onMarcarLeitura

@@ -75,6 +75,9 @@ export function useMessagesRealtime(
      * "às vezes preciso atualizar para a mensagem aparecer".
      */
     refetchOnWindowFocus: true,
+    // O que já está guardado aparece na hora e é sempre conferido: a lista adianta
+    // o pedido, e entre ele e a abertura pode ter chegado mensagem.
+    refetchOnMount: "always",
   });
 
   /**

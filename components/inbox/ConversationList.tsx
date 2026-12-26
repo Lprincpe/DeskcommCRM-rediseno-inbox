@@ -1,7 +1,9 @@
 "use client";
 import { ehAFila, esperaDaConversa } from "@/lib/inbox/comando-da-conversa";
-import { Fragment, useEffect, useMemo, useCallback } from "react";
+import { Fragment, useContext, useEffect, useMemo, useCallback } from "react";
 import { useT } from "@/hooks/i18n/useT";
+import { QueryClientContext } from "@tanstack/react-query";
+import { lerPaginaDeMensagens } from "@/hooks/inbox/useMessagesRealtime";
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -107,6 +109,19 @@ export function ConversationList({
    * conversa é o que a CONSOME — por isso o clique passa por `abrirConversa`.
    */
   const mencionadas = useConversasComMencao();
+  // Pelo contexto, e não por `useQueryClient`: sem provedor a lista só não adianta nada.
+  const qc = useContext(QueryClientContext);
+  const adiantarMensagens = useCallback(
+    (id: string) => {
+      void qc?.prefetchInfiniteQuery({
+        queryKey: ["messages", id],
+        initialPageParam: undefined as string | undefined,
+        getNextPageParam: () => undefined,
+        queryFn: ({ signal }) => lerPaginaDeMensagens(id, undefined, signal),
+      });
+    },
+    [qc],
+  );
   const abrirConversa = useCallback(
     (id: string) => {
       desmarcarConversaMencionada(id);
@@ -296,6 +311,7 @@ export function ConversationList({
     const podeAgir = podeAgirNaLinha?.(c.id) ?? true;
     return (
       <ConversationListItem
+        onIntencao={adiantarMensagens}
         conversation={c}
         ocultarPrevia={!podeAgir}
         isSelected={c.id === selectedId}
