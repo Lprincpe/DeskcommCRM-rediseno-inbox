@@ -405,6 +405,8 @@ test.describe("atender pelo celular", () => {
       await expect(linha(page)).toBeVisible({ timeout: 60_000 });
       await linha(page).tap();
       await esperarConversa(page);
+      // O composer pode chegar depois do primeiro balão: medir antes dele lê `null`.
+      await expect(page.locator('textarea[aria-label="Mensagem"]')).toBeVisible({ timeout: 30_000 });
 
       const m = await faixa.evaluate((el) => {
         const involucro = el.parentElement!.getBoundingClientRect();
