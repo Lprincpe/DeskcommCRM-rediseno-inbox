@@ -637,7 +637,7 @@ export function ConversationHeader({
         {isMineAssigned && (
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             className="max-md:order-first"
             data-testid="acao-liberar"
             disabled={release.isPending}
@@ -676,7 +676,7 @@ export function ConversationHeader({
         {podeDevolver && (
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             disabled={retomar.isPending}
             data-testid="devolver-ao-automatico"
             // O ALCANCE DA VOLTA NÃO É SEMPRE O MESMO, e a tela precisa dizer qual é.
@@ -698,7 +698,7 @@ export function ConversationHeader({
         {!encerrada && !acoesNoMenu && (
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             data-testid="acao-transferir"
             // GUIA CURTA (#3003): "Transferir" não diz PARA QUEM. A aba Número do
             // diálogo é a outra metade da resposta — mas ela aparece quando a org
@@ -714,7 +714,7 @@ export function ConversationHeader({
         {!encerrada && !acoesNoMenu && (
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             data-testid="acao-fechar"
             disabled={close.isPending}
             // GUIA CURTA (#3003): "Fechar" sozinho não distingue encerrar de
@@ -730,7 +730,7 @@ export function ConversationHeader({
             {t("Fechar")}
           </Button>
         )}
-        {encerrada && !acoesNoMenu && <Button size="sm" variant="outline" data-testid="acao-reabrir" disabled={reopen.isPending}
+        {encerrada && !acoesNoMenu && <Button size="sm" variant="secondary" data-testid="acao-reabrir" disabled={reopen.isPending}
           // GUIA CURTA (#3003): o par de "Fechar" precisa da mesma clareza — o
           // rótulo não diz que a conversa volta a ser atendida.
           title={t("Reabre o atendimento desta conversa, que estava encerrada.")}

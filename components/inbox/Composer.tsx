@@ -1324,15 +1324,15 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
             </p>
           </div>
         )}
-        <div className="mb-1.5 flex gap-1 [@media(max-height:600px)]:mb-0.5 [@media(max-height:500px)]:hidden">
+        <div className="mb-1.5 flex w-fit gap-0.5 rounded-[10px] bg-muted p-0.5 [@media(max-height:600px)]:mb-0.5 [@media(max-height:500px)]:hidden">
           <button
             type="button"
             onClick={() => setMode("reply")}
             className={cn(
-              "min-h-11 [@media(max-height:600px)]:min-h-8 rounded-full px-3 py-1 text-xs font-medium transition-colors lg:min-h-0 lg:px-2.5",
+              "min-h-11 [@media(max-height:600px)]:min-h-8 rounded-md px-3 py-1 text-xs font-medium transition-colors lg:min-h-0 lg:py-1.5",
               mode === "reply"
-                ? "bg-accent text-accent-foreground"
-                : "text-muted-foreground hover:bg-muted",
+                ? "bg-surface font-semibold text-text shadow-sm"
+                : "text-muted-foreground hover:text-text",
             )}
           >
             {t("Responder")}
@@ -1341,9 +1341,9 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
             type="button"
             onClick={() => setMode("note")}
             className={cn(
-              "min-h-11 [@media(max-height:600px)]:min-h-8 rounded-full px-3 py-1 text-xs font-medium transition-colors lg:min-h-0 lg:px-2.5",
+              "min-h-11 [@media(max-height:600px)]:min-h-8 rounded-md px-3 py-1 text-xs font-medium transition-colors lg:min-h-0 lg:py-1.5",
               mode === "note"
-                ? "bg-warning text-bg"
+                ? "bg-warning font-semibold text-bg shadow-sm"
                 : "text-muted-foreground hover:bg-muted",
             )}
           >
@@ -1570,7 +1570,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
               // `min-w-20` (80px) é o piso DENTRO do grupo (#6134): sem ele o
               // `flex-1` deixaria o campo ir a zero quando o grupo desce para a
               // segunda linha. É este número que entra no `basis-[8.25rem]`.
-              "max-h-40 min-h-11 min-w-20 flex-1 resize-none rounded-md border border-input bg-background px-3 py-2 text-base md:text-sm lg:min-h-9",
+              "max-h-40 min-h-11 min-w-20 flex-1 resize-none rounded-[10px] border border-transparent bg-muted px-3 py-2 text-base md:text-sm lg:min-h-9",
               "placeholder:text-muted-foreground focus:ring-1 focus:ring-ring focus:outline-hidden",
             )}
             disabled={mode === "note" ? isDisabled : respostaBarrada}
