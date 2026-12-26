@@ -29,6 +29,7 @@
  */
 import { redirect } from "next/navigation";
 
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
@@ -45,7 +46,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { FormularioDaMarcaDaOrganizacao } from "./_form";
 import { DominioDeEnvio } from "./_dominio-de-envio";
 
-export const metadata = { title: "Marca" };
+export const generateMetadata = tituloDaTela((t) => t("Marca"));
 export const dynamic = "force-dynamic";
 
 export default async function MarcaDaOrganizacaoPage() {

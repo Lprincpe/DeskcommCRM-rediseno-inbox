@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { SecoesDaOperacao } from "@/components/operacao/SecoesDaOperacao";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
@@ -16,7 +16,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Relatório do dia" };
+export const generateMetadata = tituloDaTela((t) => t("Relatório do dia"));
 
 /**
  * Um relatório diário salvo, desenhado pelo MESMO componente da tela ao vivo,

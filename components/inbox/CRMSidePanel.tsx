@@ -678,7 +678,7 @@ function NegocioEmDestaque({
       className="rounded-lg border border-accent/40 bg-accent/5 p-3"
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-xs font-semibold text-text">{t("Negócio em destaque")}</h3>
+        <h3 className="text-sm font-semibold text-text">{t("Negócio em destaque")}</h3>
         {(lead.value_cents != null || vistaDoPainel !== "simples") && (
           <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
             {formatMoney(lead.value_cents, lead.currency ?? moeda)}
@@ -1633,7 +1633,7 @@ export function CRMSidePanel({
   const acoesRapidas = (
           <div className="grid grid-cols-2 gap-1.5 [&>*:last-child:nth-child(odd)]:col-span-2" data-testid="inbox-acoes-rapidas">
             {contactId && conversation ? (
-              <Button asChild size="sm" variant="outline" className="h-11 px-2 text-xs lg:h-8">
+              <Button asChild size="sm" variant="outline" className="h-11 bg-surface px-3 text-sm text-accent lg:h-9">
                 <Link href={`/app/agenda?contato=${contactId}&conversa=${conversation.id}`}>
                   <CalendarBlank size={12} className="mr-1" weight="regular" aria-hidden />
                   {t("Marcar compromisso")}
@@ -1643,7 +1643,7 @@ export function CRMSidePanel({
             <Button
               size="sm"
               variant="outline"
-              className="h-11 px-2 text-xs lg:h-8"
+              className="h-11 bg-surface px-3 text-sm text-accent lg:h-9"
               disabled={readonly || !contactId || (leadDialogOpen && defaultPipeline.isLoading)}
               onClick={() => setLeadDialogOpen(true)}
             >
@@ -1654,7 +1654,7 @@ export function CRMSidePanel({
               <Button
                 size="sm"
                 variant="outline"
-                className="h-11 px-2 text-xs lg:h-8"
+                className="h-11 bg-surface px-3 text-sm text-accent lg:h-9"
                 disabled={readonly}
                 onClick={() => setTarefaDialogOpen(true)}
               >
@@ -1663,7 +1663,7 @@ export function CRMSidePanel({
               </Button>
             )}
             {contactId && (
-              <Button asChild size="sm" variant="outline" className="h-11 px-2 text-xs lg:h-8">
+              <Button asChild size="sm" variant="outline" className="h-11 bg-surface px-3 text-sm text-accent lg:h-9">
                 <Link href={`/app/contacts/${contactId}`}>
                   {t("Ver contato")}
                   <ArrowRight size={12} className="ml-1" weight="regular" aria-hidden />
@@ -1676,7 +1676,7 @@ export function CRMSidePanel({
   const conteudo: Record<IdModuloDaLateral, ReactNode> = {
     contato: (
       <section data-testid="inbox-contato">
-        <h3 className="text-xs font-semibold text-text">
+        <h3 className="text-sm font-semibold text-text">
           {t("Contato")}
         </h3>
         <Card className="mt-2 space-y-2 p-3 text-sm">
@@ -1758,7 +1758,7 @@ export function CRMSidePanel({
     tags: (
       <section data-testid="inbox-tags" className="space-y-3">
         <div className="space-y-2">
-          <h3 className="text-xs font-semibold text-text">{t("Do contato")}</h3>
+          <h3 className="text-sm font-semibold text-text">{t("Do contato")}</h3>
           {tags.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {tags.map((tag) => (
@@ -1788,7 +1788,7 @@ export function CRMSidePanel({
             não editável): o bloco é o mesmo, o que muda é o que ele oferece. */}
         {!readonly || (conversation.tags ?? []).length > 0 ? (
           <div className="space-y-2">
-            <h3 className="text-xs font-semibold text-text">{t("Desta conversa")}</h3>
+            <h3 className="text-sm font-semibold text-text">{t("Desta conversa")}</h3>
             {readonly ? (
               <div className="flex flex-wrap gap-1">
                 {(conversation.tags ?? []).map((tag) => (
@@ -1845,7 +1845,7 @@ export function CRMSidePanel({
        pergunta a responder é o que ainda está pendente, não quanto vale. */
     demandas: (
       <section data-testid="inbox-demandas">
-        <h3 className="text-xs font-semibold text-text">
+        <h3 className="text-sm font-semibold text-text">
           {t("Demandas abertas")}
         </h3>
         {sectionsLoading ? (
@@ -1974,7 +1974,7 @@ export function CRMSidePanel({
         {/* Auditoria de design (M4): "Sem negócios." na linha do título, menor,
             em vez de uma linha própria. */}
         <div className="flex items-baseline gap-2">
-          <h3 className="text-xs font-semibold text-text">
+          <h3 className="text-sm font-semibold text-text">
             {t("Negócios recentes")}
           </h3>
           {!sectionsLoading && !erro && !(leads && leads.length > 0) && (
@@ -2033,7 +2033,7 @@ export function CRMSidePanel({
       <>
         <section data-testid="inbox-pedidos">
           <div className="flex items-baseline gap-2">
-            <h3 className="text-xs font-semibold text-text">
+            <h3 className="text-sm font-semibold text-text">
               {t("Pedidos recentes")}
             </h3>
             {!sectionsLoading && !erro && !(orders && orders.length > 0) && (
@@ -2072,7 +2072,7 @@ export function CRMSidePanel({
     atividade: (
       <>
         <section data-testid="inbox-atividade">
-          <h3 className="text-xs font-semibold text-text">
+          <h3 className="text-sm font-semibold text-text">
             {t("Atividade")}
           </h3>
           {sectionsLoading ? (

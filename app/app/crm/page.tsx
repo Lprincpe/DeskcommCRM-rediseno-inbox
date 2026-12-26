@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { NavHub } from "@/components/shell/NavHub";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { loadCrmExtensions } from "@/lib/extensions/service";
@@ -10,7 +10,7 @@ import { capacidadesDaOrganizacao } from "@/lib/organizacao/capacidades";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "CRM" };
+export const generateMetadata = tituloDaTela((t) => t("CRM"));
 
 /**
  * Hub do CRM.

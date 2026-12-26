@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
 import { exigirProvaDeMfa, mfaEmDividaEstrita, requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -12,7 +13,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { CadastroDoServidorMcpExterno } from "./_components/CadastroDoServidorMcpExterno";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Servidor MCP externo" };
+export const generateMetadata = tituloDaTela((t) => t("Servidor MCP externo"));
 
 /**
  * A tela do servidor MCP externo da empresa (#2948).

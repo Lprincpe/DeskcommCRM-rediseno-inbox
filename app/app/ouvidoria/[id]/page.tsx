@@ -1,8 +1,8 @@
 import { format } from "date-fns";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { lerManifestacaoDaOuvidoria } from "@/app/actions/ouvidoria/ler-manifestacao";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -43,7 +43,7 @@ import { MudarStatus } from "./_status";
  * bom: a tela oferece exatamente o que a action aceita, sem cópia da régua.
  */
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Ouvidoria" };
+export const generateMetadata = tituloDaTela((t) => t("Ouvidoria"));
 
 const CANAL_ROTULO: Record<CanalDaOuvidoria, string> = {
   whatsapp: "WhatsApp",

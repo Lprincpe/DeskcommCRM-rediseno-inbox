@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { moedaDaOrganizacao } from "@/lib/catalogo/moeda-da-org";
@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ServicosClient } from "./_client";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Serviços" };
+export const generateMetadata = tituloDaTela((t) => t("Serviços"));
 
 /**
  * O CATÁLOGO DE SERVIÇOS — módulo opcional `catalogo_servicos` (doc 212, #3480).

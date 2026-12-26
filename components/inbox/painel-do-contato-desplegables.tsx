@@ -103,7 +103,8 @@ export function PainelDoContatoDesplegables({ topo, identidade, aviso, modulos, 
           >
             <AccordionItem
               value={secao}
-              summary={<span className="text-base font-semibold">{t(TITULO_DA_SECAO[secao])}</span>}
+              className="rounded-[14px] border-border bg-surface"
+              summary={<span className="text-sm font-semibold">{t(TITULO_DA_SECAO[secao])}</span>}
               contentClassName="gap-4"
               mantenerMontado
             >

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { primeiroInstanteDoDia } from "@/lib/agenda/google/tempo";
 import { podeAdministrarEmpresa } from "@/lib/auth/pode-administrar-empresa";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
@@ -15,7 +16,7 @@ import { MidiaGoogleAds } from "./_components/MidiaGoogleAds";
 import { PainelGoogleAds } from "./_components/PainelGoogleAds";
 import { VisoesGoogleAds } from "./_components/VisoesGoogleAds";
 
-export const metadata = { title: "Google Ads" };
+export const generateMetadata = tituloDaTela((t) => t("Google Ads"));
 export const dynamic = "force-dynamic";
 
 const errosDoGoogle: Record<string, string> = {

@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { loadAuthUser, resolveActiveOrg } from "@/lib/auth/server";
 import { InboxLayout } from "@/components/inbox/InboxLayout";
 import { AvisoSemOrganizacao } from "@/components/shell/AvisoSemOrganizacao";
@@ -13,7 +13,7 @@ import { carregarVistaDoInbox } from "@/app/actions/inbox/vistaDaPessoa";
 import { lerLayoutDaExtensaoDaOrganizacao } from "@/lib/extensions/layout-da-organizacao";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Inbox" };
+export const generateMetadata = tituloDaTela((t) => t("Inbox"));
 
 export default async function InboxPage({
   searchParams,

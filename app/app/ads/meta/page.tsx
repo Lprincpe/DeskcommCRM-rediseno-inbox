@@ -20,6 +20,7 @@
  */
 import { redirect } from "next/navigation";
 
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -28,7 +29,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 import { MetaAdsClient } from "./_components/MetaAdsClient";
 
-export const metadata = { title: "Meta Ads" };
+export const generateMetadata = tituloDaTela((t) => t("Meta Ads"));
 export const dynamic = "force-dynamic";
 
 export default async function MetaAdsPage() {

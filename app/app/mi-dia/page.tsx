@@ -1,5 +1,4 @@
-import type { Metadata } from "next";
-
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { orgTemAutomatico } from "@/lib/ai/agents/org-tem-automatico";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { comandosDaFila } from "@/lib/inbox/comando-da-conversa";
@@ -8,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { MiDiaClient } from "./_client";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Mi día" };
+export const generateMetadata = tituloDaTela((t) => t("Meu dia"));
 
 /**
  * MI DÍA (fork, dez/2026) — o que a pessoa precisa fazer HOJE, numa tela só:

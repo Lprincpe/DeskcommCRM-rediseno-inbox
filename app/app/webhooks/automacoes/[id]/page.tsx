@@ -29,7 +29,7 @@ export default async function DesignerDeAutomacaoPage({ params }: { params: Prom
   const user = await requireAuth();
   const activeOrg = await resolveActiveOrg(user);
   const canManage = !!activeOrg && ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager;
-  if (!canManage) redirect("/app/inbox");
+  if (!canManage) redirect("/403");
   if (id !== "nova" && !UUID.test(id)) notFound();
 
   const sessaoIA = await assistenteHabilitado(activeOrg.orgId)

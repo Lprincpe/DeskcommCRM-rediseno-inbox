@@ -7,13 +7,14 @@
  */
 import { redirect } from "next/navigation";
 
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { PainelDeVendas } from "@/components/relatorios/painel-de-vendas";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { periodoDoAtalho } from "@/lib/relatorios/atalhos-de-periodo";
 import { fusoDoRelatorio } from "@/lib/relatorios/janela";
 
-export const metadata = { title: "Vendas" };
+export const generateMetadata = tituloDaTela((t) => t("Vendas"));
 export const dynamic = "force-dynamic";
 
 export default async function Page() {

@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { roleAtLeast } from "@/lib/auth/types";
 import { buscarNegociosParaProposta, negocioParaPropostaPorId } from "@/lib/propostas/buscar-negocios";
@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { NewProposalClient } from "./_client";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Nova Proposta" };
+export const generateMetadata = tituloDaTela((t) => t("Nova Proposta"));
 
 export default async function NewProposalPage({
   searchParams,

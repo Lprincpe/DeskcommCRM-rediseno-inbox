@@ -27,6 +27,7 @@
  */
 import { redirect } from "next/navigation";
 
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
@@ -36,7 +37,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 import { FormularioDeMetaAds } from "./_form";
 
-export const metadata = { title: "Meta Ads" };
+export const generateMetadata = tituloDaTela((t) => t("Meta Ads"));
 export const dynamic = "force-dynamic";
 
 export default async function MetaAdsSettingsPage() {

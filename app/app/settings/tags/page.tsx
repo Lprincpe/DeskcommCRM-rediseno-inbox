@@ -28,6 +28,7 @@
 import { z } from "zod";
 import { PaginacaoDeTags } from "./_paginacao";
 import { janelaDeTags } from "./_janela";
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,7 @@ import { PainelDeTags } from "./_painel";
 import { TagDeContatoNovoForm } from "./_tag-de-contato-novo-form";
 import { TagsInternasForm } from "./_tags-internas-form";
 
-export const metadata = { title: "Tags" };
+export const generateMetadata = tituloDaTela((t) => t("Tags"));
 export const dynamic = "force-dynamic";
 
 const queryDaTela = tagsPageQuerySchema.extend({

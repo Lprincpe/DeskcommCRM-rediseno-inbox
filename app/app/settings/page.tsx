@@ -1,6 +1,6 @@
 import Link from "next/link";
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { NAV_CATALOG } from "@/lib/navigation/catalogo";
-import type { Metadata } from "next";
 import { NavHub } from "@/components/shell/NavHub";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -9,7 +9,7 @@ import { capacidadesDaOrganizacao } from "@/lib/organizacao/capacidades";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Configurações" };
+export const generateMetadata = tituloDaTela((t) => t("Configurações"));
 
 /**
  * Hub de Organização.

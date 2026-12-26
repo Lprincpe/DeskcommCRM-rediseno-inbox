@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { moduloLigado } from "@/lib/instalacao/modulos";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { z } from "zod";
@@ -9,7 +9,7 @@ import { getAmigoConfig } from "@/lib/amigo/store";
 import { AmigoClient } from "./_client";
 import type { Tab } from "./_types";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Amigo" };
+export const generateMetadata = tituloDaTela((t) => t("Amigo"));
 export default async function AmigoPage({
   searchParams,
 }: {

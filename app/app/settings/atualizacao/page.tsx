@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
 import { exigirProvaDeMfa, loadAuthUser, mfaEmDividaEstrita } from "@/lib/auth/server";
 import { UpdatePanel } from "./_components/UpdatePanel";
 
-export const metadata = { title: "Atualização do sistema" };
+export const generateMetadata = tituloDaTela((t) => t("Atualização do sistema"));
 export const dynamic = "force-dynamic";
 
 /**

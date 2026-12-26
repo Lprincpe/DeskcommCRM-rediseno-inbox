@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { z } from "zod";
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { tagDeIdioma } from "@/lib/i18n/datas";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
@@ -11,7 +12,7 @@ import { fusoDoRelatorio, janelaDoRelatorio, periodoPassaDoTeto, proximoDia } fr
 import { logger } from "@/lib/logger";
 import { formatCents, MOEDA_PADRAO } from "@/lib/money";
 
-export const metadata = { title: "Conversas e vendas" };
+export const generateMetadata = tituloDaTela((t) => t("Conversas e vendas"));
 export const dynamic = "force-dynamic";
 
 const fontes = {

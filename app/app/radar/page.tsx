@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { RiskRadarList } from "./_components/RiskRadarList";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Radar" };
+export const generateMetadata = tituloDaTela((t) => t("Radar"));
 
 export default async function RadarPage() {
   const user = await requireAuth();

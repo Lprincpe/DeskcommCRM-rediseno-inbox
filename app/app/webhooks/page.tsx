@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -8,7 +8,7 @@ import { WebhooksClient, type AbaDosWebhooks } from "./_components/WebhooksClien
 const ABAS: ReadonlyArray<AbaDosWebhooks> = ["receber", "leads", "automacoes", "atividade"];
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Webhooks" };
+export const generateMetadata = tituloDaTela((t) => t("Webhooks"));
 
 export default async function WebhooksPage({
   searchParams,
@@ -18,7 +18,7 @@ export default async function WebhooksPage({
   const user = await requireAuth();
   const activeOrg = await resolveActiveOrg(user);
   const canManage = !!activeOrg && ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager;
-  if (!canManage) redirect("/app/inbox");
+  if (!canManage) redirect("/403");
   const idioma = user.idioma;
   const pedida = (await searchParams).aba;
   const abaInicial = ABAS.find((a) => a === pedida);

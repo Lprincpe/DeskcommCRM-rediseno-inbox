@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { ExtensionGuide } from "@/components/extensions/ExtensionGuide";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Guia da extensão" };
+export const generateMetadata = tituloDaTela((t) => t("Guia da extensão"));
 
 export default async function ExtensionGuidePage({
   params,

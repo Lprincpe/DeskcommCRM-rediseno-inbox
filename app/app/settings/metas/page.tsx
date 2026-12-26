@@ -16,6 +16,7 @@
  */
 import { redirect } from "next/navigation";
 
+import { tituloDaTela } from "@/lib/i18n/titulo";
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK, escreveComoPlatformAdmin } from "@/lib/auth/types";
@@ -26,7 +27,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { FormularioDaMeta } from "./_form";
 
-export const metadata = { title: "Meta de vendas" };
+export const generateMetadata = tituloDaTela((t) => t("Meta de vendas"));
 export const dynamic = "force-dynamic";
 
 export default async function MetaDeVendasPage() {
