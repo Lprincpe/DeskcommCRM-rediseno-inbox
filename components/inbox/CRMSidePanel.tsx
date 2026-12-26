@@ -69,6 +69,9 @@ import { rotuloParaAEquipe } from "@/lib/contacts/rotulo-do-contato";
 import { phoneForDisplay } from "@/lib/channels/phone-variants";
 import { AtalhosDoNegocio } from "@/components/kanban/AtalhosDoCard";
 import type { AtalhoDoCard } from "@/lib/leads/atalhos-do-card";
+import { CamposObrigatoriosDialog } from "@/components/kanban/CamposObrigatoriosDialog";
+import type { RecusaDeCampos } from "@/hooks/kanban/useMoveCard";
+import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { AnotacoesDoCliente } from "@/components/inbox/AnotacoesDoCliente";
 import { FichaRapida, type DadosDoContatoNaFicha } from "@/components/inbox/FichaRapida";
 import { VendasDoNegocio } from "@/components/vendas/VendasDoNegocio";
@@ -654,51 +657,36 @@ function InboxLeadEditor({
 }
 
 /**
- * O NEGÓCIO EM DESTAQUE, na primeira aba (#5472, item 8).
- *
- * É o dado mais usado por quem vende — empreendimento, onde está no funil, o
- * valor e a ETAPA, alterável aqui mesmo — e ele ficava no fim de uma coluna de
- * ~3.700 px, dentro de "Negócios recentes". A aba Resumo abre com ele, então o
- * cartão aparece sem rolar a 1440×900.
- *
- * Nada de seletor novo: quem move a etapa continua sendo o `EtapaDoNegocio` da
- * entrega anterior (mesma rota, `/api/v1/leads/bulk` ação `move`), agora montado
- * aqui — e só aqui, para não haver dois combobox com o mesmo nome acessível.
+ * A ETAPA DO NEGÓCIO, logo abaixo do contato: uma etiqueta que abre a lista.
+ * Os nomes e a ordem são os do funil de cada empresa (Ajustes › Funis), e os
+ * dados exigidos são os que ela marcou nos campos — nada fixo daqui. O valor
+ * não se repete: ele é editado na ficha rápida ou no bloco Negócio.
  */
 function NegocioEmDestaque({
   lead,
-  moeda,
+  podeEditarEtapas,
   onMovido,
 }: {
   lead: LeadRow;
-  /** Moeda da organização, reserva de `lead.currency`. */
-  moeda: string;
+  /** `manager`+, o piso da tela de funis. */
+  podeEditarEtapas: boolean;
   onMovido: () => void;
 }) {
   const t = useT();
-  const { vista: vistaDoPainel } = useVista();
   return (
-    <section
-      data-testid="inbox-negocio-em-destaque"
-      className="rounded-lg border border-accent/40 bg-accent/5 p-3"
-    >
-      <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold text-text">{t("Negócio em destaque")}</h3>
-        {(lead.value_cents != null || vistaDoPainel !== "simples") && (
-          <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-            {formatMoney(lead.value_cents, lead.currency ?? moeda)}
-          </span>
-        )}
-      </div>
-      <p className="mt-1 truncate text-sm font-medium" title={lead.title}>
+    <section data-testid="inbox-negocio-em-destaque" className="space-y-1">
+      <EtapaDoNegocio key={`destaque-etapa-${lead.id}`} lead={lead} onMovido={onMovido} />
+      <p className="truncate text-xs text-muted-foreground" title={`${lead.title} · ${ondeEstaOLead(lead)}`}>
         {lead.title}
       </p>
-      <p className={CLASSES_DE_ONDE_ESTA} title={ondeEstaOLead(lead)}>
-        {ondeEstaOLead(lead)}
-      </p>
-      <div className="mt-2">
-        <EtapaDoNegocio key={`destaque-etapa-${lead.id}`} lead={lead} onMovido={onMovido} />
-      </div>
+      {podeEditarEtapas && (
+        <Link
+          href={`/app/settings/tenant/pipelines#etapas-${lead.pipeline_id}`}
+          className="inline-flex min-h-11 items-center text-xs text-muted-foreground underline lg:min-h-6"
+        >
+          {t("Editar etapas")}
+        </Link>
+      )}
     </section>
   );
 }
@@ -904,6 +892,9 @@ function EtapaDoNegocio({
    * o motivo; antes disso a `exigido` do diálogo ainda seria a velha.
    */
   const [etapaDeGanhoPendente, setEtapaDeGanhoPendente] = useState<string | null>(null);
+  /** Os dados que a etapa exige e o negócio ainda não tem: pedidos aqui mesmo. */
+  const [recusa, setRecusa] = useState<RecusaDeCampos | null>(null);
+  const [enviandoDados, setEnviandoDados] = useState(false);
   const etapas = lead.etapas_do_funil ?? [];
   const exigeMotivoDoGanho = lead.won_reason_required === true;
   const dias = diasNaEtapa(lead);
@@ -931,9 +922,12 @@ function EtapaDoNegocio({
       setGanhando(true);
       return;
     }
+    const anterior = lead.stage_id!;
     try {
       await mover.mutateAsync({ action: "move", lead_ids: [lead.id], params: { stage_id: stageId } });
-      toast.success(t("Etapa atualizada."));
+      toast.success(t("Etapa atualizada."), {
+        action: { label: t("Desfazer"), onClick: () => void desfazer(anterior) },
+      });
       onMovido();
     } catch (erro) {
       if (faltouMotivoDoGanho(erro, lead.id)) {
@@ -943,7 +937,53 @@ function EtapaDoNegocio({
         onMovido();
         return;
       }
+      if (erro instanceof ApiError && erro.code === "required_fields_missing") {
+        await moverPedindoDados({ leadId: lead.id, stageId, expectedUpdatedAt: lead.updated_at });
+        return;
+      }
       // o hook já mostrou o erro
+    }
+  }
+
+  async function desfazer(stageId: string) {
+    try {
+      await mover.mutateAsync({ action: "move", lead_ids: [lead.id], params: { stage_id: stageId } });
+      onMovido();
+    } catch {
+      // o hook já mostrou o erro
+    }
+  }
+
+  /**
+   * O mesmo movimento pelo `/move`, que devolve QUAIS dados faltam: a janela é
+   * a do quadro e os valores vão na MESMA escrita que muda a etapa.
+   */
+  async function moverPedindoDados(args: RecusaDeCampos["args"]) {
+    setEnviandoDados(true);
+    try {
+      await apiClient.post(`/api/v1/leads/${args.leadId}/move`, {
+        stage_id: args.stageId,
+        expected_updated_at: args.expectedUpdatedAt,
+        ...(args.customFields ? { custom_fields: args.customFields } : {}),
+        ...(args.wonReason !== undefined ? { won_reason: args.wonReason } : {}),
+      });
+      setRecusa(null);
+      qc.invalidateQueries({ queryKey: ["board", lead.pipeline_id] });
+      toast.success(t("Etapa atualizada."));
+      onMovido();
+    } catch (erro) {
+      const faltando = (erro instanceof ApiError ? erro.details?.faltando : undefined) as
+        | RecusaDeCampos["faltando"]
+        | undefined;
+      if (Array.isArray(faltando) && faltando.length > 0) {
+        setRecusa({ args, faltando });
+      } else {
+        setRecusa(null);
+        showApiError(erro);
+        onMovido();
+      }
+    } finally {
+      setEnviandoDados(false);
     }
   }
 
@@ -1005,34 +1045,51 @@ function EtapaDoNegocio({
   }
 
   return (
-    <div className="space-y-1" data-testid="inbox-etapa-do-negocio">
-      {/* Só o seletor de etapa: a barra rolável de etapas que
-          ficava aqui em cima repetia a mesma escolha e poluía a coluna estreita
-          do Inbox. No dossiê do quadro a barra continua. O que só a barra
-          mostrava — os dias na etapa atual — fica aqui, ao lado do rótulo (é
-          para isso que a rota `crm-summary` manda `stage_changed_at`). */}
-      <div className="flex items-baseline justify-between gap-2">
-        <label className="block text-xs font-medium text-text" htmlFor={`etapa-${lead.id}`}>
+    <div data-testid="inbox-etapa-do-negocio">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor={`etapa-${lead.id}`}>
           {t("Etapa do funil")}
         </label>
+        <Select value={lead.stage_id} onValueChange={(v) => void escolher(v)} disabled={mover.isPending || enviandoDados}>
+          <SelectTrigger
+            id={`etapa-${lead.id}`}
+            className="h-11 w-auto max-w-full gap-1.5 rounded-full border-transparent bg-accent/10 px-3 text-xs font-semibold text-accent lg:h-8"
+            data-testid="inbox-etapa-select"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {etapas.map((e) => (
+              <SelectItem key={e.id} value={e.id} className="text-xs">
+                {e.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         {dias !== null && (
           <span className="text-xs text-text-muted" title={t("Dias na etapa atual")} data-testid="inbox-dias-na-etapa">
             {dias === 1 ? t("1 dia") : t("{n} dias").replace("{n}", String(dias))}
           </span>
         )}
       </div>
-      <Select value={lead.stage_id} onValueChange={(v) => void escolher(v)} disabled={mover.isPending}>
-        <SelectTrigger id={`etapa-${lead.id}`} className="h-8 w-full text-xs" data-testid="inbox-etapa-select">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {etapas.map((e) => (
-            <SelectItem key={e.id} value={e.id} className="text-xs">
-              {e.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      {recusa && (
+        <CamposObrigatoriosDialog
+          open
+          onOpenChange={(aberto) => {
+            if (!aberto) setRecusa(null);
+          }}
+          recusa={recusa}
+          isPending={enviandoDados}
+          wonReasons={lead.won_reasons}
+          onConfirmar={({ customFields, wonReason }) =>
+            void moverPedindoDados({
+              ...recusa.args,
+              customFields,
+              ...(wonReason !== undefined ? { wonReason } : {}),
+            })
+          }
+        />
+      )}
       <LoseLeadDialog
         open={perdendo}
         onOpenChange={setPerdendo}
@@ -2252,6 +2309,13 @@ export function CRMSidePanel({
         destaque={
           temFichaRapida || negocioAtivo ? (
             <>
+              {negocioAtivo && (
+                <NegocioEmDestaque
+                  lead={negocioAtivo}
+                  podeEditarEtapas={(user.is_platform_admin && !user.support) || roleAtLeast(activeOrg?.role, "manager")}
+                  onMovido={recarregar}
+                />
+              )}
               {temFichaRapida && contactId && (
                 <FichaRapida
                   key={`${contactId}:${negocioAtivo?.id ?? ""}`}
@@ -2274,13 +2338,6 @@ export function CRMSidePanel({
                       />
                     ) : null
                   }
-                />
-              )}
-              {negocioAtivo && (
-                <NegocioEmDestaque
-                  lead={negocioAtivo}
-                  moeda={activeOrg?.currency ?? MOEDA_PADRAO}
-                  onMovido={recarregar}
                 />
               )}
             </>
