@@ -65,6 +65,13 @@ export const LUGAR_DO_BLOCO: Record<IdModuloDaLateral, LugarDoBloco> = {
   tags: { aba: "resumo" },
   // Item 7 da proposta: a carteira sobe para o topo fixo, no seletor compacto.
   carteira: { aba: "resumo", noTopo: true },
+  // A etapa, a ficha rápida e os botões também ficam no topo.
+  etapa: { aba: "resumo", noTopo: true },
+  "ficha-rapida": { aba: "resumo", noTopo: true },
+  "botao-compromisso": { aba: "resumo", noTopo: true },
+  "botao-negocio": { aba: "resumo", noTopo: true },
+  "botao-tarefa": { aba: "resumo", noTopo: true },
+  "botao-contato": { aba: "resumo", noTopo: true },
 
   anuncio: { aba: "negocio" },
   "perfil-enriquecido": { aba: "negocio" },
