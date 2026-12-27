@@ -1,11 +1,13 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useContext } from "react";
 import { useT } from "@/hooks/i18n/useT";
 
 import { Button } from "@/components/ui/button";
 import { Microphone, PaperPlaneTilt, Trash } from "@/lib/ui/icons";
 import { useSendMessage } from "@/hooks/inbox/useSendMessage";
+import { QueryClientContext } from "@tanstack/react-query";
 import { useUploadMedia } from "@/hooks/inbox/useUploadMedia";
+import { mostrarPrevia, previaSubiu, tirarPrevia } from "@/lib/inbox/previa-de-foto";
 
 const PREFERRED_MIMES = ["audio/ogg;codecs=opus", "audio/webm;codecs=opus"];
 
@@ -43,6 +45,7 @@ export function AudioRecorder({ conversationId, disabled, suspenso = false }: Pr
   const startingRef = useRef(false);
   const captureGeneration = useRef(0);
   const suspensoRef = useRef(suspenso);
+  const qc = useContext(QueryClientContext);
   const upload = useUploadMedia();
   const send = useSendMessage();
 
@@ -101,16 +104,20 @@ export function AudioRecorder({ conversationId, disabled, suspenso = false }: Pr
         if (discardRef.current || suspensoRef.current || chunksRef.current.length === 0) return;
         const type = rec.mimeType || "audio/webm";
         const blob = new Blob(chunksRef.current, { type });
+        // O balão entra no clique, com o som do próprio aparelho.
+        const nome = `ptt.${extensaoDaGravacao(type)}`;
+        const previa = mostrarPrevia(qc, conversationId, new File([blob], nome, { type }), null);
         void upload
           .mutateAsync({
             conversationId,
             file: blob,
-            filename: `ptt.${extensaoDaGravacao(type)}`,
+            filename: nome,
             // "É nota de voz": só com esta marca o servidor converte o AAC do
             // iPhone em opus, o único formato de nota de voz dos canais oficiais.
             notaDeVoz: true,
           })
           .then((uploaded) => {
+            previaSubiu(qc, conversationId, previa, uploaded.storage_path);
             // O clique já confirmou o envio para a conversa capturada acima.
             // A API volta a autorizar essa escrita mesmo depois de navegar.
             send.mutate(
@@ -121,10 +128,11 @@ export function AudioRecorder({ conversationId, disabled, suspenso = false }: Pr
                 media_mime: uploaded.media_mime,
                 media_size_bytes: uploaded.media_size_bytes,
               },
-              {},
+              { onError: () => tirarPrevia(qc, conversationId, previa) },
             );
           })
           .catch(() => {
+            tirarPrevia(qc, conversationId, previa);
             // toast já disparado pelo onError de useUploadMedia
           });
       };

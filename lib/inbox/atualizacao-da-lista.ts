@@ -4,7 +4,7 @@ import type {
   ConversationsFilters,
   ConversationWithContact,
 } from "@/hooks/inbox/useConversationsRealtime";
-import { comandoDaConversa } from "@/lib/inbox/comando-da-conversa";
+import { comandoDaConversa, ehAFila } from "@/lib/inbox/comando-da-conversa";
 import { CONVERSATION_TERMINAL_STATUSES } from "@/lib/schemas/messaging";
 import { marcadoresEscolhidos } from "@/lib/inbox/marcador-da-conversa";
 
@@ -257,6 +257,18 @@ function mesclarPaginas(
  * evento que não é `UPDATE` de conversa, linha fora da lista (pode ter ENTRADO no
  * filtro), lista ainda sem dado, ou filtro indecidível.
  */
+function subirParaOTopo(listas: ListaEmCache | undefined, id: string): ListaEmCache | undefined {
+  const linha = listas?.pages.flatMap((p) => p.data).find((c) => c.id === id);
+  if (!listas || !linha) return listas;
+  return {
+    ...listas,
+    pages: listas.pages.map((pagina, i) => {
+      const resto = pagina.data.filter((c) => c.id !== id);
+      return { ...pagina, data: i === 0 ? [linha, ...resto] : resto };
+    }),
+  };
+}
+
 export function aplicarAtualizacaoNaLista(
   qc: QueryClient,
   chaveAtiva: readonly unknown[],
@@ -271,8 +283,22 @@ export function aplicarAtualizacaoNaLista(
   const naAtiva = ativa?.pages.flatMap((p) => p.data).find((c) => c.id === id);
   if (!naAtiva) return false;
   // A posição da linha mudou: reordenar é do servidor (ver `CAMPOS_DA_ORDEM`).
-  if (mudouAOrdem(naAtiva, atualizacao)) return false;
-  if (julgarAtualizacao(naAtiva, atualizacao, filtrosAtivos) === "indecidivel") return false;
+  const julgamento = julgarAtualizacao(naAtiva, atualizacao, filtrosAtivos);
+  if (mudouAOrdem(naAtiva, atualizacao)) {
+    // Mensagem nova: a linha já mostra o texto (e sobe, fora da Fila) antes da
+    // rede. O `false` mantém a recarga, que é quem acerta a ordem de verdade.
+    if (julgamento === "fica") {
+      qc.setQueryData<ListaEmCache>(chaveAtiva, (listas) => {
+        const mescladas = mesclarPaginas(listas, atualizacao, filtrosAtivos);
+        const nova = atualizacao.last_message_at;
+        if (ehAFila(filtrosAtivos) || typeof nova !== "string") return mescladas;
+        if (!(Date.parse(nova) > Date.parse(naAtiva.last_message_at ?? "1970-01-01"))) return mescladas;
+        return subirParaOTopo(mescladas, id);
+      });
+    }
+    return false;
+  }
+  if (julgamento === "indecidivel") return false;
 
   qc.setQueryData<ListaEmCache>(chaveAtiva, (listas) =>
     mesclarPaginas(listas, atualizacao, filtrosAtivos),

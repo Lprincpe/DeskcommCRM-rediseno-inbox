@@ -1,8 +1,15 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { QueryClientContext, type InfiniteData } from "@tanstack/react-query";
+import { useCallback, useContext, useEffect } from "react";
 
 import { useActiveOrg } from "@/hooks/auth/AuthProvider";
+import { agendarRecargaDasConversas } from "@/hooks/inbox/recargaDasConversas";
+import {
+  aplicarEventoNoFio,
+  eventoDeMensagem,
+  type PaginaDeMensagens,
+} from "@/lib/inbox/mensagem-do-realtime";
 import { getOpenConversationId } from "@/hooks/notifications/OpenConversationContext";
 import { useRealtimeChannel } from "@/hooks/realtime/useRealtimeChannel";
 import { nomeDoContato } from "@/lib/contacts/rotulo-do-contato";
@@ -168,6 +175,7 @@ async function decisaoDoAviso(conversationId: string | null): Promise<{
 }
 
 export function useInboundMessageAlerts(): void {
+  const qc = useContext(QueryClientContext);
   const orgId = useActiveOrg()?.orgId ?? null;
 
   useEffect(() => {
@@ -179,6 +187,16 @@ export function useInboundMessageAlerts(): void {
     const row = rowFromRealtime(payload);
     if (!row) return;
     const conversationId = typeof row.conversation_id === "string" ? row.conversation_id : null;
+    // O mesmo evento que toca o aviso atualiza a tela: este canal nunca pausa,
+    // então cobre o da lista ou o do fio quando eles caíram em silêncio.
+    const evento = eventoDeMensagem(payload);
+    if (qc && conversationId && evento) {
+      qc.setQueryData<InfiniteData<PaginaDeMensagens>>(
+        ["messages", conversationId],
+        (atual) => aplicarEventoNoFio(atual, evento, { autorAtual: null }) ?? atual,
+      );
+      agendarRecargaDasConversas(qc);
+    }
     const direction = typeof row.direction === "string" ? row.direction : null;
     if (
       !shouldNotifyInbound({
@@ -224,7 +242,7 @@ export function useInboundMessageAlerts(): void {
         conteudo,
       });
     })();
-  }, []);
+  }, [qc]);
 
   useRealtimeChannel({
     name: orgId ? `alerts-messages-${orgId}` : "alerts-messages-disabled",

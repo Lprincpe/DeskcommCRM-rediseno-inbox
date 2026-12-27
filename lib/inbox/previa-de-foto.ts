@@ -10,7 +10,7 @@ import type { Message } from "@/lib/types/messaging";
 
 type Paginas = InfiniteData<{ data: Message[] }>;
 
-/** Caminho (provisório ou do Storage) → URL local da foto. Some ao recarregar. */
+/** Caminho (provisório ou do Storage) → URL local da foto ou do áudio. Some ao recarregar. */
 export const previasDeFoto = new Map<string, string>();
 
 function mexer(qc: QueryClient, conversa: string, fn: (mensagens: Message[], ultima: boolean) => Message[]) {
@@ -20,13 +20,14 @@ function mexer(qc: QueryClient, conversa: string, fn: (mensagens: Message[], ult
 }
 
 export function mostrarPrevia(qc: QueryClient | undefined, conversa: string, arquivo: File, legenda: string | null) {
-  if (!qc || !arquivo.type.startsWith("image/") || typeof URL.createObjectURL !== "function") return null;
+  const tipo = arquivo.type.startsWith("image/") ? "image" : arquivo.type.startsWith("audio/") ? "audio" : null;
+  if (!qc || !tipo || typeof URL.createObjectURL !== "function") return null;
   const id = `temp-previa-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   previasDeFoto.set(id, URL.createObjectURL(arquivo));
   const agora = new Date().toISOString();
   const mensagem = {
     id, organization_id: "", conversation_id: conversa, channel_session_id: "", contact_id: "",
-    external_id: null, type: "image", direction: "outbound", status: "queued", ack: null,
+    external_id: null, type: tipo, direction: "outbound", status: "queued", ack: null,
     error_code: null, error_message: null, body: legenda, media_url: null, media_mime: arquivo.type,
     media_size_bytes: null, media_storage_path: id, reply_to_message_id: null, sent_via: "user",
     sent_by_user_id: null, sent_at: agora, delivered_at: null, read_at: null,

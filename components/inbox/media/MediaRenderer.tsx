@@ -1,6 +1,7 @@
 "use client";
 import { useT } from "@/hooks/i18n/useT";
 import { DERIVACAO_TERMINADA, MARCADOR_NAO_LIDA } from "@/lib/messaging/media/derivable";
+import { previasDeFoto } from "@/lib/inbox/previa-de-foto";
 import type { Message } from "@/lib/types/messaging";
 
 import { AudioPlayer } from "./AudioPlayer";
@@ -76,7 +77,12 @@ export function MediaRenderer({
         agora - new Date(message.created_at).getTime() < TETO_AVISO_TRANSCREVENDO_MS;
       return (
         <div className="flex flex-col gap-2">
-          <AudioPlayer messageId={message.id} isOutbound={isOutbound} mime={message.media_mime} />
+          <AudioPlayer
+            messageId={message.id}
+            isOutbound={isOutbound}
+            mime={message.media_mime}
+            src={message.media_storage_path ? previasDeFoto.get(message.media_storage_path) : undefined}
+          />
           {texto ? (
             <>
               <span
