@@ -38,6 +38,8 @@ export function ImageMedia({ messageId, alt, src: fonte, storagePath }: Props) {
   const t = useT();
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [open, setOpen] = useState(false);
+  // Proporção da foto, medida na miniatura, para a ampliada já abrir do tamanho certo.
+  const [proporcao, setProporcao] = useState<number>();
   /**
    * Segundo estágio do zoom (#4149): 1× na abertura, 2× no clique.
    *
@@ -82,7 +84,11 @@ export function ImageMedia({ messageId, alt, src: fonte, storagePath }: Props) {
         )}
       >
         {state === "loading" && <Skeleton className="absolute inset-0 h-full w-full" />}
-        <img src={miniSrc} alt={alt} loading="lazy" onLoad={() => setState("ready")} onError={() => setState("error")} className="h-full w-full object-cover" />
+        <img src={miniSrc} alt={alt} loading="lazy" onLoad={(e) => {
+          const { naturalWidth: largura, naturalHeight: altura } = e.currentTarget;
+          if (largura && altura) setProporcao(largura / altura);
+          setState("ready");
+        }} onError={() => setState("error")} className="h-full w-full object-cover" />
       </button>
       {baixar && state === "ready" && (
         <a
@@ -120,7 +126,16 @@ export function ImageMedia({ messageId, alt, src: fonte, storagePath }: Props) {
                 alt={alt}
                 // `scale` inline (e não classe) porque é o valor que o teste mede
                 // e o que o navegador aplica; a transição é a classe ao lado.
-                style={{ transform: ampliada ? "scale(2)" : undefined, transformOrigin: ampliada ? "top left" : undefined }}
+                style={{
+                  transform: ampliada ? "scale(2)" : undefined,
+                  transformOrigin: ampliada ? "top left" : undefined,
+                  // A miniatura já baixada aparece na hora; a original cobre quando chega.
+                  aspectRatio: proporcao,
+                  backgroundImage: `url("${miniSrc}")`,
+                  backgroundSize: "contain",
+                  backgroundPosition: "center",
+                  backgroundRepeat: "no-repeat",
+                }}
                 className="max-h-[85vh] w-full rounded-lg object-contain transition-transform duration-200 motion-reduce:transition-none"
               />
             </button>
