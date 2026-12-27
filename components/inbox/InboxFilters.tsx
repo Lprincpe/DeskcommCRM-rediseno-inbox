@@ -1156,12 +1156,12 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
           {filtrosAtivos > 0 && (
             <div className="flex flex-wrap items-center gap-1" data-testid="filtros-ligados">
               {value.onlyUnread && (
-                <button type="button" className={CHIP_LIGADO} onClick={() => onChange({ ...value, onlyUnread: false })}>
+                <button type="button" className={CHIP_LIGADO} aria-label={`${t("Remover")} ${t("Não lidos")}`} onClick={() => onChange({ ...value, onlyUnread: false })}>
                   {t("Não lidos")} <X size={11} aria-hidden />
                 </button>
               )}
               {value.onlyGroups && (
-                <button type="button" className={CHIP_LIGADO} onClick={() => onChange({ ...value, onlyGroups: false })}>
+                <button type="button" className={CHIP_LIGADO} aria-label={`${t("Remover")} ${t("Grupos")}`} onClick={() => onChange({ ...value, onlyGroups: false })}>
                   {t("Grupos")} <X size={11} aria-hidden />
                 </button>
               )}

@@ -1051,7 +1051,7 @@ function EtapaDoNegocio({
         <Select value={lead.stage_id} onValueChange={(v) => void escolher(v)} disabled={mover.isPending || enviandoDados}>
           <SelectTrigger
             id={`etapa-${lead.id}`}
-            className="h-10 min-w-0 flex-1 justify-between gap-1.5 rounded-[10px] border-border bg-surface px-3 text-sm font-semibold lg:h-8"
+            className="h-11 min-w-0 flex-1 justify-between gap-1.5 rounded-[10px] border-border bg-surface px-3 text-sm font-semibold lg:h-8"
             data-testid="inbox-etapa-select"
           >
             <SelectValue />
@@ -1721,7 +1721,7 @@ export function CRMSidePanel({
       : [];
 
   // As ações frequentes ficam à vista, cada uma um módulo que se pode esconder.
-  const CLASSE_DO_BOTAO = "h-10 bg-surface px-3 text-sm text-accent lg:h-8";
+  const CLASSE_DO_BOTAO = "h-11 bg-surface px-3 text-sm text-accent lg:h-8";
   const doTopo = {
     "dados-do-contato":
       contactId && apoAberto && demaisCamposDoContato.length > 0 ? (
@@ -2320,7 +2320,7 @@ export function CRMSidePanel({
               {demaisCamposDoContato.length > 0 && modulos.some((m) => m.id === "dados-do-contato" && m.visivel) ? (
                 <button
                   type="button"
-                  className="flex min-h-8 w-full items-center gap-1 text-left text-sm font-semibold"
+                  className="flex min-h-11 w-full items-center gap-1 lg:min-h-8 text-left text-sm font-semibold"
                   title={displayName}
                   aria-expanded={apoAberto}
                   data-testid="inbox-abrir-dados-do-contato"

@@ -141,7 +141,7 @@ export function FichaRapida({
       className="ficha-compacta border-t border-border"
     >
       {!recolhida && (
-        <summary className="min-h-10 cursor-pointer content-center text-sm font-semibold text-text lg:min-h-8">
+        <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold text-text lg:min-h-8">
           {t("Dados rápidos")}
         </summary>
       )}

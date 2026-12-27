@@ -115,7 +115,7 @@ export function PainelDoContatoDesplegables({ topo, identidade, aviso, modulos, 
 
       <button
         type="button"
-        className="flex min-h-10 shrink-0 items-center justify-between border-t border-border text-sm font-semibold lg:min-h-8"
+        className="flex min-h-11 shrink-0 items-center justify-between border-t border-border text-sm font-semibold lg:min-h-8"
         aria-expanded={mais}
         data-testid="inbox-mais-do-painel"
         onClick={() => setMais((v) => !v)}

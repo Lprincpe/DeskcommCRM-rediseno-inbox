@@ -20,12 +20,17 @@ export function painelDoBloco(page: Page, _bloco: IdModuloDaLateral): Locator {
 /** Abaixo de 1536 px o painel nasce recolhido para quem nunca escolheu. */
 export async function expandirPainelDoContato(page: Page): Promise<void> {
   const botao = page.locator('[data-testid="inbox-recolher-painel"]:visible');
+  // Os desplegables moram em «Mais», que nasce fechado.
+  const mais = page.locator('[data-testid="inbox-mais-do-painel"]:visible');
   const ficha = page.locator('[data-testid="inbox-desplegables-do-contato"]:visible');
-  await expect(botao.or(ficha).first()).toBeVisible({ timeout: 60_000 });
+  await expect(botao.or(mais).first()).toBeVisible({ timeout: 60_000 });
   // O recolhimento automático acontece num efeito, depois da primeira pintura.
   await expect(async () => {
     if ((await botao.count()) && (await botao.getAttribute("aria-expanded")) === "false") {
       await botao.click();
+    }
+    if ((await mais.count()) && (await mais.getAttribute("aria-expanded")) === "false") {
+      await mais.click();
     }
     await expect(ficha).toHaveCount(1, { timeout: 2_000 });
   }).toPass({ timeout: 30_000 });
@@ -43,4 +48,11 @@ export async function abrirAbaDoContato(page: Page, aba: AbaDoContato): Promise<
 export async function abrirAbaDoBloco(page: Page, bloco: IdModuloDaLateral): Promise<void> {
   await abrirAbaDoContato(page, "resumo" as AbaDoContato);
   await expect(page.locator(`[data-modulo="${bloco}"]`).first()).toBeAttached();
+}
+
+/** No computador os filtros abrem pelo ícone ao lado da busca; no celular, pela gaveta. */
+export async function abrirFiltros(page: Page): Promise<void> {
+  const icone = page.getByTestId("alternar-filtros");
+  await expect(icone).toBeVisible({ timeout: 60_000 });
+  if ((await icone.getAttribute("aria-expanded")) === "false") await icone.click();
 }

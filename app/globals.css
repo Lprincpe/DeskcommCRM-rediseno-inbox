@@ -1780,3 +1780,8 @@
 .ficha-compacta button[role="combobox"]:focus-visible { border-color: var(--color-border, #c7c7cc); }
 .ficha-compacta .campos [role="group"] { flex: 1 1 100%; justify-content: flex-end; }
 .ficha-compacta .campos [role="group"] button { height: 28px; min-width: 32px; }
+@media (max-width: 1023px) {
+  .ficha-compacta input,
+  .ficha-compacta button[role="combobox"],
+  .ficha-compacta .campos [role="group"] button { height: 44px; min-width: 44px; font-size: 16px; }
+}
