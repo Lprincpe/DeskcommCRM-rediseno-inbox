@@ -156,6 +156,8 @@ export interface Tarefa {
    * `lib/tarefas/setor-da-tarefa.ts`.
    */
   setor?: SetorDaTarefa | null;
+  /** DERIVADO: de quem é a tarefa (contato dela ou do negócio), para o cartão. */
+  contato?: { id: string; nome: string } | null;
 }
 
 export interface NovaTarefa {

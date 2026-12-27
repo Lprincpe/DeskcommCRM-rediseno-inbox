@@ -79,7 +79,7 @@ export default async function TarefasPage({
   const supabase = await createClient();
   const { data: funis } = await supabase
     .from("crm_pipelines")
-    .select("id, name")
+    .select("id, name, vocabulary, is_default")
     .eq("organization_id", activeOrg.orgId)
     .eq("is_archived", false)
     .order("position");
@@ -115,7 +115,9 @@ export default async function TarefasPage({
         podeApagarVarias={podeApagarVarias}
         filtroInicial={filtroInicial}
         escopoProprio={escopoProprio}
-        funis={(funis ?? []) as Array<{ id: string; name: string }>}
+        funis={(funis ?? []).map(({ id, name }) => ({ id, name }) as { id: string; name: string })}
+        // Como a empresa chama o negócio (funil padrão): "Matrícula", "Pedido"…
+        nomeDoNegocio={(funis?.find((f) => f.is_default)?.vocabulary as { deal?: string } | null)?.deal}
         setoresLigados={await moduloLigado(createAdminClient(), "setores")}
       />
     </VistaDaPagina>

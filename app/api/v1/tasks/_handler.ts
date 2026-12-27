@@ -37,6 +37,7 @@ import {
   COLUNAS_DA_TAREFA,
   conferirNegocioEContato,
 } from "@/lib/tarefas/negocio-da-tarefa";
+import { anexarContatoDaTarefa } from "@/lib/tarefas/contato-da-tarefa";
 import {
   criarProximaSemDerrubar,
   normalizarRegra,
@@ -254,6 +255,11 @@ export async function listarTarefasHandler(
   // Antes do #4883 este filtro casava com `attendant_sector_members` por
   // `assigned_to`: o setor de QUEM TEM a tarefa. O selo agora mostra o setor de
   // onde ela NASCEU, e o filtro tem de casar com o selo.
+  // Só para a tela (sessão): a resposta do token e a contagem seguem como eram.
+  if (!doToken && !enxuta) {
+    lista = await anexarContatoDaTarefa(supabase, ctx.organization_id, lista);
+  }
+
   const querSetor = filtros.com_setor === true || Boolean(filtros.sector_id);
   if (!querSetor) return { tasks: lista };
 

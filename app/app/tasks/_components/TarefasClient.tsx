@@ -46,6 +46,7 @@ export function TarefasClient({
   filtroInicial = "todos",
   escopoProprio = null,
   funis = [],
+  nomeDoNegocio,
   setoresLigados = false,
 }: {
   podeEditar: boolean;
@@ -68,6 +69,8 @@ export function TarefasClient({
    */
   escopoProprio?: EscopoDaTelaDeTarefas;
   funis?: FunilDoFiltro[];
+  /** A palavra da empresa para o negócio; ausente, vale o rótulo genérico. */
+  nomeDoNegocio?: string;
   /** Módulo opcional de setores (doc 213), lido no servidor pela página. Ausente = desligado. */
   setoresLigados?: boolean;
 }) {
@@ -204,7 +207,7 @@ export function TarefasClient({
           <h1 className="text-2xl font-semibold tracking-tight">{t("Tarefas")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {t(
-              "O que ficou combinado, com prazo. Tarefa presa a um negócio aparece na linha do tempo dele.",
+              "O que ficou combinado, com prazo.",
             )}
           </p>
           {escopoProprio && (
@@ -382,7 +385,10 @@ export function TarefasClient({
               )}
             >
               <Stack size={14} aria-hidden />
-              {t("Por card")}
+              {/* A palavra da empresa sai como ela escreveu; só o padrão é traduzido. */}
+              {nomeDoNegocio && nomeDoNegocio !== "Negócio"
+                ? t("Por {item}").replace("{item}", nomeDoNegocio.toLowerCase())
+                : t("Por card")}
             </button>
           </div>
 

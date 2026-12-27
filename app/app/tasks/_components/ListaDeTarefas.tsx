@@ -22,7 +22,7 @@ import {
   type PrioridadeDaTarefa,
   type Tarefa,
 } from "@/lib/tarefas/tipos";
-import { CalendarBlank, CaretRight, Check, Kanban, PencilSimple, Trash, UserCircle } from "@/lib/ui/icons";
+import { CalendarBlank, CaretRight, ChatCircle, Check, Kanban, PencilSimple, Trash, UserCircle } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
 
 const SEM_SETOR: ReadonlyMap<string, Sector> = new Map();
@@ -210,6 +210,16 @@ function Linha({
             </span>
           ) : null}
           <SeloDeSetor setor={tarefa.setor} setores={setores} />
+          {tarefa.contato ? (
+            <Link
+              href={`/app/contacts/${tarefa.contato.id}`}
+              className="flex min-w-0 max-w-[16rem] items-center gap-1 font-medium text-foreground hover:underline"
+              title={tarefa.contato.nome}
+            >
+              <ChatCircle size={12} aria-hidden className="shrink-0" />
+              <span className="truncate">{tarefa.contato.nome}</span>
+            </Link>
+          ) : null}
           {mostrarNegocio && tarefa.lead ? (
             <Link
               href={`/app/leads/${tarefa.lead.id}`}
