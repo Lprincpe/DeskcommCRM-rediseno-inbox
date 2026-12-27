@@ -1,6 +1,6 @@
 "use client";
 import { useT } from "@/hooks/i18n/useT";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CaretDown, CaretLeft, CaretRight, DotsThree, Funnel, MagnifyingGlass, X } from "@/lib/ui/icons";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
@@ -240,9 +240,6 @@ export function comAba(value: InboxFiltersValue, tab: InboxTab): InboxFiltersVal
 /** Os três estados do vocabulário de etiqueta (#1336) — ver `estadoDoVocabulario`. */
 type EstadoDoVocabularioDeTag = "carregando" | "vazio" | "com-itens";
 
-const CHIP_LIGADO =
-  "inline-flex h-7 items-center gap-1 rounded-full bg-accent-soft px-2 text-xs font-medium text-accent";
-
 interface Props {
   value: InboxFiltersValue;
   onChange: (next: InboxFiltersValue) => void;
@@ -272,11 +269,9 @@ interface Props {
    * coluna de 272 px gastava 44 px de topo num comando de uma vez por sessão.
    */
   acaoDaBusca?: ReactNode;
-  /** A ordem da fila, que mora dentro dos filtros. */
-  ordem?: ReactNode;
 }
 
-export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasIniciais, acaoDaBusca, ordem }: Props) {
+export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasIniciais, acaoDaBusca }: Props) {
   const t = useT();
   const [abasDaPessoa, setAbasDaPessoa] = useState<AbaDaPessoa[]>(() => abasIniciais ?? abasPadrao());
   const [organizandoAbas, setOrganizandoAbas] = useState(false);
@@ -294,10 +289,8 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
    * conversa, não formulário.
    */
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
-  const [filtrosNaColuna, setFiltrosNaColuna] = useState(false);
   const filtrosAtivos = contarFiltrosAtivos(value);
   const tabsListRef = useRef<HTMLDivElement>(null);
-  const medirAbas = useRef<(() => void) | null>(null);
   const [moreTabs, setMoreTabs] = useState({ left: false, right: false });
   const updateMoreTabs = useCallback(() => {
     const list = tabsListRef.current;
@@ -323,7 +316,6 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
         list.scrollLeft = Math.max(0, Math.min(maxScroll, selectedCenter - list.clientWidth / 2));
       }
       updateMoreTabs();
-      medirAbas.current?.();
     };
     centerSelectedTab();
     if (typeof ResizeObserver === "undefined") return;
@@ -473,33 +465,6 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
    * um número que se apresenta como total sem ser. O `title` explica o corte.
    */
   const contagensTruncadas = counts?.truncadas ?? [];
-  // AS ABAS FICAM NUMA LINHA SÓ: as que não cabem vão para «Mais». A aberta e
-  // «Todas» têm a vez primeiro. Sem largura medida (servidor, teste) nada sai.
-  const [semEspaco, setSemEspaco] = useState<InboxTab[]>([]);
-  const larguras = useRef(new Map<string, number>());
-  useLayoutEffect(() => {
-    const lista = tabsListRef.current;
-    if (!lista) return;
-    const medir = () => {
-      const gatilhos = Array.from(lista.querySelectorAll<HTMLElement>("[data-aba]"));
-      for (const g of gatilhos) if (g.offsetWidth > 0) larguras.current.set(g.dataset.aba!, g.offsetWidth);
-      if (lista.clientWidth === 0) return;
-      const ids = gatilhos.map((g) => g.dataset.aba as InboxTab);
-      const vez = [...ids].sort((a, b) => peso(a) - peso(b));
-      let sobra = lista.clientWidth;
-      const fora: InboxTab[] = [];
-      for (const id of vez) {
-        const precisa = (larguras.current.get(id) ?? 0) + 16;
-        if (precisa - 16 <= sobra) sobra -= precisa;
-        else fora.push(id);
-      }
-      const naOrdem = ids.filter((id) => fora.includes(id));
-      setSemEspaco((atual) => (atual.join() === naOrdem.join() ? atual : naOrdem));
-    };
-    const peso = (id: InboxTab) => (id === value.tab ? 0 : id === "all" ? 1 : 2);
-    medirAbas.current = medir;
-    medir();
-  });
   const countFor: Partial<Record<InboxTab, number>> = {
     // `fila` é o nome novo; `unassigned` é o alias que a rota versionada mantém.
     // O `??` cobre a janela em que a página ainda lê um cache de react-query
@@ -1048,24 +1013,10 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                   <X size={14} aria-hidden />
                 </button>
               )}
+              {/* Vista simples/completa: ícone pequeno no fim do campo de busca. */}
+              <InterruptorDeVista compacto className="absolute right-0 top-1/2 -translate-y-1/2" />
             </div>
-            {/* No computador o ícone abre os filtros logo abaixo; fechados, a lista ganha as linhas. */}
-            <button
-              type="button"
-              data-testid="alternar-filtros"
-              aria-label={t("Filtros")}
-              title={t("Filtros")}
-              aria-expanded={filtrosNaColuna}
-              onClick={() => setFiltrosNaColuna((v) => !v)}
-              className={cn(
-                "hidden size-9 shrink-0 items-center justify-center gap-0.5 rounded-full text-xs font-semibold transition-colors md:flex",
-                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
-                filtrosNaColuna || filtrosAtivos > 0 ? "bg-accent-soft text-accent" : "bg-surface-elevated text-text-muted",
-              )}
-            >
-              <Funnel size={15} aria-hidden />
-              {filtrosAtivos > 0 && <span className="tabular-nums">{filtrosAtivos}</span>}
-            </button>
+            {acaoDaBusca}
             {/* A PORTA DA GAVETA (#5465). O número é o que impede a porta cega:
                 com três filtros ligados e escondidos, a lista vazia parecia
                 defeito. É o `SheetTrigger` da gaveta: ele dá `aria-haspopup`,
@@ -1093,7 +1044,6 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                 )}
               </button>
             </SheetTrigger>
-            {acaoDaBusca}
           </div>
 
           {/* OS SELETORES NO COMPUTADOR — o bloco estático de sempre, logo abaixo
@@ -1102,10 +1052,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
               numa linha que se desloca por dentro; nada empilha. */}
           <div
             data-testid="fila-de-filtros"
-            className={cn(
-              "hidden w-full min-w-0 flex-wrap items-center gap-2 [&>div]:min-w-0 [&>div:not(:first-child)]:w-full [&_[role=combobox]]:min-w-0 [&_[role=combobox]]:flex-1",
-              filtrosNaColuna && "md:flex",
-            )}
+            className="hidden w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto [scrollbar-width:none] md:flex md:flex-wrap md:overflow-visible [&>div]:min-w-0 [&>div:not(:first-child)]:w-full [&_[role=combobox]]:min-w-0 [&_[role=combobox]]:flex-1"
           >
             {/* No computador os dois chips descem para a linha de baixo da
                 busca (#6051); no celular eles moram na gaveta (abaixo),
@@ -1148,34 +1095,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
             </button>
             </div>
             {temSeletoresDeFiltro && seletoresDeFiltro}
-            <InterruptorDeVista compacto />
-            {ordem}
           </div>
-
-          {/* Filtros ligados ficam à vista e saem com um toque. */}
-          {filtrosAtivos > 0 && (
-            <div className="flex flex-wrap items-center gap-1" data-testid="filtros-ligados">
-              {value.onlyUnread && (
-                <button type="button" className={CHIP_LIGADO} aria-label={`${t("Remover")} ${t("Não lidos")}`} onClick={() => onChange({ ...value, onlyUnread: false })}>
-                  {t("Não lidos")} <X size={11} aria-hidden />
-                </button>
-              )}
-              {value.onlyGroups && (
-                <button type="button" className={CHIP_LIGADO} aria-label={`${t("Remover")} ${t("Grupos")}`} onClick={() => onChange({ ...value, onlyGroups: false })}>
-                  {t("Grupos")} <X size={11} aria-hidden />
-                </button>
-              )}
-              <button
-                type="button"
-                className="h-7 px-1 text-xs text-text-muted underline"
-                onClick={() =>
-                  onChange({ ...value, onlyUnread: false, onlyGroups: false, tag: undefined, tagMode: undefined, assigned_to: undefined, channel_session_id: undefined, sector_id: undefined })
-                }
-              >
-                {t("Limpar filtros")}
-              </button>
-            </div>
-          )}
 
           {/* A GAVETA DO CELULAR (#5465) — o `Sheet` do repo (Radix Dialog), e não
               um painel feito à mão: é ele que dá Esc para fechar, foco preso
@@ -1224,8 +1144,6 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
               </button>
             </div>
             {seletoresDeFiltro}
-            <InterruptorDeVista compacto />
-            {ordem}
           </SheetContent>
         </Sheet>
       </div>
@@ -1287,7 +1205,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                Com `justify-between` cada aba ocupa o que o rótulo pede e a
                sobra vira espaço entre elas. `flex-nowrap` vence o `flex-wrap`
                abaixo do `md`; do `md` para cima nada mudou. */
-            className="h-auto min-w-0 flex-1 flex-nowrap justify-start gap-x-4 overflow-x-auto rounded-none bg-transparent p-0 [scrollbar-width:none] md:flex-nowrap md:overflow-hidden max-md:justify-between max-md:gap-x-0.5 max-md:overflow-visible"
+            className="h-auto min-w-0 flex-1 flex-nowrap justify-start gap-x-4 overflow-x-auto rounded-none bg-transparent p-0 [scrollbar-width:none] md:flex-wrap md:gap-y-1 max-md:justify-between max-md:gap-x-0.5 max-md:overflow-visible"
           >
             {tabs.map((tab) => {
               const meta = INBOX_TABS.find((t) => t.value === tab)!;
@@ -1299,7 +1217,6 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                 <TabsTrigger
                   key={tab}
                   value={tab}
-                  data-aba={tab}
                   className={cn(
                     "shrink-0 gap-1 rounded-none border-b-2 border-transparent px-0 pb-2 pt-1 text-xs font-medium text-text-muted data-[state=active]:border-accent data-[state=active]:bg-transparent data-[state=active]:text-text data-[state=active]:shadow-none",
                     // `max-md:shrink` + `min-w-0`: se a tela for estreita
@@ -1307,7 +1224,6 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                     // «…» em vez de empurrar a linha para fora da tela.
                     "max-md:min-w-0 max-md:shrink max-md:gap-0.5 max-md:text-[11px] max-md:whitespace-nowrap",
                     foraDaLinha && "max-md:hidden",
-                    semEspaco.includes(tab) && "md:hidden",
                   )}
                 >
                   <span className="max-md:truncate">{t(meta.label)}</span>
@@ -1378,7 +1294,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                     )}
                     <CaretDown size={11} aria-hidden />
                   </>
-                ) : ocultas.length + semEspaco.length > 0 ? (
+                ) : ocultas.length > 0 ? (
                   <>
                     {t("Mais")}
                     <CaretDown size={11} aria-hidden />
@@ -1389,14 +1305,14 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
-              {ocultas.length + semEspaco.length > 0 && (
+              {ocultas.length > 0 && (
                 <>
-                  <DropdownMenuLabel className="text-xs">{t("Mais abas")}</DropdownMenuLabel>
+                  <DropdownMenuLabel className="text-xs">{t("Abas ocultas")}</DropdownMenuLabel>
                   <DropdownMenuRadioGroup
                     value={ativaOculta ? value.tab : ""}
                     onValueChange={(v) => onChange(comAba(value, v as InboxTab))}
                   >
-                    {[...semEspaco, ...ocultas].map((tab) => {
+                    {ocultas.map((tab) => {
                       const count = countFor[tab];
                       return (
                         <DropdownMenuRadioItem key={tab} value={tab} className="text-xs">

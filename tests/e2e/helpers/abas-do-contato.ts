@@ -49,10 +49,3 @@ export async function abrirAbaDoBloco(page: Page, bloco: IdModuloDaLateral): Pro
   await abrirAbaDoContato(page, "resumo" as AbaDoContato);
   await expect(page.locator(`[data-modulo="${bloco}"]`).first()).toBeAttached();
 }
-
-/** No computador os filtros abrem pelo ícone ao lado da busca; no celular, pela gaveta. */
-export async function abrirFiltros(page: Page): Promise<void> {
-  const icone = page.getByTestId("alternar-filtros");
-  await expect(icone).toBeVisible({ timeout: 60_000 });
-  if ((await icone.getAttribute("aria-expanded")) === "false") await icone.click();
-}

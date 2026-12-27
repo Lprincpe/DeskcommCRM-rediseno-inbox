@@ -27,7 +27,6 @@
  * O caminho feliz é o que teste manual já cobre. O que paga é provocar a falha:
  * uma letra só, espaço duplo, termo inexistente, filtro que zera a lista.
  */
-import { abrirFiltros } from "./helpers/abas-do-contato";
 import { expect, test } from "./helpers/test";
 
 import { esperarCacheCurtoVencer, esperarEscritaDeFora } from "./helpers/cache-curto";
@@ -139,7 +138,6 @@ test('"Não lidos" VAI ao servidor — o defeito era filtrar a página carregada
     if (r.url().includes("unread=true")) comUnread.push(r.url());
   });
 
-  await abrirFiltros(page);
   await page.getByRole("button", { name: /Não lidos/i }).click();
 
   await expect
@@ -253,53 +251,37 @@ test("número e Não lidos sobrevivem à recarga e permanecem na sua organizaç�
       await expect(page.getByTestId(`tenant-switcher-item-${canais[1]!.org}`)).toHaveCount(0);
     });
     await trocar(canais[0]!.org);
-    await abrirFiltros(page);
     await numero.click();
     await page.getByRole("option", { name: canais[0]!.nome, exact: true }).click();
-    await abrirFiltros(page);
     await naoLidos.click();
-    await abrirFiltros(page);
     await expect(naoLidos).toHaveAttribute("aria-pressed", "true");
     await page.reload();
-    await abrirFiltros(page);
     await expect(numero).toHaveText(canais[0]!.nome);
-    await abrirFiltros(page);
     await expect(naoLidos).toHaveAttribute("aria-pressed", "true");
 
     await trocar(canais[1]!.org);
-    await abrirFiltros(page);
     await expect(numero).toHaveText("Todos os números");
-    await abrirFiltros(page);
     await expect(naoLidos).toHaveAttribute("aria-pressed", "false");
-    await abrirFiltros(page);
     await numero.click();
     await page.getByRole("option", { name: canais[1]!.nome, exact: true }).click();
     await trocar(canais[0]!.org);
-    await abrirFiltros(page);
     await expect(numero).toHaveText(canais[0]!.nome);
-    await abrirFiltros(page);
     await expect(naoLidos).toHaveAttribute("aria-pressed", "true");
     await trocar(canais[1]!.org);
-    await abrirFiltros(page);
     await expect(numero).toHaveText(canais[1]!.nome);
-    await abrirFiltros(page);
     await expect(naoLidos).toHaveAttribute("aria-pressed", "false");
 
     const removido = await db.from("channel_sessions").delete().eq("organization_id", canais[1]!.org).eq("id", canais[1]!.id);
     expect(removido.error).toBeNull();
     await page.reload();
-    await abrirFiltros(page);
     await expect(numero).toHaveText("Número removido");
     mkdirSync("evidence/antigos-core-3402", { recursive: true });
     await page.screenshot({ path: "evidence/antigos-core-3402/numero-removido.png" });
     await page.getByRole("button", { name: "Limpar filtros", exact: true }).click();
     await page.reload();
-    await abrirFiltros(page);
     await expect(numero).toHaveText("Todos os números");
     await trocar(canais[0]!.org);
-    await abrirFiltros(page);
     await expect(numero).toHaveText(canais[0]!.nome);
-    await abrirFiltros(page);
     await expect(naoLidos).toHaveAttribute("aria-pressed", "true");
     await page.screenshot({ path: "evidence/antigos-core-3402/filtros-restaurados.png" });
 
@@ -309,16 +291,11 @@ test("número e Não lidos sobrevivem à recarga e permanecem na sua organizaç�
       Object.defineProperty(window, "localStorage", { configurable: true, get() { throw new DOMException("Bloqueado", "SecurityError"); } });
     });
     await page.reload();
-    await abrirFiltros(page);
     await expect(naoLidos).toHaveAttribute("aria-pressed", "false");
-    await abrirFiltros(page);
     await naoLidos.click();
-    await abrirFiltros(page);
     await expect(naoLidos).toHaveAttribute("aria-pressed", "true");
-    await abrirFiltros(page);
     await numero.click();
     await page.getByRole("option", { name: canais[0]!.nome, exact: true }).click();
-    await abrirFiltros(page);
     await expect(numero).toHaveText(canais[0]!.nome);
   } finally {
     const limpezas = await Promise.allSettled(orgs.map((id) => db.from("organizations").delete().eq("id", id)));
