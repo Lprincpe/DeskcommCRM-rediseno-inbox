@@ -3,6 +3,8 @@
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 import { format } from "date-fns";
 import { useT } from "@/hooks/i18n/useT";
+import { idiomaDoSeletor, temaDoSeletor } from "@/lib/ui/seletor-de-emoji";
+import { useIdioma } from "@/lib/i18n/IdiomaProvider";
 import { ArrowBendUpLeft, ArrowBendUpRight, CalendarX, CaretDown, Check, Checks, Clock, DownloadSimple, FileText, PencilSimple, Robot, Trash, WarningOctagon, X } from "@/lib/ui/icons";
 import { mediaDownloadSrc } from "@/components/inbox/media/media-utils";
 import { lazy, Suspense, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -297,6 +299,7 @@ export function MessageBubble({
     return () => clearInterval(timer);
   }, []);
   const localeDaData = useLocaleDeData();
+  const idioma = useIdioma();
   const t = useT();
   const isOutbound = message.direction === "outbound";
   const time = format(new Date(message.sent_at), "HH:mm", { locale: localeDaData });
@@ -1091,7 +1094,8 @@ export function MessageBubble({
             <Suspense fallback={<Skeleton className="h-[420px] w-[min(352px,calc(100vw-4rem))]" />}>
               <PickerDeReacao
                 data={async () => (await import("@emoji-mart/data")).default}
-                locale="pt"
+                locale={idiomaDoSeletor(idioma)}
+                theme={temaDoSeletor()}
                 previewPosition="none"
                 perLine={colunasDoSeletorDeReacao(window.innerWidth)}
                 onEmojiSelect={(e: { native: string }) => {

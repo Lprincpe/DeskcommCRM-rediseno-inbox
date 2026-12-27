@@ -7,6 +7,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Smiley } from "@/lib/ui/icons";
+import { adiantarSeletorDeEmoji, idiomaDoSeletor, temaDoSeletor } from "@/lib/ui/seletor-de-emoji";
+import { useIdioma } from "@/lib/i18n/IdiomaProvider";
 
 // Lazy: o picker (+dados) só carrega quando o usuário abre — zero peso no bundle do inbox.
 const Picker = lazy(() => import("@emoji-mart/react"));
@@ -39,6 +41,8 @@ export function EmojiButton({ disabled, onPick }: Props) {
                 className="shrink-0 pointer-coarse:hidden"
                 aria-label={t("Emoji")}
                 disabled={disabled}
+                onPointerEnter={adiantarSeletorDeEmoji}
+                onFocus={adiantarSeletorDeEmoji}
               >
                 <Smiley size={18} weight="regular" aria-hidden />
               </Button>
@@ -59,10 +63,12 @@ export function EmojiButton({ disabled, onPick }: Props) {
 }
 
 function EmojiPickerLazy({ onPick }: { onPick: (emoji: string) => void }) {
+  const idioma = useIdioma();
   return (
     <Picker
       data={async () => (await import("@emoji-mart/data")).default}
-      locale="pt"
+      locale={idiomaDoSeletor(idioma)}
+      theme={temaDoSeletor()}
       previewPosition="none"
       onEmojiSelect={(e: { native: string }) => onPick(e.native)}
     />
