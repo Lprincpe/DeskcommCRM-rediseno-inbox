@@ -42,6 +42,7 @@ import { useUploadMedia, type DestinoDoUpload } from "@/hooks/inbox/useUploadMed
 import { useRascunhoAssistido } from "@/hooks/inbox/useRascunhoAssistido";
 import { imagemDoClipboard } from "@/lib/inbox/clipboard-image";
 import { recusaDeAnexoGrande } from "@/lib/messaging/media/types";
+import { reduzirFoto } from "@/lib/messaging/media/reduzir-foto";
 import {
   interpolateTemplate,
   motivoDoCuringaLiteral,
@@ -396,6 +397,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
   const mencoesRestauradas = useRef<MencaoEscolhida[]>([]);
   const send = useSendMessage();
   const upload = useUploadMedia();
+  const [subindoAnexo, setSubindoAnexo] = useState(false);
   const createNote = useCreateNote();
   const templates = useMessageTemplates();
   // Os GRUPOS (#3245) — vazio é o caso de quem nunca criou grupo, e aí a barra
@@ -987,12 +989,14 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
   async function enviarAnexos(caption: string): Promise<void> {
     if (suspenso || enviandoAnexos.current) return;
     enviandoAnexos.current = true;
+    // A janela do anexo sai no clique; só volta se algo falhar.
+    setSubindoAnexo(true);
     const destino: DestinoDoUpload = pendingEm === "note" ? "nota" : "mensagem";
     // Só o primeiro anexo que aceita legenda leva o texto da mensagem (#3151).
     const indiceLegenda = indiceDaLegenda(pendingFiles);
     try {
       for (const [indice, arquivo] of pendingFiles.entries()) {
-        const uploaded = await upload.mutateAsync({ conversationId, file: arquivo, destino });
+        const uploaded = await upload.mutateAsync({ conversationId, file: await reduzirFoto(arquivo), destino });
         if (destino === "nota") {
           await createNote.mutateAsync({
             conversation_id: conversationId,
@@ -1020,6 +1024,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
     } catch {
       // A mutação que falhou mostra o erro e a prévia conserva o que faltou.
     } finally {
+      setSubindoAnexo(false);
       enviandoAnexos.current = false;
     }
   }
@@ -1603,9 +1608,14 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
           </div>
         </div>
       </div>
+      {subindoAnexo && (
+        <p role="status" className="px-3 py-1 text-xs text-muted-foreground">
+          {t("Enviando anexo…")}
+        </p>
+      )}
       <AttachmentPreviewDialog
         ref={previewRef}
-        suspenso={suspenso}
+        suspenso={suspenso || subindoAnexo}
         files={pendingFiles}
         legendaInicial={legendaInicial}
         notaInterna={pendingEm === "note"}

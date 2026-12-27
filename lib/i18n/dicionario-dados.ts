@@ -17714,6 +17714,7 @@ export const DICIONARIO: Traducoes = {
   "Novo prazo": { es: "Nuevo plazo" },
   "Próximas": { es: "Próximas" },
   "Ver todas": { es: "Ver todas" },
+  "Enviando anexo…": { es: "Enviando archivo…" },
   "Etapa do negócio": { es: "Etapa del negocio" },
   "Botão Marcar compromisso": { es: "Botón Agendar cita" },
   "Botão Novo negócio": { es: "Botón Nuevo negocio" },
