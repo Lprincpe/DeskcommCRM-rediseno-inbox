@@ -66,6 +66,8 @@ import type { CapacidadeDaOrganizacao } from "@/lib/organizacao/capacidades";
 export const MODULOS_DA_LATERAL = [
   // O TOPO da ficha, na ordem em que aparece: etapa, ficha rápida, carteira e
   // os botões. Cada um se esconde e muda de lugar como qualquer módulo.
+  // Os demais campos do contato (quem paga, quem responde), recolhidos.
+  "dados-do-contato",
   "etapa",
   "ficha-rapida",
   "carteira",
@@ -108,6 +110,7 @@ export const CHAVE_DOS_MODULOS = "modulos_da_lateral";
  * `dicionario.ts` com espanhol.
  */
 export const ROTULO_DO_MODULO: Record<IdModuloDaLateral, string> = {
+  "dados-do-contato": "Dados do contato",
   etapa: "Etapa do negócio",
   "ficha-rapida": "Dados rápidos",
   "botao-compromisso": "Botão Marcar compromisso",
@@ -223,7 +226,7 @@ export const modulosDaLateralSchema = z
   .min(1)
   .max(MODULOS_DA_LATERAL.length * 2);
 
-const TOPO_ANTES_DA_CARTEIRA: readonly IdModuloDaLateral[] = ["etapa", "ficha-rapida"];
+const TOPO_ANTES_DA_CARTEIRA: readonly IdModuloDaLateral[] = ["dados-do-contato", "etapa", "ficha-rapida"];
 const TOPO_DEPOIS_DA_CARTEIRA: readonly IdModuloDaLateral[] = [
   "botao-compromisso",
   "botao-negocio",

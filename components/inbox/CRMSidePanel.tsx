@@ -1711,9 +1711,31 @@ export function CRMSidePanel({
     modulos.some((m) => m.id === "ficha-rapida" && m.visivel) &&
     Boolean(contactId) && camposDoContatoNaFicha.length + camposDoNegocioNaFicha.length > 0;
 
+  // O que não está nos Dados rápidos fica a um toque (responsável, documento…).
+  const demaisCamposDoContato =
+    summaryContactId === contactId && !contact?.is_anonymized
+      ? (dadosDaFicha?.campos ?? []).filter((d) => !d.ficha_rapida)
+      : [];
+
   // As ações frequentes ficam à vista, cada uma um módulo que se pode esconder.
   const CLASSE_DO_BOTAO = "h-11 bg-surface px-3 text-sm text-accent lg:h-9";
   const doTopo = {
+    "dados-do-contato":
+      contactId && demaisCamposDoContato.length > 0 ? (
+        <FichaRapida
+          key={`contato:${contactId}`}
+          recolhida
+          contactId={contactId}
+          nome={dadosDaFicha?.name ?? ""}
+          camposDoContato={demaisCamposDoContato}
+          valoresDoContato={dadosDaFicha?.custom_fields ?? {}}
+          negocio={null}
+          camposDoNegocio={[]}
+          podeEditar={podeEditarValor && !readonly}
+          onSalvo={recarregar}
+          valor={null}
+        />
+      ) : null,
     etapa: negocioAtivo ? (
       <NegocioEmDestaque
         lead={negocioAtivo}

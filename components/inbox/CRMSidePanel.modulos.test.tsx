@@ -42,6 +42,7 @@ const CONVERSA = "cv-1";
 /** A lateral de HOJE, escrita à mão: é o controle do "usuário novo". */
 const LATERAL_DE_HOJE = [
   // O topo da ficha: cada bloco e cada botão é um módulo.
+  "dados-do-contato",
   "etapa",
   "ficha-rapida",
   "carteira",
@@ -85,6 +86,7 @@ const OFERECIDOS_SEM_HOTELARIA = LATERAL_DE_HOJE.filter((id) => id !== "hospedag
 // no DOM é a da seção, e dentro de cada uma a do catálogo: carteira no topo, depois
 // Negócio, Atividade, Dados e Automação.
 const DESENHO_NO_DOM = [
+  "dados-do-contato",
   "etapa",
   "ficha-rapida",
   "carteira",

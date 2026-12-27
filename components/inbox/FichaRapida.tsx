@@ -39,6 +39,8 @@ interface Props {
   valor: ReactNode;
   podeEditar: boolean;
   onSalvo: () => void;
+  /** O bloco recolhido dos demais dados do contato: sem nome e fechado. */
+  recolhida?: boolean;
 }
 
 export function FichaRapida({
@@ -51,6 +53,7 @@ export function FichaRapida({
   valor,
   podeEditar,
   onSalvo,
+  recolhida = false,
 }: Props) {
   const t = useT();
   const editarContato = useUpdateContact(contactId);
@@ -116,6 +119,8 @@ export function FichaRapida({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rascunho, gravado]);
 
+  const Caixa = recolhida ? "details" : "section";
+
   function desfazer() {
     if (!anterior) return;
     // Chave que não existia volta como `null`, para o diff enxergar a volta.
@@ -130,17 +135,28 @@ export function FichaRapida({
   }
 
   return (
-    <section data-testid="inbox-ficha-rapida" className="space-y-3 rounded-lg border border-border bg-surface p-3">
-      <h3 className="text-sm font-semibold text-text">{t("Dados rápidos")}</h3>
+    <Caixa
+      data-testid={recolhida ? "inbox-dados-do-contato" : "inbox-ficha-rapida"}
+      className="space-y-3 rounded-lg border border-border bg-surface p-3"
+    >
+      {recolhida ? (
+        <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold text-text lg:min-h-6">
+          {t("Dados do contato")}
+        </summary>
+      ) : (
+        <h3 className="text-sm font-semibold text-text">{t("Dados rápidos")}</h3>
+      )}
       <fieldset disabled={!podeEditar} className="min-w-0 space-y-3">
-        <label className="block space-y-1 text-xs font-medium text-text">
-          {t("Nome")}
-          <Input
-            data-testid="ficha-rapida-nome"
-            value={rascunho.nome}
-            onChange={(e) => setRascunho((r) => ({ ...r, nome: e.target.value }))}
-          />
-        </label>
+        {!recolhida && (
+          <label className="block space-y-1 text-xs font-medium text-text">
+            {t("Nome")}
+            <Input
+              data-testid="ficha-rapida-nome"
+              value={rascunho.nome}
+              onChange={(e) => setRascunho((r) => ({ ...r, nome: e.target.value }))}
+            />
+          </label>
+        )}
         {camposDoContato.length > 0 && (
           <CustomFieldsEditor
             fields={camposDoContato}
@@ -174,6 +190,6 @@ export function FichaRapida({
           ) : null}
         </div>
       ) : null}
-    </section>
+    </Caixa>
   );
 }
