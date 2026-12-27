@@ -20,6 +20,7 @@ import {
  */
 const BASE = "/api/v1/tasks";
 const CHAVE = ["crm_tasks"] as const;
+const APAGAR_DE_CADA_VEZ = 6;
 
 export interface FiltrosDeTarefa {
   status?: string;
@@ -159,21 +160,41 @@ export function useTasks(filtros: FiltrosDeTarefa = {}, opcoes: OpcoesDeTarefas 
     onSettled: invalidar,
   });
 
+  // Some da tela no clique, antes da resposta do servidor. Se algo falhar, a
+  // releitura do fim traz de volta o que não foi apagado.
+  const tirarDaTela = async (ids: string[]) => {
+    await queryClient.cancelQueries({ queryKey: CHAVE });
+    const fora = new Set(ids);
+    queryClient.setQueriesData<{ tasks: Tarefa[] }>({ queryKey: CHAVE }, (antes) =>
+      antes ? { ...antes, tasks: antes.tasks.filter((t) => !fora.has(t.id)) } : antes,
+    );
+  };
+
+  const apagarNoServidor = async (id: string) => {
+    const res = await fetch(`${BASE}/${id}`, { method: "DELETE" });
+    return leJson<{ deleted: boolean }>(res, "Não foi possível apagar a tarefa.");
+  };
+
   const apagar = useMutation({
-    mutationFn: async (id: string) => {
-      const res = await fetch(`${BASE}/${id}`, { method: "DELETE" });
-      return leJson<{ deleted: boolean }>(res, "Não foi possível apagar a tarefa.");
-    },
-    onSuccess: invalidar,
+    mutationFn: apagarNoServidor,
+    onMutate: (id: string) => tirarDaTela([id]),
+    onSettled: invalidar,
   });
 
   const apagarEmMassa = useMutation({
+    // Em levas, e a falha de uma não interrompe as outras: antes, o primeiro
+    // erro deixava o resto da seleção sem apagar.
     mutationFn: async (ids: string[]) => {
-      for (const id of ids) {
-        const res = await fetch(`${BASE}/${id}`, { method: "DELETE" });
-        await leJson<{ deleted: boolean }>(res, "Não foi possível apagar a tarefa.");
+      let falha: unknown = null;
+      for (let inicio = 0; inicio < ids.length; inicio += APAGAR_DE_CADA_VEZ) {
+        const leva = ids.slice(inicio, inicio + APAGAR_DE_CADA_VEZ);
+        for (const r of await Promise.allSettled(leva.map(apagarNoServidor))) {
+          if (r.status === "rejected") falha ??= r.reason;
+        }
       }
+      if (falha) throw falha;
     },
+    onMutate: tirarDaTela,
     onSettled: invalidar,
   });
 
