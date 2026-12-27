@@ -332,10 +332,10 @@ function RespostasEmBotao({
           data-testid="respostas-no-celular"
           disabled={disabled}
           title={dica}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1 self-start rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50 md:hidden"
+          className="relative inline-flex min-h-8 shrink-0 items-center gap-1 self-start rounded-full border border-border bg-card px-3 text-xs font-medium before:absolute before:inset-x-0 before:-inset-y-1.5 text-foreground hover:bg-muted disabled:opacity-50 md:hidden"
         >
           {t("Respostas rápidas")}
-          <span aria-hidden className="rounded-full bg-muted px-1.5 text-sm tabular-nums text-muted-foreground">
+          <span aria-hidden className="rounded-full bg-muted px-1.5 text-[10px] tabular-nums text-muted-foreground">
             {recursos.length}
           </span>
         </button>

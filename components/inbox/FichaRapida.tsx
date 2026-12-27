@@ -131,7 +131,7 @@ export function FichaRapida({
 
   return (
     <section data-testid="inbox-ficha-rapida" className="space-y-3 rounded-lg border border-border bg-surface p-3">
-      <h3 className="text-sm font-semibold text-text">{t("Ficha rápida")}</h3>
+      <h3 className="text-sm font-semibold text-text">{t("Dados rápidos")}</h3>
       <fieldset disabled={!podeEditar} className="min-w-0 space-y-3">
         <label className="block space-y-1 text-xs font-medium text-text">
           {t("Nome")}

@@ -109,7 +109,7 @@ export const CHAVE_DOS_MODULOS = "modulos_da_lateral";
  */
 export const ROTULO_DO_MODULO: Record<IdModuloDaLateral, string> = {
   etapa: "Etapa do negócio",
-  "ficha-rapida": "Ficha rápida",
+  "ficha-rapida": "Dados rápidos",
   "botao-compromisso": "Botão Marcar compromisso",
   "botao-negocio": "Botão Novo negócio",
   "botao-tarefa": "Botão Nova tarefa",

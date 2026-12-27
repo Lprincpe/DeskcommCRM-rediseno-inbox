@@ -17728,7 +17728,7 @@ export const DICIONARIO: Traducoes = {
   "Só o administrador pode definir a vista da empresa.": { es: "Solo el administrador puede definir la vista de la empresa." },
   "Confirme a verificação em duas etapas para salvar para a empresa.": { es: "Confirma la verificación en dos pasos para guardar para la empresa." },
   "Editar etapas": { es: "Editar etapas" },
-  "Ficha rápida": { es: "Ficha rápida" },
+  "Dados rápidos": { es: "Datos rápidos" },
   "Mostrar na ficha rápida": { es: "Mostrar en la ficha rápida" },
   "Aparece no alto do painel da conversa, para quem atende preencher sem sair do chat. Até 7 campos.": { es: "Aparece arriba en el panel de la conversación, para completar sin salir del chat. Hasta 7 campos." },
   "Dias e horário": { es: "Días y horario" },
