@@ -41,12 +41,19 @@ const CONVERSA = "cv-1";
 
 /** A lateral de HOJE, escrita à mão: é o controle do "usuário novo". */
 const LATERAL_DE_HOJE = [
+  // O topo da ficha: cada bloco e cada botão é um módulo.
+  "etapa",
+  "ficha-rapida",
+  "carteira",
+  "botao-compromisso",
+  "botao-negocio",
+  "botao-tarefa",
+  "botao-contato",
   "contato",
   // O bloco de notas da equipe: logo abaixo do contato, à mão.
   "anotacoes",
   // Um bloco para as duas fontes de etiqueta (#5212, item 3).
   "tags",
-  "carteira",
   "anuncio",
   "perfil-enriquecido",
   "demandas",
@@ -78,12 +85,18 @@ const OFERECIDOS_SEM_HOTELARIA = LATERAL_DE_HOJE.filter((id) => id !== "hospedag
 // no DOM é a da seção, e dentro de cada uma a do catálogo: carteira no topo, depois
 // Negócio, Atividade, Dados e Automação.
 const DESENHO_NO_DOM = [
+  "etapa",
+  "ficha-rapida",
   "carteira",
+  "botao-compromisso",
+  "botao-negocio",
+  "botao-tarefa",
+  "botao-contato",
   "demandas", "leads", "compras", "pedidos",
   "anotacoes", "tarefas", "atividade", "acervo",
   "contato", "tags", "anuncio", "perfil-enriquecido", "hospedagem",
   "followup", "memoria", "roteiros",
-].filter((id) => id === "carteira" || LATERAL_DE_HOJE.includes(id as never));
+].filter((id) => LATERAL_DE_HOJE.includes(id as never));
 
 /** Os módulos desenhados DENTRO de uma seção da ficha, na ordem do DOM. */
 const modulosNaAba = (secao: string) =>
@@ -167,6 +180,8 @@ vi.mock("@hello-pangea/dnd", () => ({
 /** A action de gravar, pela MESMA régua do servidor. */
 vi.mock("@/app/actions/inbox/modulosDaLateral", () => ({
   salvarModulosDaLateral: (...args: unknown[]) => h.salvar(...args),
+  carregarLateralDaEmpresa: async () => ({ modulos: null, podeDefinir: false }),
+  definirLateralDaEmpresa: vi.fn(),
 }));
 
 import { CRMSidePanel } from "./CRMSidePanel";

@@ -50,7 +50,12 @@ import {
 } from "@/lib/inbox/modulos-da-lateral";
 import { ArrowsClockwise, DragHandle, Gear } from "@/lib/ui/icons";
 
-import { salvarModulosDaLateral, type ErroDosModulosDaLateral } from "@/app/actions/inbox/modulosDaLateral";
+import {
+  carregarLateralDaEmpresa,
+  definirLateralDaEmpresa,
+  salvarModulosDaLateral,
+  type ErroDosModulosDaLateral,
+} from "@/app/actions/inbox/modulosDaLateral";
 
 interface Props {
   /** A lista GRAVADA, já normalizada pelo servidor. */
@@ -71,6 +76,8 @@ const MENSAGEM_DO_ERRO: Record<ErroDosModulosDaLateral, string> = {
   somente_leitura: "Este acesso é somente leitura: a lateral não pode ser salva.",
   validacao: "A escolha enviada não é válida. Recarregue a página e tente de novo.",
   falha: "Não foi possível salvar a lateral. Tente novamente.",
+  sem_permissao: "Só o administrador pode definir a vista da empresa.",
+  mfa: "Confirme a verificação em duas etapas para salvar para a empresa.",
 };
 
 export function DialogoDosModulos({ modulos, onSalvos, capacidades = NENHUMA_CAPACIDADE }: Props) {
@@ -80,6 +87,10 @@ export function DialogoDosModulos({ modulos, onSalvos, capacidades = NENHUMA_CAP
   // esta empresa vê — bloco de módulo opcional desligado fica fora, no lugar dele.
   const [rascunho, setRascunho] = useState<ModuloDaLateral[]>(modulos);
   const [salvando, setSalvando] = useState(false);
+  const [empresa, setEmpresa] = useState<{ modulos: ModuloDaLateral[] | null; podeDefinir: boolean }>({
+    modulos: null,
+    podeDefinir: false,
+  });
 
   /**
    * O rascunho nasce do GRAVADO a cada abertura: sair sem salvar não deixa
@@ -88,7 +99,12 @@ export function DialogoDosModulos({ modulos, onSalvos, capacidades = NENHUMA_CAP
    * vezes e é o que o `react-hooks/set-state-in-effect` cobra.
    */
   const aoMudarAbertura = useCallback((proximo: boolean) => {
-    if (proximo) setRascunho(modulos);
+    if (proximo) {
+      setRascunho(modulos);
+      void Promise.resolve(carregarLateralDaEmpresa())
+        .then((lida) => lida && setEmpresa(lida))
+        .catch(() => undefined);
+    }
     setAberto(proximo);
   }, [modulos]);
 
@@ -105,6 +121,24 @@ export function DialogoDosModulos({ modulos, onSalvos, capacidades = NENHUMA_CAP
     if (resultado.source.index === resultado.destination.index) return;
     mover(resultado.source.index, resultado.destination.index);
   }, [mover]);
+
+  const salvarParaAEmpresa = useCallback(async () => {
+    setSalvando(true);
+    try {
+      const resposta = await definirLateralDaEmpresa(rascunho);
+      if (!resposta.ok) {
+        toast.error(t(MENSAGEM_DO_ERRO[resposta.erro]));
+        return;
+      }
+      onSalvos(resposta.modulos);
+      toast.success(t("Vista da empresa salva."));
+      setAberto(false);
+    } catch {
+      toast.error(t(MENSAGEM_DO_ERRO.falha));
+    } finally {
+      setSalvando(false);
+    }
+  }, [onSalvos, rascunho, t]);
 
   const salvar = useCallback(async () => {
     setSalvando(true);
@@ -212,15 +246,26 @@ export function DialogoDosModulos({ modulos, onSalvos, capacidades = NENHUMA_CAP
           </p>
         )}
 
+        {empresa.podeDefinir && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => void salvarParaAEmpresa()}
+            disabled={salvando}
+          >
+            {t("Salvar para toda a empresa")}
+          </Button>
+        )}
+
         <DialogFooter className="flex-wrap gap-2 sm:justify-between">
           <Button
             type="button"
             variant="ghost"
-            onClick={() => setRascunho(modulosPadrao())}
+            onClick={() => setRascunho(empresa.modulos ?? modulosPadrao())}
             disabled={salvando}
           >
             <ArrowsClockwise size={14} className="mr-1" aria-hidden />
-            {t("Restaurar padrão")}
+            {empresa.modulos ? t("Usar a vista da empresa") : t("Restaurar padrão")}
           </Button>
           <div className="flex gap-2">
             <Button type="button" variant="outline" onClick={() => setAberto(false)} disabled={salvando}>

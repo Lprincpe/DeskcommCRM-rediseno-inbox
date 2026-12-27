@@ -1708,53 +1708,82 @@ export function CRMSidePanel({
       ? (negocioAtivo?.field_defs ?? []).filter((d) => d.ficha_rapida)
       : [];
   const temFichaRapida =
+    modulos.some((m) => m.id === "ficha-rapida" && m.visivel) &&
     Boolean(contactId) && camposDoContatoNaFicha.length + camposDoNegocioNaFicha.length > 0;
 
-  // As ações frequentes ficam à vista, acima das seções que abrem e fecham.
-  const acoesRapidas = (
-          <div className="grid grid-cols-2 gap-1.5 [&>*:last-child:nth-child(odd)]:col-span-2" data-testid="inbox-acoes-rapidas">
-            {contactId && conversation ? (
-              <Button asChild size="sm" variant="outline" className="h-11 bg-surface px-3 text-sm text-accent lg:h-9">
-                <Link href={`/app/agenda?contato=${contactId}&conversa=${conversation.id}`}>
-                  <CalendarBlank size={12} className="mr-1" weight="regular" aria-hidden />
-                  {t("Marcar compromisso")}
-                </Link>
-              </Button>
-            ) : null}
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-11 bg-surface px-3 text-sm text-accent lg:h-9"
-              disabled={readonly || !contactId || (leadDialogOpen && defaultPipeline.isLoading)}
-              onClick={() => setLeadDialogOpen(true)}
-            >
-              <Users size={12} className="mr-1" weight="regular" aria-hidden />
-              {leadDialogOpen && defaultPipeline.isLoading ? t("Carregando…") : t("Novo negócio")}
-            </Button>
-            {contactId && podeCriarTarefa && (
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-11 bg-surface px-3 text-sm text-accent lg:h-9"
-                disabled={readonly}
-                onClick={() => setTarefaDialogOpen(true)}
-              >
-                <CalendarCheck size={12} className="mr-1" weight="regular" aria-hidden />
-                {t("Nova tarefa")}
-              </Button>
-            )}
-            {contactId && (
-              <Button asChild size="sm" variant="outline" className="h-11 bg-surface px-3 text-sm text-accent lg:h-9">
-                <Link href={`/app/contacts/${contactId}`}>
-                  {t("Ver contato")}
-                  <ArrowRight size={12} className="ml-1" weight="regular" aria-hidden />
-                </Link>
-              </Button>
-            )}
-          </div>
-  );
+  // As ações frequentes ficam à vista, cada uma um módulo que se pode esconder.
+  const CLASSE_DO_BOTAO = "h-11 bg-surface px-3 text-sm text-accent lg:h-9";
+  const doTopo = {
+    etapa: negocioAtivo ? (
+      <NegocioEmDestaque
+        lead={negocioAtivo}
+        podeEditarEtapas={(user.is_platform_admin && !user.support) || roleAtLeast(activeOrg?.role, "manager")}
+        onMovido={recarregar}
+      />
+    ) : null,
+    "ficha-rapida":
+      temFichaRapida && contactId ? (
+        <FichaRapida
+          key={`${contactId}:${negocioAtivo?.id ?? ""}`}
+          contactId={contactId}
+          nome={dadosDaFicha?.name ?? ""}
+          camposDoContato={camposDoContatoNaFicha}
+          valoresDoContato={dadosDaFicha?.custom_fields ?? {}}
+          negocio={negocioAtivo}
+          camposDoNegocio={camposDoNegocioNaFicha}
+          podeEditar={podeEditarValor && !readonly}
+          onSalvo={recarregar}
+          valor={
+            negocioAtivo ? (
+              <ValorDoNegocio
+                key={`ficha-valor-${negocioAtivo.id}`}
+                lead={negocioAtivo}
+                moeda={negocioAtivo.currency ?? activeOrg?.currency ?? MOEDA_PADRAO}
+                podeEditar={podeEditarValor && !readonly}
+                onSalvo={recarregar}
+              />
+            ) : null
+          }
+        />
+      ) : null,
+    "botao-compromisso":
+      contactId && conversation ? (
+        <Button asChild size="sm" variant="outline" className={CLASSE_DO_BOTAO}>
+          <Link href={`/app/agenda?contato=${contactId}&conversa=${conversation.id}`}>
+            <CalendarBlank size={12} className="mr-1" weight="regular" aria-hidden />
+            {t("Marcar compromisso")}
+          </Link>
+        </Button>
+      ) : null,
+    "botao-negocio": (
+      <Button
+        size="sm" variant="outline" className={CLASSE_DO_BOTAO}
+        disabled={readonly || !contactId || (leadDialogOpen && defaultPipeline.isLoading)}
+        onClick={() => setLeadDialogOpen(true)}
+      >
+        <Users size={12} className="mr-1" weight="regular" aria-hidden />
+        {leadDialogOpen && defaultPipeline.isLoading ? t("Carregando…") : t("Novo negócio")}
+      </Button>
+    ),
+    "botao-tarefa":
+      contactId && podeCriarTarefa ? (
+        <Button size="sm" variant="outline" className={CLASSE_DO_BOTAO} disabled={readonly} onClick={() => setTarefaDialogOpen(true)}>
+          <CalendarCheck size={12} className="mr-1" weight="regular" aria-hidden />
+          {t("Nova tarefa")}
+        </Button>
+      ) : null,
+    "botao-contato": contactId ? (
+      <Button asChild size="sm" variant="outline" className={CLASSE_DO_BOTAO}>
+        <Link href={`/app/contacts/${contactId}`}>
+          {t("Ver contato")}
+          <ArrowRight size={12} className="ml-1" weight="regular" aria-hidden />
+        </Link>
+      </Button>
+    ) : null,
+  };
 
   const conteudo: Record<IdModuloDaLateral, ReactNode> = {
+    ...doTopo,
     contato: (
       <section data-testid="inbox-contato">
         <h3 className="text-sm font-semibold text-text">
@@ -2306,44 +2335,6 @@ export function CRMSidePanel({
         }
         modulos={modulos}
         conteudo={conteudo}
-        destaque={
-          temFichaRapida || negocioAtivo ? (
-            <>
-              {negocioAtivo && (
-                <NegocioEmDestaque
-                  lead={negocioAtivo}
-                  podeEditarEtapas={(user.is_platform_admin && !user.support) || roleAtLeast(activeOrg?.role, "manager")}
-                  onMovido={recarregar}
-                />
-              )}
-              {temFichaRapida && contactId && (
-                <FichaRapida
-                  key={`${contactId}:${negocioAtivo?.id ?? ""}`}
-                  contactId={contactId}
-                  nome={dadosDaFicha?.name ?? ""}
-                  camposDoContato={camposDoContatoNaFicha}
-                  valoresDoContato={dadosDaFicha?.custom_fields ?? {}}
-                  negocio={negocioAtivo}
-                  camposDoNegocio={camposDoNegocioNaFicha}
-                  podeEditar={podeEditarValor && !readonly}
-                  onSalvo={recarregar}
-                  valor={
-                    negocioAtivo ? (
-                      <ValorDoNegocio
-                        key={`ficha-valor-${negocioAtivo.id}`}
-                        lead={negocioAtivo}
-                        moeda={negocioAtivo.currency ?? activeOrg?.currency ?? MOEDA_PADRAO}
-                        podeEditar={podeEditarValor && !readonly}
-                        onSalvo={recarregar}
-                      />
-                    ) : null
-                  }
-                />
-              )}
-            </>
-          ) : null
-        }
-        acoes={acoesRapidas}
         rodape={
           /*
             "MARCAR SEM INTERESSE" (decisão D3): o "não" que chegou por áudio, ligação ou

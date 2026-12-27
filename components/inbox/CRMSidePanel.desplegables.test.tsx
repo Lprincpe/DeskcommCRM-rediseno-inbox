@@ -16,6 +16,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ConversationWithContact } from "@/hooks/inbox/useConversationsRealtime";
 import { phoneForDisplay } from "@/lib/channels/phone-variants";
 import { MODULOS_DA_LATERAL } from "@/lib/inbox/modulos-da-lateral";
+import { SECAO_DO_BLOCO } from "@/lib/inbox/secoes-da-ficha";
 
 const ORG = "00000000-0000-4000-8000-0000000005aa";
 const CONTATO = "c0000000-0000-4000-8000-000000000001";
@@ -198,7 +199,7 @@ describe("ficha em desplegables — vista completa", () => {
     for (const id of MODULOS_DA_LATERAL) {
       const el = document.querySelectorAll(`[data-modulo="${id}"]`);
       expect(el.length, `o módulo "${id}" deveria aparecer uma vez`).toBe(1);
-      if (id === "carteira") {
+      if (SECAO_DO_BLOCO[id] === "topo") {
         expect(el[0]!.closest('[data-testid="inbox-topo-do-contato"]')).toBeNull();
         expect(el[0]!.closest("[data-secao]")).toBeNull();
       } else if (SECAO_ESPERADA[id]) {

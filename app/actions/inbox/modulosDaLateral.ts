@@ -20,27 +20,122 @@ import { revalidatePath } from "next/cache";
 
 import { audit } from "@/lib/audit";
 import { invalidarUsuario } from "@/lib/auth/cache-curto";
-import { loadAuthUser } from "@/lib/auth/server";
+import { loadAuthUser, mfaEmDivida, resolveActiveOrg } from "@/lib/auth/server";
 import { supportWriteError } from "@/lib/impersonate/support";
 import {
+  CHAVE_DA_EMPRESA,
   CHAVE_DOS_MODULOS,
+  lerLateralDaEmpresa,
   lerModulosDaLateral,
+  mesmaLateral,
   modulosDaLateralSchema,
   normalizarModulos,
   type ModuloDaLateral,
 } from "@/lib/inbox/modulos-da-lateral";
 import { logger } from "@/lib/logger";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 /**
  * Códigos, e não frases: a tela traduz (pt-BR/es/en) — a mesma régua das outras
  * actions de configuração.
  */
-export type ErroDosModulosDaLateral = "sessao" | "somente_leitura" | "validacao" | "falha";
+export type ErroDosModulosDaLateral =
+  | "sessao"
+  | "somente_leitura"
+  | "validacao"
+  | "falha"
+  | "sem_permissao"
+  | "mfa";
 
 export type RespostaDosModulosDaLateral =
   | { ok: true; modulos: ModuloDaLateral[] }
   | { ok: false; erro: ErroDosModulosDaLateral };
+
+type AuthUser = NonNullable<Awaited<ReturnType<typeof loadAuthUser>>>;
+
+/**
+ * A lateral que a empresa definiu, se definiu. Falha de leitura vira `null` (o
+ * padrão do produto): a lateral não deixa de abrir por causa dela.
+ */
+async function lateralDaEmpresa(authUser: AuthUser) {
+  try {
+    const org = await resolveActiveOrg(authUser);
+    if (!org) return { org: null, modulos: null };
+    const { data } = await createAdminClient()
+      .from("organizations")
+      .select("settings")
+      .eq("id", org.orgId)
+      .maybeSingle();
+    return { org, modulos: lerLateralDaEmpresa(data?.settings) };
+  } catch (e) {
+    logger.warn("[inbox-modulos] não li a lateral da empresa", { error: String(e) });
+    return { org: null, modulos: null };
+  }
+}
+
+/** O que o diálogo precisa saber ao abrir. */
+export async function carregarLateralDaEmpresa(): Promise<{
+  modulos: ModuloDaLateral[] | null;
+  podeDefinir: boolean;
+}> {
+  const authUser = await loadAuthUser();
+  if (!authUser) return { modulos: null, podeDefinir: false };
+  const { org, modulos } = await lateralDaEmpresa(authUser);
+  return { modulos, podeDefinir: org?.role === "admin" && !supportWriteError(authUser.support) };
+}
+
+/**
+ * O administrador fixa a lateral da empresa. Vale para quem não personalizou a
+ * sua; a dele próprio deixa de existir, para ele ver o que os outros verão.
+ */
+export async function definirLateralDaEmpresa(
+  input: ModuloDaLateral[],
+): Promise<RespostaDosModulosDaLateral> {
+  const parsed = modulosDaLateralSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, erro: "validacao" };
+
+  const authUser = await loadAuthUser();
+  if (!authUser) return { ok: false, erro: "sessao" };
+  if (supportWriteError(authUser.support)) return { ok: false, erro: "somente_leitura" };
+  const org = await resolveActiveOrg(authUser);
+  if (!org || org.role !== "admin") return { ok: false, erro: "sem_permissao" };
+  if (await mfaEmDivida()) return { ok: false, erro: "mfa" };
+
+  const modulos = normalizarModulos(parsed.data);
+  const admin = createAdminClient();
+  const { data: atual, error: erroLeitura } = await admin
+    .from("organizations")
+    .select("settings")
+    .eq("id", org.orgId)
+    .maybeSingle();
+  if (erroLeitura) return { ok: false, erro: "falha" };
+  const settings = (atual?.settings ?? {}) as Record<string, unknown>;
+  const { error } = await admin
+    .from("organizations")
+    .update({ settings: { ...settings, [CHAVE_DA_EMPRESA]: modulos.map((m) => ({ id: m.id, visivel: m.visivel })) } })
+    .eq("id", org.orgId);
+  if (error) return { ok: false, erro: "falha" };
+
+  const supabase = await createClient();
+  await supabase.auth.updateUser({ data: { [CHAVE_DOS_MODULOS]: null } });
+  invalidarUsuario(authUser.id);
+
+  await audit({
+    action: "settings.inbox_sidebar_updated",
+    actorUserId: authUser.id,
+    organizationId: org.orgId,
+    resourceType: "organization",
+    resourceId: org.orgId,
+    metadata: {
+      escondidos: modulos.filter((m) => !m.visivel).map((m) => m.id),
+      ordem: modulos.map((m) => m.id),
+    },
+  });
+
+  revalidatePath("/app/inbox");
+  return { ok: true, modulos };
+}
 
 export async function salvarModulosDaLateral(
   input: ModuloDaLateral[],
@@ -59,9 +154,14 @@ export async function salvarModulosDaLateral(
   // cliente que mande só os visíveis não apaga a ordem dos escondidos.
   const modulos = normalizarModulos(parsed.data);
 
+  // Igual à vista da empresa: não grava cópia pessoal, para a pessoa continuar
+  // acompanhando o que o administrador mudar depois.
+  const { modulos: daEmpresa } = await lateralDaEmpresa(authUser);
+  const segueAEmpresa = daEmpresa !== null && mesmaLateral(modulos, daEmpresa);
+
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({
-    data: { [CHAVE_DOS_MODULOS]: modulos },
+    data: { [CHAVE_DOS_MODULOS]: segueAEmpresa ? null : modulos },
   });
   // #3696: o `getUser` vai para o cache curto; outra sessão da pessoa leria o metadata velho.
   invalidarUsuario(authUser.id);
@@ -121,5 +221,10 @@ export async function carregarModulosDaLateral(): Promise<{
     });
     return { ok: false, modulos: lerModulosDaLateral(undefined) };
   }
-  return { ok: true, modulos: lerModulosDaLateral(data.user?.user_metadata ?? undefined) };
+  const metadata = data.user?.user_metadata ?? undefined;
+  if (!Array.isArray(metadata?.[CHAVE_DOS_MODULOS])) {
+    const { modulos } = await lateralDaEmpresa(authUser);
+    if (modulos) return { ok: true, modulos };
+  }
+  return { ok: true, modulos: lerModulosDaLateral(metadata) };
 }

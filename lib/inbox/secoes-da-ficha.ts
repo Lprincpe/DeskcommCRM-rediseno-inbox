@@ -11,7 +11,13 @@ import type { IdModuloDaLateral } from "./modulos-da-lateral";
 import type { SecaoDaFicha } from "./vista";
 
 export const SECAO_DO_BLOCO: Record<IdModuloDaLateral, SecaoDaFicha | "topo"> = {
+  etapa: "topo",
+  "ficha-rapida": "topo",
   carteira: "topo",
+  "botao-compromisso": "topo",
+  "botao-negocio": "topo",
+  "botao-tarefa": "topo",
+  "botao-contato": "topo",
   leads: "negocio",
   compras: "negocio",
   pedidos: "negocio",

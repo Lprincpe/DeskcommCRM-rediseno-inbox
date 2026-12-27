@@ -64,12 +64,20 @@ import type { CapacidadeDaOrganizacao } from "@/lib/organizacao/capacidades";
  * no metadata gravado — nome estável, nunca rótulo traduzido.
  */
 export const MODULOS_DA_LATERAL = [
+  // O TOPO da ficha, na ordem em que aparece: etapa, ficha rápida, carteira e
+  // os botões. Cada um se esconde e muda de lugar como qualquer módulo.
+  "etapa",
+  "ficha-rapida",
+  "carteira",
+  "botao-compromisso",
+  "botao-negocio",
+  "botao-tarefa",
+  "botao-contato",
   "contato",
   "anotacoes",
   // As duas fontes de etiqueta num bloco só (#5212, item 3), na posição em que
   // as do contato já estavam: agrupar não reordena a lateral.
   "tags",
-  "carteira",
   "anuncio",
   "perfil-enriquecido",
   "demandas",
@@ -100,6 +108,12 @@ export const CHAVE_DOS_MODULOS = "modulos_da_lateral";
  * `dicionario.ts` com espanhol.
  */
 export const ROTULO_DO_MODULO: Record<IdModuloDaLateral, string> = {
+  etapa: "Etapa do negócio",
+  "ficha-rapida": "Ficha rápida",
+  "botao-compromisso": "Botão Marcar compromisso",
+  "botao-negocio": "Botão Novo negócio",
+  "botao-tarefa": "Botão Nova tarefa",
+  "botao-contato": "Botão Ver contato",
   contato: "Contato",
   anotacoes: "Anotações do cliente",
   tags: "Tags",
@@ -209,6 +223,28 @@ export const modulosDaLateralSchema = z
   .min(1)
   .max(MODULOS_DA_LATERAL.length * 2);
 
+const TOPO_ANTES_DA_CARTEIRA: readonly IdModuloDaLateral[] = ["etapa", "ficha-rapida"];
+const TOPO_DEPOIS_DA_CARTEIRA: readonly IdModuloDaLateral[] = [
+  "botao-compromisso",
+  "botao-negocio",
+  "botao-tarefa",
+  "botao-contato",
+];
+
+/** A chave de `organizations.settings` com a lateral que a empresa definiu. */
+export const CHAVE_DA_EMPRESA = "lateral_do_inbox";
+
+/** A vista da empresa, ou `null` quando ninguém a definiu. */
+export function lerLateralDaEmpresa(settings: unknown): ModuloDaLateral[] | null {
+  if (typeof settings !== "object" || settings === null) return null;
+  const valor = (settings as Record<string, unknown>)[CHAVE_DA_EMPRESA];
+  return Array.isArray(valor) ? normalizarModulos(valor) : null;
+}
+
+export function mesmaLateral(a: readonly ModuloDaLateral[], b: readonly ModuloDaLateral[]): boolean {
+  return a.length === b.length && a.every((m, i) => m.id === b[i]?.id && m.visivel === b[i]?.visivel);
+}
+
 /**
  * A lista COMPLETA e sem repetição, a partir de qualquer entrada.
  *
@@ -254,6 +290,22 @@ export function normalizarModulos(entrada: unknown): ModuloDaLateral[] {
   }
 
   if (ordenados.length === 0) return modulosPadrao();
+
+  // O topo nasceu depois de muita gente já ter gravado a sua ordem: para essa
+  // pessoa, cada bloco novo entra onde a tela já o desenhava (em volta da
+  // carteira), e não no fim.
+  // Sem a carteira na lista gravada não há onde ancorar: vão para o fim, como
+  // qualquer módulo novo.
+  if (posicoes.has("carteira")) {
+    const novos = (ids: readonly IdModuloDaLateral[]) =>
+      ids.filter((id) => !posicoes.has(id)).map((id) => ({ id, visivel: true }));
+    const antes = novos(TOPO_ANTES_DA_CARTEIRA);
+    const depois = novos(TOPO_DEPOIS_DA_CARTEIRA);
+    const carteira = ordenados.findIndex((m) => m.id === "carteira");
+    ordenados.splice(carteira + 1, 0, ...depois);
+    ordenados.splice(carteira, 0, ...antes);
+    for (const { id } of [...antes, ...depois]) posicoes.set(id, 0);
+  }
 
   // Os que faltaram entram no FIM e VISÍVEIS: módulo novo no produto nasce
   // aparecendo, como nasceu para quem nunca configurou nada.

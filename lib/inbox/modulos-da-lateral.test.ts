@@ -39,13 +39,20 @@ import {
  * constante é igual a si mesma.
  */
 const LATERAL_DE_HOJE = [
+  // O topo da ficha: cada bloco e cada botão é um módulo.
+  "etapa",
+  "ficha-rapida",
+  "carteira",
+  "botao-compromisso",
+  "botao-negocio",
+  "botao-tarefa",
+  "botao-contato",
   "contato",
   // O bloco de notas da equipe: logo abaixo do contato, à mão.
   "anotacoes",
   // As duas fontes de etiqueta viraram UM bloco (#5212, item 3), na posição
   // em que as do contato já estavam: agrupar não reordena a lateral.
   "tags",
-  "carteira",
   "anuncio",
   "perfil-enriquecido",
   "demandas",
@@ -198,7 +205,7 @@ describe("#3008 — mover módulo é conta de índice, e ela não pode errar", (
     const desceu = moverModulo(base, 0, 3);
     const subiu = moverModulo(desceu, 3, 0);
 
-    expect(ids(desceu).slice(0, 4)).toEqual(["anotacoes", "tags", "carteira", "contato"]);
+    expect(ids(desceu).slice(0, 4)).toEqual(["ficha-rapida", "carteira", "botao-compromisso", "etapa"]);
     expect(new Set(ids(desceu)).size).toBe(base.length);
     expect(ids(subiu)).toEqual(ids(base));
   });
@@ -264,7 +271,8 @@ describe("#5212 item 3 — os dois ids antigos de etiqueta viram um módulo", ()
       { id: "demandas", visivel: true },
     ]);
 
-    expect(ids(lido).slice(0, 4)).toEqual(["contato", "tags", "carteira", "demandas"]);
+    // Os blocos do topo, novos para quem já tinha gravado, entram em volta da carteira.
+    expect(ids(lido).slice(0, 6)).toEqual(["contato", "tags", "etapa", "ficha-rapida", "carteira", "botao-compromisso"]);
     // Nada duplicado e nada inventado: o catálogo inteiro, uma vez cada.
     expect(lido).toHaveLength(MODULOS_DA_LATERAL.length);
     expect(new Set(ids(lido))).toEqual(new Set(MODULOS_DA_LATERAL));
@@ -322,7 +330,7 @@ describe("Hotelaria T7 — bloco de módulo opcional na lateral", () => {
     const lista = ids(movido);
     expect(lista).toHaveLength(MODULOS_DA_LATERAL.length);
     expect(lista.indexOf("pedidos")).toBe(lista.indexOf("compras") - 1);
-    expect(ids(modulosDisponiveis(movido, []))).toEqual(ids(moverModulo(modulosDisponiveis(padrao, []), 13, 12)));
+    expect(ids(modulosDisponiveis(movido, []))).toEqual(ids(moverModulo(modulosDisponiveis(padrao, []), oferecidos.indexOf("pedidos"), oferecidos.indexOf("compras"))));
     // Fora de faixa: a mesma lista.
     expect(moverModuloOferecido(padrao, [], 0, 99)).toBe(padrao);
   });

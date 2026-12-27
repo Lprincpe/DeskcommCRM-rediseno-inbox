@@ -1647,6 +1647,7 @@ export const AUDIT_ACTIONS = [
   // e em que ordem. O metadata traz a ordem e os escondidos — é o que responde
   // "por que a tela desta pessoa é diferente" sem arrastar nome nem telefone.
   "user.inbox_modules_updated",
+  "settings.inbox_sidebar_updated",
   // "Sincronizar agenda do celular" (#2736): o gesto de IMPORTAR em bloco a
   // agenda do aparelho pareado — mesmo porquê do `contacts.imported` de planilha
   // ("quem trouxe esta base, e quando"), agora com o número de qual conexão veio.

@@ -36,15 +36,11 @@ interface Props {
   modulos: readonly ModuloDaLateral[];
   /** O bloco já montado de cada módulo — o mesmo mapa do painel. */
   conteudo: Record<IdModuloDaLateral, ReactNode>;
-  /** O negócio em destaque (etapa alterável), logo acima dos desplegables. */
-  destaque?: ReactNode;
-  /** Atalhos, depois da etapa e do vendedor. */
-  acoes?: ReactNode;
   /** A ação que encerra o atendimento comercial, no pé da ficha. */
   rodape?: ReactNode;
 }
 
-export function PainelDoContatoDesplegables({ topo, identidade, aviso, modulos, conteudo, destaque, acoes, rodape }: Props) {
+export function PainelDoContatoDesplegables({ topo, identidade, aviso, modulos, conteudo, rodape }: Props) {
   const t = useT();
   const { vista, setVista, secoes } = useVista();
   const [abertas, setAbertas] = useState<ReadonlySet<SecaoDaFicha>>(() => new Set<SecaoDaFicha>(["negocio"]));
@@ -52,6 +48,15 @@ export function PainelDoContatoDesplegables({ topo, identidade, aviso, modulos, 
   const visiveis = modulos.filter((m) => m.visivel);
   const noTopo = visiveis.filter((m) => SECAO_DO_BLOCO[m.id] === "topo");
   const blocosDa = (secao: SecaoDaFicha) => visiveis.filter((m) => SECAO_DO_BLOCO[m.id] === secao);
+
+  // Os botões vizinhos dividem uma grade de duas colunas; o ímpar ocupa a linha.
+  const grupos: ({ tipo: "bloco"; id: IdModuloDaLateral } | { tipo: "botoes"; ids: IdModuloDaLateral[] })[] = [];
+  for (const m of noTopo) {
+    const ultimo = grupos[grupos.length - 1];
+    if (!m.id.startsWith("botao-")) grupos.push({ tipo: "bloco", id: m.id });
+    else if (ultimo?.tipo === "botoes") ultimo.ids.push(m.id);
+    else grupos.push({ tipo: "botoes", ids: [m.id] });
+  }
 
   const comBloco = SECOES_DA_FICHA.filter((s) => blocosDa(s).length > 0);
   const mostradas = comBloco.filter((s) => secoes.includes(s));
@@ -83,14 +88,26 @@ export function PainelDoContatoDesplegables({ topo, identidade, aviso, modulos, 
           Os dois rolam com a ficha, e não ficam presos no topo: preso, o cartão
           de etapa (~180 px) somado à carteira (~95 px) tomava 60% da altura da
           ficha a 1366x768 e deixava ~270 px para os desplegables. */}
-      {destaque}
-      {noTopo.map((m) => (
-        <div key={m.id} data-modulo={m.id} className="contents">
-          {conteudo[m.id]}
-        </div>
-      ))}
-
-      {acoes}
+      {grupos.map((g) =>
+        g.tipo === "bloco" ? (
+          <div key={g.id} data-modulo={g.id} className="contents">
+            {conteudo[g.id]}
+          </div>
+        ) : (
+          <div key={g.ids[0]} className="grid grid-cols-2 gap-1.5" data-testid="inbox-acoes-rapidas">
+            {g.ids.map((id) => {
+              // Botão sem o que fazer nesta conversa não ocupa lugar na grade.
+              const comConteudo = g.ids.filter((outro) => conteudo[outro]);
+              const sobra = comConteudo.length % 2 === 1 && comConteudo[comConteudo.length - 1] === id;
+              return (
+                <div key={id} data-modulo={id} className={!conteudo[id] ? "hidden" : sobra ? "col-span-2 grid" : "grid"}>
+                  {conteudo[id]}
+                </div>
+              );
+            })}
+          </div>
+        ),
+      )}
 
       {aviso}
 
