@@ -119,7 +119,7 @@ export function FichaRapida({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rascunho, gravado]);
 
-  const Caixa = recolhida ? "details" : "section";
+  const Caixa = recolhida ? "section" : "details";
 
   function desfazer() {
     if (!anterior) return;
@@ -136,20 +136,19 @@ export function FichaRapida({
 
   return (
     <Caixa
+      {...(recolhida ? {} : { open: true })}
       data-testid={recolhida ? "inbox-dados-do-contato" : "inbox-ficha-rapida"}
-      className="space-y-3 rounded-lg border border-border bg-surface p-3"
+      className="ficha-compacta border-t border-border"
     >
-      {recolhida ? (
-        <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold text-text lg:min-h-6">
-          {t("Dados do contato")}
+      {!recolhida && (
+        <summary className="min-h-10 cursor-pointer content-center text-sm font-semibold text-text lg:min-h-8">
+          {t("Dados rápidos")}
         </summary>
-      ) : (
-        <h3 className="text-sm font-semibold text-text">{t("Dados rápidos")}</h3>
       )}
-      <fieldset disabled={!podeEditar} className="min-w-0 space-y-3">
+      <fieldset disabled={!podeEditar} className="min-w-0">
         {!recolhida && (
-          <label className="block space-y-1 text-xs font-medium text-text">
-            {t("Nome")}
+          <label className="linha">
+            <span>{t("Nome")}</span>
             <Input
               data-testid="ficha-rapida-nome"
               value={rascunho.nome}
@@ -164,7 +163,7 @@ export function FichaRapida({
             onChange={(contato) => setRascunho((r) => ({ ...r, contato }))}
             mode="contact"
             disabled={!podeEditar}
-            className="gap-3 md:grid-cols-1"
+            className="campos gap-0 md:grid-cols-1"
           />
         )}
         {camposDoNegocio.length > 0 && negocio && (
@@ -175,7 +174,7 @@ export function FichaRapida({
             mode="lead"
             leadId={negocio.id}
             disabled={!podeEditar}
-            className="gap-3 md:grid-cols-1"
+            className="campos gap-0 md:grid-cols-1"
           />
         )}
         {valor}

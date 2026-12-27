@@ -157,6 +157,7 @@ function montar(vista: Vista = "completa") {
 const SECAO_ESPERADA: Record<string, string> = {
   leads: "negocio", compras: "negocio", pedidos: "negocio",
   anotacoes: "atividade",
+  "botao-negocio": "negocio", "botao-tarefa": "atividade", "botao-contato": "dados", carteira: "dados",
   demandas: "negocio", tarefas: "atividade",
   tags: "dados",
   contato: "dados", anuncio: "dados", "perfil-enriquecido": "dados",
@@ -174,6 +175,9 @@ const cabecalhos = () =>
 
 const secaoDe = (el: Element): string =>
   el.closest<HTMLElement>("[data-secao]")?.dataset.secao ?? "fora";
+
+/** Tudo o que não é do dia a dia mora em «Mais», que nasce fechado. */
+const abrirMais = async () => userEvent.setup().click(await screen.findByTestId("inbox-mais-do-painel"));
 
 describe("ficha em desplegables — vista completa", () => {
   it("o topo fixo traz avatar, nome e telefone; a carteira vem logo depois, fora do topo fixo", async () => {
@@ -211,11 +215,14 @@ describe("ficha em desplegables — vista completa", () => {
   it("cada desplegable abre e fecha por conta própria", async () => {
     montar();
     await screen.findByTestId("inbox-topo-do-contato");
+    await abrirMais();
     const u = userEvent.setup();
     const botao = (nome: string) =>
       within(screen.getByTestId("inbox-desplegables-do-contato")).getByRole("button", { name: nome });
 
-    // Começa só com Negócio aberto.
+    // Começa com todos fechados.
+    expect(botao("Negócio").getAttribute("aria-expanded")).toBe("false");
+    await u.click(botao("Negócio"));
     expect(botao("Negócio").getAttribute("aria-expanded")).toBe("true");
     expect(botao("Atividade").getAttribute("aria-expanded")).toBe("false");
 
@@ -233,7 +240,6 @@ describe("ficha em desplegables — vista completa", () => {
     montar();
     await screen.findByTestId("inbox-topo-do-contato");
     const destaque = await screen.findByTestId("inbox-negocio-em-destaque");
-    expect(within(destaque).getByText("Empreendimento Aurora")).toBeInTheDocument();
     const seletor = within(destaque).getByTestId("inbox-etapa-do-negocio");
     const u = userEvent.setup();
     await u.click(within(seletor).getByRole("combobox", { name: "Etapa do funil" }));
@@ -254,7 +260,8 @@ describe("ficha em desplegables — vista completa", () => {
       el.getAttribute("data-modulo"),
     );
     expect(blocos).toEqual(["tags"]);
-    // Etiquetas moram em Dados, que nasce fechado.
+    // Etiquetas moram em Dados, dentro de «Mais».
+    await abrirMais();
     await userEvent.setup().click(
       within(screen.getByTestId("inbox-desplegables-do-contato")).getByRole("button", { name: "Dados" }),
     );
@@ -270,6 +277,7 @@ describe("ficha em desplegables — vista simples", () => {
   it("mostra só Negócio e Atividade, e oferece o caminho para a ficha toda", async () => {
     montar("simples");
     await screen.findByTestId("inbox-topo-do-contato");
+    await abrirMais();
     expect(cabecalhos()).toEqual(["Negócio", "Atividade"]);
 
     // Nada foi apagado: o botão leva à vista completa e os outros dois voltam.

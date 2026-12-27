@@ -69,12 +69,12 @@ export const MODULOS_DA_LATERAL = [
   // Os demais campos do contato (quem paga, quem responde), recolhidos.
   "dados-do-contato",
   "etapa",
-  "ficha-rapida",
-  "carteira",
   "botao-compromisso",
   "botao-negocio",
   "botao-tarefa",
   "botao-contato",
+  "ficha-rapida",
+  "carteira",
   "contato",
   "anotacoes",
   // As duas fontes de etiqueta num bloco só (#5212, item 3), na posição em que

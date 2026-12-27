@@ -1740,3 +1740,43 @@
   padding-block: 0;
   line-height: 1.25rem;
 }
+
+/* Ficha do painel da conversa: uma linha por dado, nome à esquerda e valor à direita. */
+.ficha-compacta .campos > div,
+.ficha-compacta label.linha,
+.ficha-compacta [data-testid="inbox-valor-do-negocio"] > div:has(input) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 8px;
+  min-height: 34px;
+  margin: 0;
+}
+.ficha-compacta .campos > div > * { margin: 0; }
+.ficha-compacta label,
+.ficha-compacta label.linha > span { font-size: 12px; font-weight: 400; color: var(--color-text-muted, #5f5f64); }
+.ficha-compacta .campos > div > input,
+.ficha-compacta .campos > div > button[role="combobox"],
+.ficha-compacta .campos > div > div.relative,
+.ficha-compacta label.linha > input,
+.ficha-compacta [data-testid="inbox-valor-do-negocio"] > div > div:has(input) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.ficha-compacta input,
+.ficha-compacta button[role="combobox"] {
+  height: 32px;
+  min-height: 0;
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+  padding-inline: 4px;
+  text-align: right;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.ficha-compacta input:focus-visible,
+.ficha-compacta button[role="combobox"]:focus-visible { border-color: var(--color-border, #c7c7cc); }
+.ficha-compacta .campos [role="group"] { flex: 1 1 100%; justify-content: flex-end; }
+.ficha-compacta .campos [role="group"] button { height: 28px; min-width: 32px; }

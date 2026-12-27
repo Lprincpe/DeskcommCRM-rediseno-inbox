@@ -152,6 +152,13 @@ describe("painel do inbox — quem pode apagar venda (#5087)", () => {
   });
 });
 
+/** O valor mora em «Mais» › Negócio quando não há Dados rápidos. */
+async function abrirValor() {
+  const u = userEvent.setup();
+  await u.click(await screen.findByTestId("inbox-mais-do-painel"));
+  await u.click(within(screen.getByTestId("inbox-desplegables-do-contato")).getByRole("button", { name: "Negócio" }));
+}
+
 describe("painel do inbox — valor do negócio editável", () => {
   it("nome do contato longo trunca com reticências e guarda o nome inteiro no title (#6269)", async () => {
     renderPainel();
@@ -175,6 +182,7 @@ describe("painel do inbox — valor do negócio editável", () => {
 
   it("1. o campo aparece abaixo de 'Etapa do funil' e grava «1.234,56» como 123456 centavos", async () => {
     renderPainel();
+    await abrirValor();
     const user = userEvent.setup();
 
     const etapa = await screen.findByTestId("inbox-etapa-do-negocio");
@@ -214,6 +222,7 @@ describe("painel do inbox — valor do negócio editável", () => {
 
   it("3. campo vazio não apaga o valor existente em silêncio", async () => {
     renderPainel();
+    await abrirValor();
     const user = userEvent.setup();
 
     const campo = (await screen.findByTestId("inbox-valor-input")) as HTMLInputElement;
@@ -227,6 +236,7 @@ describe("painel do inbox — valor do negócio editável", () => {
 
   it("4. texto inválido não apaga o valor existente nem envia requisição", async () => {
     renderPainel();
+    await abrirValor();
     const user = userEvent.setup();
 
     const campo = (await screen.findByTestId("inbox-valor-input")) as HTMLInputElement;

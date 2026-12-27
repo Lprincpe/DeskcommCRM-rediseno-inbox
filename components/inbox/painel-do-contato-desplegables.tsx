@@ -43,7 +43,9 @@ interface Props {
 export function PainelDoContatoDesplegables({ topo, identidade, aviso, modulos, conteudo, rodape }: Props) {
   const t = useT();
   const { vista, setVista, secoes } = useVista();
-  const [abertas, setAbertas] = useState<ReadonlySet<SecaoDaFicha>>(() => new Set<SecaoDaFicha>(["negocio"]));
+  const [abertas, setAbertas] = useState<ReadonlySet<SecaoDaFicha>>(() => new Set<SecaoDaFicha>());
+  // Tudo o que não é do dia a dia mora em «Mais», que começa fechado.
+  const [mais, setMais] = useState(false);
 
   const visiveis = modulos.filter((m) => m.visivel);
   const noTopo = visiveis.filter((m) => SECAO_DO_BLOCO[m.id] === "topo");
@@ -111,7 +113,18 @@ export function PainelDoContatoDesplegables({ topo, identidade, aviso, modulos, 
 
       {aviso}
 
-      <div className="flex flex-col gap-2" data-testid="inbox-desplegables-do-contato" data-vista={vista}>
+      <button
+        type="button"
+        className="flex min-h-10 shrink-0 items-center justify-between border-t border-border text-sm font-semibold lg:min-h-8"
+        aria-expanded={mais}
+        data-testid="inbox-mais-do-painel"
+        onClick={() => setMais((v) => !v)}
+      >
+        <span>{t("Mais")}</span>
+        <span aria-hidden className="text-muted-foreground">{mais ? "▾" : "▸"}</span>
+      </button>
+
+      <div hidden={!mais} className={mais ? "flex flex-col gap-2" : "hidden"} data-testid="inbox-desplegables-do-contato" data-vista={vista}>
         {mostradas.map((secao) => (
           <Accordion
             key={secao}
@@ -137,7 +150,7 @@ export function PainelDoContatoDesplegables({ topo, identidade, aviso, modulos, 
         ))}
       </div>
 
-      {vista === "simples" && escondidas > 0 && (
+      {mais && vista === "simples" && escondidas > 0 && (
         <Button
           type="button"
           variant="outline"
@@ -149,7 +162,7 @@ export function PainelDoContatoDesplegables({ topo, identidade, aviso, modulos, 
         </Button>
       )}
 
-      {rodape}
+      {mais && rodape}
     </>
   );
 }

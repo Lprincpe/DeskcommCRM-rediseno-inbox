@@ -44,12 +44,12 @@ const LATERAL_DE_HOJE = [
   // O topo da ficha: cada bloco e cada botão é um módulo.
   "dados-do-contato",
   "etapa",
-  "ficha-rapida",
-  "carteira",
   "botao-compromisso",
   "botao-negocio",
   "botao-tarefa",
   "botao-contato",
+  "ficha-rapida",
+  "carteira",
   "contato",
   // O bloco de notas da equipe: logo abaixo do contato, à mão.
   "anotacoes",
@@ -88,15 +88,11 @@ const OFERECIDOS_SEM_HOTELARIA = LATERAL_DE_HOJE.filter((id) => id !== "hospedag
 const DESENHO_NO_DOM = [
   "dados-do-contato",
   "etapa",
-  "ficha-rapida",
-  "carteira",
   "botao-compromisso",
-  "botao-negocio",
-  "botao-tarefa",
-  "botao-contato",
-  "demandas", "leads", "compras", "pedidos",
-  "anotacoes", "tarefas", "atividade", "acervo",
-  "contato", "tags", "anuncio", "perfil-enriquecido", "hospedagem",
+  "ficha-rapida",
+  "botao-negocio", "demandas", "leads", "compras", "pedidos",
+  "botao-tarefa", "anotacoes", "tarefas", "atividade", "acervo",
+  "botao-contato", "carteira", "contato", "tags", "anuncio", "perfil-enriquecido", "hospedagem",
   "followup", "memoria", "roteiros",
 ].filter((id) => LATERAL_DE_HOJE.includes(id as never));
 

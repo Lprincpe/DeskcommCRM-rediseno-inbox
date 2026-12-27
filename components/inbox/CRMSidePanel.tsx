@@ -676,9 +676,6 @@ function NegocioEmDestaque({
   return (
     <section data-testid="inbox-negocio-em-destaque" className="space-y-1">
       <EtapaDoNegocio key={`destaque-etapa-${lead.id}`} lead={lead} onMovido={onMovido} />
-      <p className="truncate text-xs text-muted-foreground" title={`${lead.title} · ${ondeEstaOLead(lead)}`}>
-        {lead.title}
-      </p>
       {podeEditarEtapas && (
         <Link
           href={`/app/settings/tenant/pipelines#etapas-${lead.pipeline_id}`}
@@ -779,7 +776,8 @@ function ValorDoNegocio({
     }
     setErro(null);
     try {
-      await edit.mutateAsync({ leadId: lead.id, patch: { value_cents: cents } });
+      const troca = lead.currency && lead.currency !== moeda ? { currency: moeda } : {};
+      await edit.mutateAsync({ leadId: lead.id, patch: { value_cents: cents, ...troca } });
       // O que acabou de gravar fica escrito na régua da moeda — «R$ 1.234,56».
       setTexto(valorDoCampoDeMoeda(cents / 100, moeda));
       setAnterior(lead.value_cents ?? null);
@@ -1046,14 +1044,14 @@ function EtapaDoNegocio({
 
   return (
     <div data-testid="inbox-etapa-do-negocio">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2">
         <label className="sr-only" htmlFor={`etapa-${lead.id}`}>
           {t("Etapa do funil")}
         </label>
         <Select value={lead.stage_id} onValueChange={(v) => void escolher(v)} disabled={mover.isPending || enviandoDados}>
           <SelectTrigger
             id={`etapa-${lead.id}`}
-            className="h-11 w-auto max-w-full gap-1.5 rounded-full border-transparent bg-accent/10 px-3 text-xs font-semibold text-accent lg:h-8"
+            className="h-10 min-w-0 flex-1 justify-between gap-1.5 rounded-[10px] border-border bg-surface px-3 text-sm font-semibold lg:h-8"
             data-testid="inbox-etapa-select"
           >
             <SelectValue />
@@ -1469,6 +1467,8 @@ export function CRMSidePanel({
 
   const [tagEditorOpen, setTagEditorOpen] = useState(false);
   const [leadDialogOpen, setLeadDialogOpen] = useState(false);
+  // Os dados de quem responde abrem pelo nome, e fecham ao trocar de conversa.
+  const [apoAbertoEm, setApoAbertoEm] = useState<string | null>(null);
   const [tarefaDialogOpen, setTarefaDialogOpen] = useState(false);
   const [leadAtivoId, setLeadAtivoId] = useState<string | null>(null);
   const defaultPipeline = useDefaultPipeline(leadDialogOpen);
@@ -1711,6 +1711,9 @@ export function CRMSidePanel({
     modulos.some((m) => m.id === "ficha-rapida" && m.visivel) &&
     Boolean(contactId) && camposDoContatoNaFicha.length + camposDoNegocioNaFicha.length > 0;
 
+  const apoAberto = apoAbertoEm !== null && apoAbertoEm === contactId;
+  const setApoAberto = (mudar: (v: boolean) => boolean) => setApoAbertoEm(mudar(apoAberto) ? contactId : null);
+
   // O que não está nos Dados rápidos fica a um toque (responsável, documento…).
   const demaisCamposDoContato =
     summaryContactId === contactId && !contact?.is_anonymized
@@ -1718,10 +1721,10 @@ export function CRMSidePanel({
       : [];
 
   // As ações frequentes ficam à vista, cada uma um módulo que se pode esconder.
-  const CLASSE_DO_BOTAO = "h-11 bg-surface px-3 text-sm text-accent lg:h-9";
+  const CLASSE_DO_BOTAO = "h-10 bg-surface px-3 text-sm text-accent lg:h-8";
   const doTopo = {
     "dados-do-contato":
-      contactId && demaisCamposDoContato.length > 0 ? (
+      contactId && apoAberto && demaisCamposDoContato.length > 0 ? (
         <FichaRapida
           key={`contato:${contactId}`}
           recolhida
@@ -1760,7 +1763,8 @@ export function CRMSidePanel({
               <ValorDoNegocio
                 key={`ficha-valor-${negocioAtivo.id}`}
                 lead={negocioAtivo}
-                moeda={negocioAtivo.currency ?? activeOrg?.currency ?? MOEDA_PADRAO}
+                // Negócio sem valor não tem moeda de verdade: vale a da empresa.
+                moeda={(negocioAtivo.value_cents ? negocioAtivo.currency : null) ?? activeOrg?.currency ?? MOEDA_PADRAO}
                 podeEditar={podeEditarValor && !readonly}
                 onSalvo={recarregar}
               />
@@ -2313,20 +2317,27 @@ export function CRMSidePanel({
               {iniciaisDoNome(displayName)}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold" title={displayName}>
-                {displayName}
-              </p>
+              {demaisCamposDoContato.length > 0 && modulos.some((m) => m.id === "dados-do-contato" && m.visivel) ? (
+                <button
+                  type="button"
+                  className="flex min-h-8 w-full items-center gap-1 text-left text-sm font-semibold"
+                  title={displayName}
+                  aria-expanded={apoAberto}
+                  data-testid="inbox-abrir-dados-do-contato"
+                  onClick={() => setApoAberto((v) => !v)}
+                >
+                  <span className="truncate">{displayName}</span>
+                  <span aria-hidden className="text-muted-foreground">{apoAberto ? "▾" : "▸"}</span>
+                </button>
+              ) : (
+                <p className="truncate text-sm font-semibold" title={displayName}>
+                  {displayName}
+                </p>
+              )}
               {contact?.phone_number && (
                 <p className="truncate text-xs text-muted-foreground">
                   {phoneForDisplay(contact.phone_number)}
                 </p>
-              )}
-              {tags.length > 0 && (
-                <div className="mt-1 flex flex-wrap gap-1" data-testid="inbox-identidade-etiquetas">
-                  {tags.slice(0, 3).map((tag) => (
-                    <ChipDeEtiqueta key={tag} tag={tag} className="h-4 px-1.5 text-xs" />
-                  ))}
-                </div>
               )}
             </div>
           </div>

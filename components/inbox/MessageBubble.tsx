@@ -1006,11 +1006,11 @@ export function MessageBubble({
       <Dialog open={editando} onOpenChange={(aberto) => { if (!aberto && !ocupado) setEditando(false); }}>
         {/* No celular fica no alto: centrada, o teclado cobriria os botões. */}
         <DialogContent
-          className="top-[8%] max-w-[calc(100vw-1rem)] translate-y-0 p-4 sm:top-1/2 sm:max-w-xl sm:-translate-y-1/2"
+          className="top-2 max-w-[calc(100vw-1rem)] translate-y-0 gap-2 p-3 duration-75 sm:gap-4 sm:p-4 sm:top-1/2 sm:max-w-xl sm:-translate-y-1/2"
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             const campo = editorRef.current?.querySelector("textarea") ?? document.querySelector<HTMLTextAreaElement>("[data-editor-de-mensagem]");
-            campo?.focus();
+            campo?.focus({ preventScroll: true });
             campo?.setSelectionRange(campo.value.length, campo.value.length);
           }}
         >
@@ -1035,8 +1035,8 @@ export function MessageBubble({
               }}
               maxLength={4096}
               // Cresce com o texto; `rows` cobre o Safari, sem `field-sizing`.
-              rows={Math.min(10, Math.max(5, texto.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 40)), 0)))}
-              className="field-sizing-content min-h-32 max-h-[40vh] w-full rounded-md border border-border bg-background p-3 text-base text-foreground"
+              rows={Math.min(8, Math.max(3, texto.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 40)), 0)))}
+              className="field-sizing-content min-h-20 max-h-[22vh] sm:min-h-32 sm:max-h-[40vh] w-full rounded-md border border-border bg-background p-3 text-base text-foreground"
             />
             <div className="flex justify-end gap-2">
               <Button variant="ghost" className="min-h-11 lg:min-h-9" disabled={ocupado} onClick={() => setEditando(false)}>{t("Cancelar")}</Button>
