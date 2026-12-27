@@ -281,12 +281,6 @@ export function MessageBubble({
     const timer = setInterval(() => setAgora(Date.now()), 60_000);
     return () => clearInterval(timer);
   }, []);
-  useEffect(() => {
-    if (!editando) return;
-    // O editor aumenta a altura da última bolha; sem rolar o fio, os botões
-    // ficam escondidos atrás da área de resposta até a pessoa usar o mouse.
-    editorRef.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest", inline: "nearest" });
-  }, [editando]);
   const localeDaData = useLocaleDeData();
   const t = useT();
   const isOutbound = message.direction === "outbound";
@@ -623,7 +617,6 @@ export function MessageBubble({
                 event.preventDefault();
                 abrindoEdicao.current = false;
                 editorRef.current?.querySelector("textarea")?.focus({ preventScroll: true });
-                editorRef.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest", inline: "nearest" });
               }}>
               {podeResponder && (
                 <DropdownMenuItem onSelect={() => onResponder?.(message)}>
@@ -779,31 +772,7 @@ export function MessageBubble({
           </div>
         )}
 
-        {editando ? (
-          <div ref={editorRef} className="space-y-2">
-            <textarea
-              aria-label={t("Editar mensagem")}
-              value={texto}
-              onChange={(event) => setTexto(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                  // No toque, a tecla de retorno quebra linha e quem salva é o
-                  // botão — a mesma lei do composer (F2). Ctrl/Cmd+Enter salva.
-                  const forca = event.ctrlKey || event.metaKey;
-                  if (!forca && window.matchMedia?.("(pointer: coarse)").matches) return;
-                  event.preventDefault();
-                  void salvarEdicao();
-                }
-              }}
-              maxLength={4096}
-              className="min-h-20 w-full rounded-md border border-border bg-background p-2 text-base text-foreground md:text-sm"
-            />
-            <div className="flex justify-end gap-2">
-              <Button size="sm" variant="ghost" disabled={ocupado} onClick={() => setEditando(false)}>{t("Cancelar")}</Button>
-              <Button size="sm" disabled={ocupado || !texto.trim()} onClick={() => void salvarEdicao()}>{t("Salvar")}</Button>
-            </div>
-          </div>
-        ) : apagada ? (
+        {apagada ? (
           <div className="space-y-1">
             {/* Apagada pelo ATENDENTE (#6413): a linha continua no histórico,
                 mas a conversa a mostra recolhida — só o convite "ver", em cinza
@@ -1034,6 +1003,48 @@ export function MessageBubble({
           </span>
         ) : null}
       </div>
+      <Dialog open={editando} onOpenChange={(aberto) => { if (!aberto && !ocupado) setEditando(false); }}>
+        {/* No celular fica no alto: centrada, o teclado cobriria os botões. */}
+        <DialogContent
+          className="top-[8%] max-w-[calc(100vw-1rem)] translate-y-0 p-4 sm:top-1/2 sm:max-w-xl sm:-translate-y-1/2"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            const campo = editorRef.current?.querySelector("textarea") ?? document.querySelector<HTMLTextAreaElement>("[data-editor-de-mensagem]");
+            campo?.focus();
+            campo?.setSelectionRange(campo.value.length, campo.value.length);
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>{t("Editar mensagem")}</DialogTitle>
+          </DialogHeader>
+          <div ref={editorRef} className="space-y-3">
+            <textarea
+              data-editor-de-mensagem
+              aria-label={t("Editar mensagem")}
+              value={texto}
+              onChange={(event) => setTexto(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  // No toque, a tecla de retorno quebra linha e quem salva é o
+                  // botão — a mesma lei do composer (F2). Ctrl/Cmd+Enter salva.
+                  const forca = event.ctrlKey || event.metaKey;
+                  if (!forca && window.matchMedia?.("(pointer: coarse)").matches) return;
+                  event.preventDefault();
+                  void salvarEdicao();
+                }
+              }}
+              maxLength={4096}
+              // Cresce com o texto; `rows` cobre o Safari, sem `field-sizing`.
+              rows={Math.min(10, Math.max(5, texto.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 40)), 0)))}
+              className="field-sizing-content min-h-32 max-h-[40vh] w-full rounded-md border border-border bg-background p-3 text-base text-foreground"
+            />
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" className="min-h-11 lg:min-h-9" disabled={ocupado} onClick={() => setEditando(false)}>{t("Cancelar")}</Button>
+              <Button className="min-h-11 lg:min-h-9" disabled={ocupado || !texto.trim()} onClick={() => void salvarEdicao()}>{t("Salvar")}</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
       <Dialog open={seletorDeReacaoAberto} onOpenChange={setSeletorDeReacaoAberto}>
         <DialogContent className="w-fit max-w-[calc(100vw-2rem)] p-3 sm:max-w-fit">
           <DialogHeader>

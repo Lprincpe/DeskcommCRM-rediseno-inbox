@@ -112,24 +112,18 @@ describe("MessageBubble — ações sobre mensagem própria", () => {
     expect(onEditar).toHaveBeenCalledWith("primeira linha\nsegunda linha");
   });
 
-  it("rola até os controles quando abre a edição da última mensagem", async () => {
+  it("editar abre uma janela própria, com o campo focado e o texto atual", async () => {
     const user = userEvent.setup();
-    const scrollIntoView = vi.fn();
-    const original = HTMLElement.prototype.scrollIntoView;
-    HTMLElement.prototype.scrollIntoView = scrollIntoView;
-    try {
-      render(<MessageBubble message={msg({ external_id: "ABC", sent_at: new Date().toISOString() })}
-        onEditar={vi.fn(async () => undefined)} />);
-      await user.click(screen.getByRole("button", { name: "Opções da mensagem" }));
-      await user.click(await screen.findByRole("menuitem", { name: "Editar mensagem" }));
-      await waitFor(() => expect(scrollIntoView).toHaveBeenCalledWith({
-        behavior: "smooth", block: "nearest", inline: "nearest",
-      }));
-      expect(screen.getByRole("textbox", { name: "Editar mensagem" })).toHaveFocus();
-      expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
-    } finally {
-      HTMLElement.prototype.scrollIntoView = original;
-    }
+    render(<MessageBubble message={msg({ external_id: "ABC", sent_at: new Date().toISOString(), body: "texto de antes" })}
+      onEditar={vi.fn(async () => undefined)} />);
+    await user.click(screen.getByRole("button", { name: "Opções da mensagem" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Editar mensagem" }));
+    const janela = await screen.findByRole("dialog");
+    const campo = screen.getByRole("textbox", { name: "Editar mensagem" });
+    expect(janela).toContainElement(campo);
+    await waitFor(() => expect(campo).toHaveFocus());
+    expect(campo).toHaveValue("texto de antes");
+    expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
   });
 
   it("não oferece editar mensagem antiga nem apagar mensagem recebida", async () => {
