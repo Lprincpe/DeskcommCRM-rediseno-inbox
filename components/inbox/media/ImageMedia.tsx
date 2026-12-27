@@ -10,6 +10,7 @@ import { MediaUnavailable } from "./MediaUnavailable";
 import { DownloadSimple } from "@/lib/ui/icons";
 
 import { mediaDownloadSrc, mediaSrc } from "./media-utils";
+import { previasDeFoto } from "@/lib/inbox/previa-de-foto";
 
 interface Props {
   messageId: string;
@@ -20,6 +21,8 @@ interface Props {
    * o caminho é o de sempre (`/api/v1/messages/{id}/media`).
    */
   src?: string;
+  /** Acha a cópia local de uma foto recém-enviada daqui. */
+  storagePath?: string | null;
 }
 
 /**
@@ -31,7 +34,7 @@ interface Props {
  * (`nomeParaBaixar`). A mídia da NOTA interna (`src`) é servida por outra rota,
  * sem esse parâmetro — ali o botão não aparece.
  */
-export function ImageMedia({ messageId, alt, src: fonte }: Props) {
+export function ImageMedia({ messageId, alt, src: fonte, storagePath }: Props) {
   const t = useT();
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [open, setOpen] = useState(false);
@@ -45,10 +48,11 @@ export function ImageMedia({ messageId, alt, src: fonte }: Props) {
    * o usuário descreveu: "um clique a mais".
    */
   const [ampliada, setAmpliada] = useState(false);
-  const src = fonte ?? mediaSrc(messageId);
-  const baixar = fonte ? null : mediaDownloadSrc(messageId);
+  const local = storagePath ? previasDeFoto.get(storagePath) : undefined;
+  const src = fonte ?? local ?? mediaSrc(messageId);
+  const baixar = fonte || messageId.startsWith("temp-") ? null : mediaDownloadSrc(messageId);
   // A bolha pede a foto reduzida; a ampliada segue no original.
-  const miniSrc = fonte ?? `${src}?mini=1`;
+  const miniSrc = fonte ?? local ?? `${src}?mini=1`;
 
   const fechar = () => {
     setOpen(false);

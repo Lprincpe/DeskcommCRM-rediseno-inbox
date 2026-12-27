@@ -180,7 +180,12 @@ export function useSendMessage() {
         // POST. Remover ambas as cópias antes de inseri-la evita duplicação.
         const pages = old.pages.map((page) => ({
           ...page,
-          data: page.data.filter((m) => m.id !== context?.tempId && m.id !== real.id),
+          data: page.data.filter(
+            (m) =>
+              m.id !== context?.tempId && m.id !== real.id &&
+              // A foto provisória do composer sai quando a verdadeira entra.
+              !(m.metadata?._optimistic && m.media_storage_path && m.media_storage_path === real.media_storage_path),
+          ),
         }));
         pages[0] = { ...pages[0]!, data: [...pages[0]!.data, real] };
         return { ...old, pages };

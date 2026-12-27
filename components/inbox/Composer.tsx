@@ -1,4 +1,5 @@
 "use client";
+import { QueryClientContext } from "@tanstack/react-query";
 import { useT } from "@/hooks/i18n/useT";
 import {
   forwardRef,
@@ -11,6 +12,7 @@ import {
   type ClipboardEvent,
   type DragEvent,
   type KeyboardEvent,
+  useContext,
 } from "react";
 import { PaperPlaneTilt } from "@/lib/ui/icons";
 import { Button } from "@/components/ui/button";
@@ -43,6 +45,7 @@ import { useRascunhoAssistido } from "@/hooks/inbox/useRascunhoAssistido";
 import { imagemDoClipboard } from "@/lib/inbox/clipboard-image";
 import { recusaDeAnexoGrande } from "@/lib/messaging/media/types";
 import { reduzirFoto } from "@/lib/messaging/media/reduzir-foto";
+import { mostrarPrevia, previaSubiu, tirarPrevia } from "@/lib/inbox/previa-de-foto";
 import {
   interpolateTemplate,
   motivoDoCuringaLiteral,
@@ -397,6 +400,8 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
   const mencoesRestauradas = useRef<MencaoEscolhida[]>([]);
   const send = useSendMessage();
   const upload = useUploadMedia();
+  // Lido do contexto: sem provedor a foto só não aparece antes de subir.
+  const qc = useContext(QueryClientContext);
   const [subindoAnexo, setSubindoAnexo] = useState(false);
   const createNote = useCreateNote();
   const templates = useMessageTemplates();
@@ -994,9 +999,14 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
     const destino: DestinoDoUpload = pendingEm === "note" ? "nota" : "mensagem";
     // Só o primeiro anexo que aceita legenda leva o texto da mensagem (#3151).
     const indiceLegenda = indiceDaLegenda(pendingFiles);
+    let previa: string | null = null;
     try {
       for (const [indice, arquivo] of pendingFiles.entries()) {
+        previa = destino === "mensagem"
+          ? mostrarPrevia(qc, conversationId, arquivo, indice === indiceLegenda ? caption || null : null)
+          : null;
         const uploaded = await upload.mutateAsync({ conversationId, file: await reduzirFoto(arquivo), destino });
+        previaSubiu(qc, conversationId, previa, uploaded.storage_path);
         if (destino === "nota") {
           await createNote.mutateAsync({
             conversation_id: conversationId,
@@ -1022,6 +1032,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
         setLegendaInicial(destino === "mensagem" && indice < indiceLegenda ? caption : null);
       }
     } catch {
+      tirarPrevia(qc, conversationId, previa);
       // A mutação que falhou mostra o erro e a prévia conserva o que faltou.
     } finally {
       setSubindoAnexo(false);

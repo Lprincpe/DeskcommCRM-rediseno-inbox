@@ -54,7 +54,7 @@ export function MediaRenderer({
   const isOutbound = message.direction === "outbound";
   switch (message.type) {
     case "image":
-      return <ImageMedia messageId={message.id} alt={t("Imagem recebida")} />;
+      return <ImageMedia storagePath={message.media_storage_path} messageId={message.id} alt={t("Imagem recebida")} />;
     case "sticker":
       return <StickerMedia messageId={message.id} />;
     case "audio": {
