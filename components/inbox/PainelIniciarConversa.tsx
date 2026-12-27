@@ -397,33 +397,19 @@ export function BotaoIniciarConversa() {
         mais visível da coluna. `flex` + `size="sm"` mantêm o alvo de toque do
         tamanho do rótulo, sem esticar.
 
-        #5465: no celular a faixa larga custava 52px de topo para um comando
-        de uma vez por sessão — ela some (`max-md:hidden`) e o MESMO comando
-        vira o botão flutuante "Nova conversa" abaixo. Os dois não coexistem.
-        `--rodape-ocupado`/safe-area descontam a barra de baixo, pelo mesmo
-        motivo que a camada da conversa desconta.
+        No computador e no celular o mesmo ícone, na linha da busca.
       */}
       <Button
         type="button"
         variant="outline"
         size="icon"
         data-testid="iniciar-conversa-no-computador"
-        className="h-9 w-9 shrink-0 max-md:hidden"
+        className="ds-alvo-44 h-9 w-9 shrink-0 rounded-full"
         aria-label={t("Iniciar conversa")}
         title={t("Iniciar conversa")}
         onClick={() => setAberto(true)}
       >
         <ChatCircle size={16} weight="regular" aria-hidden />
-      </Button>
-      <Button
-        type="button"
-        data-testid="nova-conversa-no-celular"
-        className="fixed right-4 z-40 gap-2 rounded-full shadow-lg md:hidden"
-        style={{ bottom: "calc(env(safe-area-inset-bottom) + var(--rodape-ocupado, 0px) + 1rem)" }}
-        onClick={() => setAberto(true)}
-      >
-        <ChatCircle size={16} weight="regular" aria-hidden />
-        {t("Nova conversa")}
       </Button>
       <IniciarConversaDialog open={aberto} onOpenChange={setAberto} />
     </>

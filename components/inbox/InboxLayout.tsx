@@ -1303,33 +1303,9 @@ function InboxNoEscopo({
           onChange={setFilterValue}
           filas={filasDaOrganizacao?.data ?? []}
           abasIniciais={abasDaInbox}
-        />
-        {podeAgirEmLote && (
-          <BarraDeAcoesEmLote
-            quantidade={selecao.quantidade}
-            pendente={lote.isPending}
-            onFechar={() => pedirLote("close")}
-            onArquivar={() => pedirLote("archive")}
-            onMarcarComoLida={() => rodarLote("mark-read")}
-            onPausarIa={() => rodarLote("pause-ai")}
-            onDevolverAoAutomatico={() => rodarLote("reactivate-bot")}
-            onTransferir={(toUserId, reason) => rodarLote("transfer", toUserId, reason)}
-            onLimpar={selecao.limpar}
-          />
-        )}
-        <ConfirmarAcao
-          aberto={aConfirmar !== null}
-          aoMudar={(aberto) => !aberto && setAConfirmar(null)}
-          titulo={aConfirmar === "archive" ? t("Arquivar as conversas selecionadas?") : t("Fechar as conversas selecionadas?")}
-          descricao={`${quantasNoLote} ${t("conversas selecionadas")}. ${
-            aConfirmar === "archive" ? t("Elas passam para a aba Arquivadas.") : t("Elas passam para a aba Fechadas.")
-          }`}
-          acao={aConfirmar === "archive" ? t("Arquivar") : t("Fechar")}
-          aoConfirmar={() => aConfirmar && rodarLote(aConfirmar)}
-        />
-        {filterValue.tab === "unassigned" && (
+        ordem={filterValue.tab === "unassigned" ? (
           <div
-            className="@container flex flex-nowrap items-center gap-1 border-b border-border px-3 py-px text-xs"
+            className="@container flex w-full flex-wrap items-center gap-1 text-xs"
             role="group"
             aria-label={t("Ordem da fila")}
             data-testid="ordem-da-fila"
@@ -1368,13 +1344,37 @@ function InboxNoEscopo({
                 )}
               >
                 <Icone size={14} aria-hidden />
-                <span className={ordemDaFila === valor ? undefined : "hidden @[21rem]:inline"}>
+                <span>
                   {rotulo}
                 </span>
               </button>
             ))}
           </div>
+        ) : null}
+        />
+        {podeAgirEmLote && (
+          <BarraDeAcoesEmLote
+            quantidade={selecao.quantidade}
+            pendente={lote.isPending}
+            onFechar={() => pedirLote("close")}
+            onArquivar={() => pedirLote("archive")}
+            onMarcarComoLida={() => rodarLote("mark-read")}
+            onPausarIa={() => rodarLote("pause-ai")}
+            onDevolverAoAutomatico={() => rodarLote("reactivate-bot")}
+            onTransferir={(toUserId, reason) => rodarLote("transfer", toUserId, reason)}
+            onLimpar={selecao.limpar}
+          />
         )}
+        <ConfirmarAcao
+          aberto={aConfirmar !== null}
+          aoMudar={(aberto) => !aberto && setAConfirmar(null)}
+          titulo={aConfirmar === "archive" ? t("Arquivar as conversas selecionadas?") : t("Fechar as conversas selecionadas?")}
+          descricao={`${quantasNoLote} ${t("conversas selecionadas")}. ${
+            aConfirmar === "archive" ? t("Elas passam para a aba Arquivadas.") : t("Elas passam para a aba Fechadas.")
+          }`}
+          acao={aConfirmar === "archive" ? t("Arquivar") : t("Fechar")}
+          aoConfirmar={() => aConfirmar && rodarLote(aConfirmar)}
+        />
         </div>
         <div className="min-h-0 flex-1 overflow-hidden">
           <ConversationList
