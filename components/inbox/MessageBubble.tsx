@@ -3,7 +3,7 @@
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 import { format } from "date-fns";
 import { useT } from "@/hooks/i18n/useT";
-import { ArrowBendUpLeft, ArrowBendUpRight, CalendarX, CaretDown, Check, Checks, Clock, DownloadSimple, FileText, PencilSimple, Robot, Trash, WarningOctagon } from "@/lib/ui/icons";
+import { ArrowBendUpLeft, ArrowBendUpRight, CalendarX, CaretDown, Check, Checks, Clock, DownloadSimple, FileText, PencilSimple, Robot, Trash, WarningOctagon, X } from "@/lib/ui/icons";
 import { mediaDownloadSrc } from "@/components/inbox/media/media-utils";
 import { lazy, Suspense, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
@@ -1022,7 +1022,7 @@ export function MessageBubble({
         {/* No celular é como no WhatsApp: a mensagem em cima e a caixa colada no teclado. */}
         <DialogContent
           className={estreito
-            ? "left-0 top-0 flex max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 p-0 !animate-none"
+            ? "left-0 top-0 flex max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 bg-black/90 p-0 !animate-none [&>button:last-child]:hidden"
             : "max-w-xl"}
           style={estreito && area ? { top: area.topo, height: area.altura, maxHeight: area.altura } : estreito ? { height: "100dvh", maxHeight: "100dvh" } : undefined}
           onOpenAutoFocus={(event) => {
@@ -1032,15 +1032,20 @@ export function MessageBubble({
             campo?.setSelectionRange(campo.value.length, campo.value.length);
           }}
         >
-          <DialogHeader className={estreito ? "border-b border-border p-4 text-left" : undefined}>
+          <DialogHeader className={estreito ? "sr-only" : undefined}>
             <DialogTitle>{t("Editar mensagem")}</DialogTitle>
           </DialogHeader>
           {estreito && (
-            <div className="flex min-h-0 flex-1 flex-col items-end justify-end overflow-y-auto bg-surface p-3">
-              <p className="max-w-[85%] rounded-2xl bg-accent px-3 py-2 text-sm whitespace-pre-wrap text-accent-foreground wrap-anywhere">{message.body}</p>
+            <div className="flex min-h-0 flex-1 flex-col items-end justify-end overflow-y-auto p-3">
+              <p className="max-w-[85%] rounded-2xl bg-accent px-3 py-2 text-base whitespace-pre-wrap text-accent-foreground wrap-anywhere">{message.body}</p>
             </div>
           )}
-          <div ref={editorRef} className={estreito ? "flex shrink-0 items-end gap-2 border-t border-border p-2" : "space-y-3"}>
+          <div ref={editorRef} className={estreito ? "flex shrink-0 items-end gap-2 p-2" : "space-y-3"}>
+            {estreito && (
+              <Button variant="secondary" size="icon" className="size-11 shrink-0 rounded-full" aria-label={t("Cancelar")} disabled={ocupado} onClick={() => setEditando(false)}>
+                <X size={20} aria-hidden />
+              </Button>
+            )}
             <textarea
               data-editor-de-mensagem
               aria-label={t("Editar mensagem")}
