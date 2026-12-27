@@ -511,6 +511,33 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
    */
   const aceitaArquivoArrastado = !respostaBarrada && pendingFiles.length === 0;
 
+  // Soltar o arquivo em QUALQUER parte da tela anexa na conversa aberta. Fora
+  // do compositor, o navegador abria a imagem por cima do CRM e nada era
+  // enviado. O que o compositor (ou outra área) já tratou não passa por aqui.
+  const soltarForaRef = useRef<(files: File[]) => void>(() => {});
+  useEffect(() => {
+    soltarForaRef.current = (files) => {
+      if (aceitaArquivoArrastado && !suspenso) escolherArquivos(files);
+    };
+  });
+  useEffect(() => {
+    const trata = (e: globalThis.DragEvent) => {
+      if (e.defaultPrevented || !e.dataTransfer?.types.includes("Files")) return;
+      // Campo de arquivo do próprio navegador continua aceitando o arraste.
+      if (e.target instanceof HTMLInputElement && e.target.type === "file") return;
+      e.preventDefault();
+      if (e.type !== "drop") return;
+      if (e.target instanceof Element && e.target.closest('[role="dialog"]')) return;
+      soltarForaRef.current(Array.from(e.dataTransfer.files));
+    };
+    window.addEventListener("dragover", trata);
+    window.addEventListener("drop", trata);
+    return () => {
+      window.removeEventListener("dragover", trata);
+      window.removeEventListener("drop", trata);
+    };
+  }, []);
+
   /**
    * O RASCUNHO QUE JÁ ESTÁ NO CAMPO (#3354).
    *

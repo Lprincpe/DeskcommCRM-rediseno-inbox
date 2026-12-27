@@ -376,3 +376,21 @@ describe("o que o drop NÃO pode atropelar", () => {
     ]);
   });
 });
+
+describe("soltar fora da caixa de escrever", () => {
+  it("anexa na conversa aberta e o navegador não abre o arquivo", () => {
+    renderComposer();
+
+    const semPadrao = soltar(document.body, [arquivoDe("foto.jpg", "image/jpeg")]);
+
+    expect(semPadrao, "o navegador abriria a foto por cima do CRM").toBe(false);
+    expect(screen.getAllByTestId("previa-arquivo").map((n) => n.textContent)).toEqual(["foto.jpg"]);
+  });
+
+  it("bloqueada até assumir: não anexa, e mesmo assim o navegador não abre", () => {
+    renderComposer({ aguardandoAssumir: true });
+
+    expect(soltar(document.body, [arquivoDe("foto.jpg", "image/jpeg")])).toBe(false);
+    expect(screen.queryByTestId("previa")).toBeNull();
+  });
+});
