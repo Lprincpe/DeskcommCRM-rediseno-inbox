@@ -700,7 +700,7 @@ function InboxNoEscopo({
     }
     return todas;
   }, [dadosDosContatos, dadosDaLista]);
-  const recuperando = estado === "verificando" || estado === "falhou";
+  const recuperando = (estado === "verificando" && !recuperacao.emSilencio) || estado === "falhou";
   const acessoEncerrado = estado === "sem-acesso" || estado === "sessao-expirada";
   if (acessoEncerrado && rascunhoVivo) setRascunhoVivo(null);
   const inList = useMemo(
@@ -1745,7 +1745,7 @@ function InboxNoEscopo({
         </>
       )}
 
-      {!recuperando && estado !== "sessao-expirada" && <InboxKeyboardShortcuts
+      {!recuperando && !recuperacao.emSilencio && estado !== "sessao-expirada" && <InboxKeyboardShortcuts
         visibleIds={visibleIds}
         selectedId={selectedId}
         onSelect={handleSelect}

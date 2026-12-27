@@ -9,13 +9,15 @@ import { useRealtimeChannel } from "@/hooks/realtime/useRealtimeChannel";
 export function useParticipacoesRealtime(
   userId: string | null,
   orgId: string | null,
-  revalidar?: (afetada: string | null) => string | null,
+  revalidar?: (afetada: string | null, reconexao?: boolean) => string | null,
 ) {
   const qc = useQueryClient();
   const onChange = useCallback((payload: unknown) => {
     const evento = payload as { new?: { conversation_id?: string }; old?: { conversation_id?: string } } | null;
     const afetada = evento?.new?.conversation_id ?? evento?.old?.conversation_id ?? null;
-    const aberta = revalidar?.(afetada);
+    // Reassinar o canal (a aba voltou) não é notícia de que o acesso mudou.
+    const reconexao = (payload as { tipo?: string } | null)?.tipo === "reassinado";
+    const aberta = revalidar?.(afetada, reconexao);
     agendarRecargaDasConversas(qc);
     void qc.invalidateQueries({ queryKey: ["conversation-counts"] });
     for (const tipo of ["conversation", "messages", "notes", "passagens"]) {

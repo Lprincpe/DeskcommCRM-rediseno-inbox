@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 
 import { useParticipacoesRealtime } from "@/hooks/inbox/useParticipacoesRealtime";
@@ -35,7 +35,9 @@ export function useRecuperacaoDaConversa({
 }) {
   const qc = useQueryClient();
   const instancia = useId();
-  const [rodadas, setRodadas] = useState({ ultima: 0, geral: 0, pontuais: new Map<string, number>() });
+  const [rodadas, setRodadas] = useState({ ultima: 0, geral: 0, pontuais: new Map<string, number>(), silencio: false });
+  // Só se confere em silêncio uma conversa que já estava liberada na tela.
+  const liberada = useRef(true);
   const [negadas, setNegadas] = useState<ReadonlyMap<string, { rodada: number; negadaEm: number }>>(() => new Map());
   const [sessaoExpirada, setSessaoExpirada] = useState(false);
   const [ancora, setAncora] = useState<{ conversa: string; valor: AncoraDaConversa } | null>(null);
@@ -48,19 +50,20 @@ export function useRecuperacaoDaConversa({
   const valorDaAncora = ancora?.conversa === id ? ancora?.valor ?? null : null;
   if (ancora && ancora.conversa !== id) setAncora(null);
 
-  const revalidar = useCallback((afetada: string | null) => {
+  const revalidar = useCallback((afetada: string | null, reconexao?: boolean) => {
+    const silencio = !!reconexao && liberada.current;
     if (!afetada || afetada === id) {
       if (id) {
         const valor = guardarAncora(id);
         if (valor) setAncora({ conversa: id, valor });
       }
-      fecharAcoes();
+      if (!silencio) fecharAcoes();
       void qc.cancelQueries({ queryKey: ["inbox-revalidacao", instancia, orgId, userId] });
     }
     setRodadas((anterior) => {
       const ultima = anterior.ultima + 1;
-      if (!afetada) return { ultima, geral: ultima, pontuais: new Map() };
-      return { ...anterior, ultima, pontuais: new Map(anterior.pontuais).set(afetada, ultima) };
+      if (!afetada) return { ultima, geral: ultima, pontuais: new Map(), silencio };
+      return { ...anterior, ultima, silencio, pontuais: new Map(anterior.pontuais).set(afetada, ultima) };
     });
     return id;
   }, [id, fecharAcoes, guardarAncora, qc, instancia, orgId, userId]);
@@ -164,6 +167,10 @@ export function useRecuperacaoDaConversa({
     : negadaNestaRodada ? "sem-acesso"
     : !rodada ? "normal"
     : leitura.data ?? (leitura.isError ? "falhou" : "verificando");
+  useEffect(() => {
+    liberada.current = estado === "normal" || estado === "confirmada";
+  }, [estado]);
+  const emSilencio = estado === "verificando" && rodadas.silencio;
   const linhaPermitida = useCallback((conversa: string) =>
     !sessaoExpirada && leitura.data !== "sessao-expirada" && !negadas.has(conversa) && !(leitura.data === "sem-acesso" && id === conversa),
   [sessaoExpirada, negadas, leitura.data, id]);
@@ -177,7 +184,7 @@ export function useRecuperacaoDaConversa({
   const soltarAncora = useCallback(() => setAncora(null), []);
 
   return {
-    estado, linhaPermitida, podeAgir, temRodada, ancora: valorDaAncora,
+    estado, emSilencio, linhaPermitida, podeAgir, temRodada, ancora: valorDaAncora,
     tentarDeNovo: () => { void leitura.refetch({ cancelRefetch: false }); },
     registrarFalha, soltarAncora, revalidar,
   };

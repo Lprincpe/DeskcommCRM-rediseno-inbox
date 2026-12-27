@@ -208,12 +208,15 @@ describe("Inbox depois de reassinar as participações (#4508)", () => {
 
     await reassinar();
     await waitFor(() => expect(get.mock.calls.some(([url]) => url.startsWith(`${detalhe}/messages`))).toBe(true));
+    // Enquanto confere, a conversa que já estava na tela continua nela.
+    expect(screen.getByRole("textbox", { name: "Resposta" })).toBeInTheDocument();
+    await act(async () => responderHistorico());
+
+    // A recusa fecha os dados.
+    expect(await screen.findByText(semAcesso)).toBeVisible();
     expect(screen.queryByText("Fio da conversa aberta")).toBeNull();
     expect(screen.queryByRole("textbox", { name: "Resposta" })).toBeNull();
     expect(lida.mock.lastCall?.[0]).toBeNull();
-    await act(async () => responderHistorico());
-
-    expect(await screen.findByText(semAcesso)).toBeVisible();
     expect(screen.queryByRole("button", { name: "Abrir Nome da lista antiga" })).toBeNull();
     expect(screen.getByRole("button", { name: "Abrir Outra conversa" })).toBeVisible();
     expect(window.location.search).toContain(`id=${id}`);
@@ -287,6 +290,23 @@ describe("Inbox depois de reassinar as participações (#4508)", () => {
     expect(restaurado).toHaveValue("Resposta pela metade");
     fireEvent.keyDown(restaurado, { key: "a", code: "KeyA" });
     expect(post).not.toHaveBeenCalled();
+  });
+
+  it("ao reassinar o canal, a conversa continua na tela enquanto o acesso é conferido", async () => {
+    montar();
+    await abrirDaLista();
+    const antes = get.getMockImplementation()!;
+    let responder!: () => void;
+    const leitura = new Promise<void>((resolve) => { responder = resolve; });
+    get.mockImplementation(async (url, opts) => {
+      if (url !== detalhe) return antes(url, opts);
+      await leitura;
+      return { data: atual };
+    });
+    await reassinar();
+    expect(screen.queryByText("Verificando o acesso à conversa…")).toBeNull();
+    expect(screen.getByRole("textbox", { name: "Resposta" })).toBeInTheDocument();
+    await act(async () => responder());
   });
 
   // O texto digitado para um contato NÃO pode seguir no campo do próximo: era
