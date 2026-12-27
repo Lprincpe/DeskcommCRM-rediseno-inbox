@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { CRMSidePanel } from "@/components/inbox/CRMSidePanel";
@@ -49,6 +50,15 @@ beforeEach(() => {
   get.mockResolvedValue({ data: { leads: [], orders: [], activities: [], demandas: [], fatos: [], historico: [] } });
 });
 
+/** Fora do dia a dia, a ficha mora em «Mais», que nasce fechado. */
+async function abrirMais(secao?: string) {
+  const u = userEvent.setup();
+  await u.click(await screen.findByTestId("inbox-mais-do-painel"));
+  if (secao) {
+    await u.click(within(screen.getByTestId("inbox-desplegables-do-contato")).getByRole("button", { name: secao }));
+  }
+}
+
 describe("painel do inbox — o botão de tags diz de quem é a tag", () => {
   it("o botão se chama 'Tags do contato', e não só 'Tag'", async () => {
     render(
@@ -56,6 +66,7 @@ describe("painel do inbox — o botão de tags diz de quem é a tag", () => {
         <CRMSidePanel conversation={conversation} />
       </QueryClientProvider>,
     );
+    await abrirMais();
 
     // As tags moram na seção "Dados", que nasce fechada.
     fireEvent.click(await screen.findByRole("button", { name: "Dados" }));

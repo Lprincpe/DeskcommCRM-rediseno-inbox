@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -128,6 +128,15 @@ beforeEach(() => {
   patch.mockResolvedValue({ data: { id: "d-1" } });
 });
 
+/** Fora do dia a dia, a ficha mora em «Mais», que nasce fechado. */
+async function abrirMais(secao?: string) {
+  const u = userEvent.setup();
+  await u.click(await screen.findByTestId("inbox-mais-do-painel"));
+  if (secao) {
+    await u.click(within(screen.getByTestId("inbox-desplegables-do-contato")).getByRole("button", { name: secao }));
+  }
+}
+
 describe("painel do inbox — demandas abertas", () => {
   it("distingue a demanda SEM próximo passo da que tem", async () => {
     get.mockResolvedValue({ data: RESPOSTA });
@@ -193,6 +202,7 @@ describe("painel do inbox — demandas abertas", () => {
   it("marcar o próximo passo GRAVA e relê do servidor", async () => {
     get.mockResolvedValue({ data: RESPOSTA });
     renderPainel();
+    await abrirMais("Negócio");
     const sem = await screen.findByTestId("demanda-sem-proximo-passo");
 
     await userEvent.click(sem.querySelector('[data-testid="marcar-proximo-passo"]')!);
@@ -214,6 +224,7 @@ describe("painel do inbox — demandas abertas", () => {
     get.mockResolvedValue({ data: RESPOSTA });
     patch.mockRejectedValueOnce(new Error("500"));
     renderPainel();
+    await abrirMais("Negócio");
     const sem = await screen.findByTestId("demanda-sem-proximo-passo");
     await userEvent.click(sem.querySelector('[data-testid="marcar-proximo-passo"]')!);
     await userEvent.type(await screen.findByTestId("campo-proximo-passo"), "Ligar amanhã");
@@ -249,12 +260,14 @@ describe("desfecho — rascunho atravessa somente lacuna transitória do mesmo c
   it("null→mesma conversa conserva escolha e revisão observada; conflito não renova CAS", async () => {
     get.mockResolvedValue({ data: resposta(1) });
     const view = renderPainel();
+    await abrirMais("Negócio");
     await userEvent.click(await screen.findByRole("button", { name: "Encerrar demanda" }));
     await userEvent.selectOptions(screen.getByLabelText("Desfecho da demanda"), "perdida");
     view.mudarConversa(null);
     expect(screen.queryByLabelText("Desfecho da demanda")).toBeNull();
     get.mockResolvedValue({ data: resposta(2) });
     view.mudarConversa({ ...conversation!, service_revision: 2 });
+    await abrirMais("Negócio");
     expect((await screen.findByLabelText("Desfecho da demanda") as HTMLSelectElement).value).toBe("perdida");
     patch.mockRejectedValueOnce(new Error("409 service_stale"));
     await userEvent.click(screen.getByRole("button", { name: "Confirmar desfecho" }));
@@ -270,10 +283,12 @@ describe("desfecho — rascunho atravessa somente lacuna transitória do mesmo c
   it.each(["conversa", "contato"])("troca real de %s descarta rascunho, sem exibir nem reutilizar", async (kind) => {
     get.mockResolvedValue({ data: resposta(1) });
     const view = renderPainel();
+    await abrirMais("Negócio");
     await userEvent.click(await screen.findByRole("button", { name: "Encerrar demanda" }));
     await userEvent.selectOptions(screen.getByLabelText("Desfecho da demanda"), "perdida");
     view.mudarConversa(null);
     view.mudarConversa(kind === "conversa" ? { ...conversation!, id: "cv-2" } : { ...conversation!, contact_id: "outro", contacts: { ...conversation!.contacts!, id: "outro" } });
+    await abrirMais("Negócio");
     await screen.findByRole("button", { name: "Encerrar demanda" });
     expect(screen.queryByLabelText("Desfecho da demanda")).toBeNull();
     view.mudarConversa(conversation);
@@ -286,6 +301,7 @@ describe("desfecho — rascunho atravessa somente lacuna transitória do mesmo c
 it("mostra enriquecimento do contato e esconde ao trocar para outra conversa", async () => {
   get.mockResolvedValue({ data: { ...RESPOSTA, enrichment: { name: "Empresa enriquecida", category: "Clínica", address: "Rua Exemplo", website: "https://example.com", maps_url: "javascript:alert(1)", rating: 4.9, reviews: 123, emails: ["comercial@example.com"], socials: ["https://instagram.com/exemplo", "javascript:alert(1)"], collected_at: "2026-09-16T12:00:00Z" } } });
   const view = renderPainel();
+    await abrirMais();
   await userEvent.click(await screen.findByRole("button", { name: "Dados" }));
   expect(await screen.findByText("Empresa enriquecida")).toBeTruthy();
   expect(screen.getByRole("link", { name: "example.com" }).getAttribute("href")).toBe("https://example.com/");

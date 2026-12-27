@@ -158,10 +158,20 @@ beforeEach(() => {
   cenario.post.mockClear();
 });
 
+/** Fora do dia a dia, a ficha mora em «Mais», que nasce fechado. */
+async function abrirMais(secao?: string) {
+  const u = userEvent.setup();
+  await u.click(await screen.findByTestId("inbox-mais-do-painel"));
+  if (secao) {
+    await u.click(within(screen.getByTestId("inbox-desplegables-do-contato")).getByRole("button", { name: secao }));
+  }
+}
+
 describe("painel da conversa · sem interesse", () => {
   it("sem recusa: o botão aparece, confirma antes, grava na rota da ficha e relê o resumo", async () => {
     const u = userEvent.setup();
     montar();
+    await abrirMais();
     const botao = await screen.findByTestId("marcar-sem-interesse");
     const antes = leiturasDoResumo();
 

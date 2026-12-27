@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -98,6 +98,15 @@ beforeEach(() => {
   patch.mockResolvedValue({ data: { ...LEAD } });
 });
 
+/** Fora do dia a dia, a ficha mora em «Mais», que nasce fechado. */
+async function abrirMais(secao?: string) {
+  const u = userEvent.setup();
+  await u.click(await screen.findByTestId("inbox-mais-do-painel"));
+  if (secao) {
+    await u.click(within(screen.getByTestId("inbox-desplegables-do-contato")).getByRole("button", { name: secao }));
+  }
+}
+
 describe("painel do inbox — campos do lead", () => {
   it("mostra SÓ os campos do funil — título e valor não entram nesta barra", async () => {
     get.mockResolvedValue({ data: RESPOSTA });
@@ -125,6 +134,7 @@ describe("painel do inbox — campos do lead", () => {
   it("gravar manda o campo customizado no PATCH do lead", async () => {
     get.mockResolvedValue({ data: RESPOSTA });
     renderPainel();
+    await abrirMais("Negócio");
 
     const empresa = await screen.findByLabelText("Empresa");
     await userEvent.clear(empresa);
@@ -178,6 +188,7 @@ describe("painel do inbox — o botão diz o que faz (issue #908)", () => {
   it("o botão que cria se chama 'Novo negócio' — e abre o diálogo de criação", async () => {
     get.mockResolvedValue({ data: RESPOSTA });
     renderPainel();
+    await abrirMais("Negócio");
 
     // O botão mora no módulo Contato, que fica no desplegable "Dados".
     await userEvent.click(await screen.findByRole("button", { name: "Dados" }));
