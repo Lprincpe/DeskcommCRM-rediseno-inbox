@@ -297,6 +297,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
   const [filtrosNaColuna, setFiltrosNaColuna] = useState(false);
   const filtrosAtivos = contarFiltrosAtivos(value);
   const tabsListRef = useRef<HTMLDivElement>(null);
+  const medirAbas = useRef<(() => void) | null>(null);
   const [moreTabs, setMoreTabs] = useState({ left: false, right: false });
   const updateMoreTabs = useCallback(() => {
     const list = tabsListRef.current;
@@ -322,6 +323,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
         list.scrollLeft = Math.max(0, Math.min(maxScroll, selectedCenter - list.clientWidth / 2));
       }
       updateMoreTabs();
+      medirAbas.current?.();
     };
     centerSelectedTab();
     if (typeof ResizeObserver === "undefined") return;
@@ -495,11 +497,8 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
       setSemEspaco((atual) => (atual.join() === naOrdem.join() ? atual : naOrdem));
     };
     const peso = (id: InboxTab) => (id === value.tab ? 0 : id === "all" ? 1 : 2);
+    medirAbas.current = medir;
     medir();
-    if (typeof ResizeObserver === "undefined") return;
-    const olho = new ResizeObserver(medir);
-    olho.observe(lista);
-    return () => olho.disconnect();
   });
   const countFor: Partial<Record<InboxTab, number>> = {
     // `fila` é o nome novo; `unassigned` é o alias que a rota versionada mantém.
