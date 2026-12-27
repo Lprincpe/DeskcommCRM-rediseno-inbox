@@ -251,6 +251,21 @@ export function MessageBubble({
   podeReenviarDeOutros = false,
 }: Props) {
   const [editando, setEditando] = useState(false);
+  // A parte da tela que o teclado do celular deixa livre.
+  const [area, setArea] = useState<{ topo: number; altura: number } | null>(null);
+  const estreito = editando && typeof window !== "undefined" && window.matchMedia?.("(max-width: 639px)").matches === true;
+  useEffect(() => {
+    const vista = typeof window !== "undefined" ? window.visualViewport : null;
+    if (!estreito || !vista) return;
+    const medir = () => setArea({ topo: vista.offsetTop, altura: vista.height });
+    medir();
+    vista.addEventListener("resize", medir);
+    vista.addEventListener("scroll", medir);
+    return () => {
+      vista.removeEventListener("resize", medir);
+      vista.removeEventListener("scroll", medir);
+    };
+  }, [estreito]);
   // #6413: a apagada pelo atendente entra recolhida na conversa — o corpo só
   // aparece depois do clique em "ver", para a equipe não confundir a bolha
   // riscada com a mensagem corrigida que veio em seguida.
@@ -1004,9 +1019,12 @@ export function MessageBubble({
         ) : null}
       </div>
       <Dialog open={editando} onOpenChange={(aberto) => { if (!aberto && !ocupado) setEditando(false); }}>
-        {/* No celular fica no alto: centrada, o teclado cobriria os botões. */}
+        {/* No celular é como no WhatsApp: a mensagem em cima e a caixa colada no teclado. */}
         <DialogContent
-          className="top-2 max-w-[calc(100vw-1rem)] translate-y-0 gap-2 p-3 duration-75 sm:gap-4 sm:p-4 sm:top-1/2 sm:max-w-xl sm:-translate-y-1/2"
+          className={estreito
+            ? "left-0 top-0 flex max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 p-0 !animate-none"
+            : "max-w-xl"}
+          style={estreito && area ? { top: area.topo, height: area.altura, maxHeight: area.altura } : estreito ? { height: "100dvh", maxHeight: "100dvh" } : undefined}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             const campo = editorRef.current?.querySelector("textarea") ?? document.querySelector<HTMLTextAreaElement>("[data-editor-de-mensagem]");
@@ -1014,10 +1032,15 @@ export function MessageBubble({
             campo?.setSelectionRange(campo.value.length, campo.value.length);
           }}
         >
-          <DialogHeader>
+          <DialogHeader className={estreito ? "border-b border-border p-4 text-left" : undefined}>
             <DialogTitle>{t("Editar mensagem")}</DialogTitle>
           </DialogHeader>
-          <div ref={editorRef} className="space-y-3">
+          {estreito && (
+            <div className="flex min-h-0 flex-1 flex-col items-end justify-end overflow-y-auto bg-surface p-3">
+              <p className="max-w-[85%] rounded-2xl bg-accent px-3 py-2 text-sm whitespace-pre-wrap text-accent-foreground wrap-anywhere">{message.body}</p>
+            </div>
+          )}
+          <div ref={editorRef} className={estreito ? "flex shrink-0 items-end gap-2 border-t border-border p-2" : "space-y-3"}>
             <textarea
               data-editor-de-mensagem
               aria-label={t("Editar mensagem")}
@@ -1035,13 +1058,22 @@ export function MessageBubble({
               }}
               maxLength={4096}
               // Cresce com o texto; `rows` cobre o Safari, sem `field-sizing`.
-              rows={Math.min(8, Math.max(3, texto.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 40)), 0)))}
-              className="field-sizing-content min-h-20 max-h-[22vh] sm:min-h-32 sm:max-h-[40vh] w-full rounded-md border border-border bg-background p-3 text-base text-foreground"
+              rows={estreito ? Math.min(4, Math.max(1, texto.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 32)), 0))) : Math.min(8, Math.max(5, texto.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 40)), 0)))}
+              className={cn(
+                "field-sizing-content w-full border border-border bg-background text-base text-foreground",
+                estreito ? "max-h-32 min-w-0 flex-1 resize-none rounded-3xl px-4 py-2.5" : "max-h-[40vh] min-h-32 rounded-md p-3",
+              )}
             />
-            <div className="flex justify-end gap-2">
-              <Button variant="ghost" className="min-h-11 lg:min-h-9" disabled={ocupado} onClick={() => setEditando(false)}>{t("Cancelar")}</Button>
-              <Button className="min-h-11 lg:min-h-9" disabled={ocupado || !texto.trim()} onClick={() => void salvarEdicao()}>{t("Salvar")}</Button>
-            </div>
+            {estreito ? (
+              <Button size="icon" className="size-11 shrink-0 rounded-full" aria-label={t("Salvar")} disabled={ocupado || !texto.trim()} onClick={() => void salvarEdicao()}>
+                <Check size={20} weight="bold" aria-hidden />
+              </Button>
+            ) : (
+              <div className="flex justify-end gap-2">
+                <Button variant="ghost" className="min-h-11 lg:min-h-9" disabled={ocupado} onClick={() => setEditando(false)}>{t("Cancelar")}</Button>
+                <Button className="min-h-11 lg:min-h-9" disabled={ocupado || !texto.trim()} onClick={() => void salvarEdicao()}>{t("Salvar")}</Button>
+              </div>
+            )}
           </div>
         </DialogContent>
       </Dialog>
