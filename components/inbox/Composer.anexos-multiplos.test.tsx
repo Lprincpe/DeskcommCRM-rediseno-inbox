@@ -185,6 +185,19 @@ describe("o botão + entrega vários anexos na fila do compositor (#4364)", () =
     expect(deps.sendMutate.mock.calls.map(([dados]) => dados.conversation_id)).toEqual(["conv-1", "conv-1"]);
   });
 
+  it("anexo escolhido enquanto o anterior ainda sai não é apagado junto com ele", async () => {
+    let liberar!: () => void;
+    const envio = new Promise<void>((resolve) => { liberar = resolve; });
+    deps.sendMutate.mockImplementationOnce(() => envio);
+    const { container } = renderComposer();
+    await escolherPeloMenu(container, [arquivo("primeiro.pdf")]);
+    await userEvent.click(screen.getByRole("button", { name: "Enviar anexos" }));
+    await waitFor(() => expect(deps.sendMutate).toHaveBeenCalledOnce());
+    await escolherPeloMenu(container, [arquivo("segundo.pdf")]);
+    await act(async () => liberar());
+    expect(screen.getAllByTestId("previa-arquivo").map((n) => n.textContent)).toEqual(["segundo.pdf"]);
+  });
+
   it("restaura o anexo ainda não enviado com o destino de nota interna", async () => {
     const ref = createRef<ComposerHandle>();
     const view = renderComposer({ ref });

@@ -271,6 +271,8 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
   }
   const previewRef = useRef<AttachmentPreviewHandle | null>(null);
   const enviandoAnexos = useRef(false);
+  // Resolve quando a remessa em curso acaba: `false` = sobrou anexo para retry.
+  const remessaEmCurso = useRef<Promise<boolean>>(Promise.resolve(true));
   // O aviso some no primeiro ENVIO: depois do clique o rascunho foi usado, e
   // deixar a faixa prometendo texto que já saiu seria mentira de tela.
   const [rascunhoUsado, setRascunhoUsado] = useState(rascunhoGuardado?.sugestaoUsada ?? false);
@@ -574,9 +576,17 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
       toast.error(t("O arquivo excede o limite de 50 MB."));
       return;
     }
-    setPendingFiles(files);
-    setLegendaInicial(null);
-    setPendingEm(mode);
+    const trocarFila = () => {
+      setPendingFiles(files);
+      setLegendaInicial(null);
+      setPendingEm(mode);
+    };
+    // A janela já saiu da tela, mas a remessa anterior ainda mexe na fila: os
+    // novos anexos esperam, senão seriam apagados junto com o que foi enviado.
+    if (!enviandoAnexos.current) return trocarFila();
+    void remessaEmCurso.current.then((saiuTudo) => {
+      if (saiuTudo) trocarFila();
+    });
   }
 
   /** A escolha de UM arquivo — a imagem colada chama por aqui. O menu "+"
@@ -957,6 +967,9 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
       return;
     }
 
+    // Mesma espera do `escolherArquivos`: se a anterior falhou, a fila dela fica.
+    if (enviandoAnexos.current && !(await remessaEmCurso.current)) return;
+
     try {
       const arquivos = await Promise.all(
         payload.midias.map((midia, indice) => arquivoDaMidia(template.id, midia, indice)),
@@ -994,6 +1007,11 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
   async function enviarAnexos(caption: string): Promise<void> {
     if (suspenso || enviandoAnexos.current) return;
     enviandoAnexos.current = true;
+    let encerrar: (saiuTudo: boolean) => void = () => {};
+    remessaEmCurso.current = new Promise((resolve) => {
+      encerrar = resolve;
+    });
+    let saiuTudo = true;
     // A janela do anexo sai no clique; só volta se algo falhar.
     setSubindoAnexo(true);
     const destino: DestinoDoUpload = pendingEm === "note" ? "nota" : "mensagem";
@@ -1032,11 +1050,13 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
         setLegendaInicial(destino === "mensagem" && indice < indiceLegenda ? caption : null);
       }
     } catch {
+      saiuTudo = false;
       tirarPrevia(qc, conversationId, previa);
       // A mutação que falhou mostra o erro e a prévia conserva o que faltou.
     } finally {
       setSubindoAnexo(false);
       enviandoAnexos.current = false;
+      encerrar(saiuTudo);
     }
   }
 
