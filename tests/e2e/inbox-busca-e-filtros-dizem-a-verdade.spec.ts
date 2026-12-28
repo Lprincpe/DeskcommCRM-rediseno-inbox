@@ -95,12 +95,13 @@ test("o placeholder promete o que a busca faz — o TEXTO das mensagens", async 
   // de antes (o placeholder não promete nem mais nem menos do que a busca
   // entrega) e por isso ele também NEGA a promessa antiga: se alguém voltar a
   // anunciar "última mensagem" com a busca ampla, este caso fica vermelho.
+  // Desde 27/12 o campo diz só «Buscar»; o que ele alcança vai na ajuda (title).
   await expect(page.getByLabel(CAMPO_DE_BUSCA)).toHaveAttribute(
-    "placeholder",
+    "title",
     /texto das mensagens/i,
   );
   await expect(page.getByLabel(CAMPO_DE_BUSCA)).not.toHaveAttribute(
-    "placeholder",
+    "title",
     /última mensagem/i,
   );
 });
