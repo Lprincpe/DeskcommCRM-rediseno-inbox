@@ -191,10 +191,14 @@ export function useInboundMessageAlerts(): void {
     // então cobre o da lista ou o do fio quando eles caíram em silêncio.
     const evento = eventoDeMensagem(payload);
     if (qc && conversationId && evento) {
-      qc.setQueryData<InfiniteData<PaginaDeMensagens>>(
-        ["messages", conversationId],
-        (atual) => aplicarEventoNoFio(atual, evento, { autorAtual: null }) ?? atual,
-      );
+      // Só o que CHEGA entra no fio por aqui. O que sai tem balão provisório, e
+      // este canal não sabe de quem é: inseri-lo mostrava a mensagem em dobro.
+      if (row.direction === "inbound") {
+        qc.setQueryData<InfiniteData<PaginaDeMensagens>>(
+          ["messages", conversationId],
+          (atual) => aplicarEventoNoFio(atual, evento, { autorAtual: null }) ?? atual,
+        );
+      }
       agendarRecargaDasConversas(qc);
     }
     const direction = typeof row.direction === "string" ? row.direction : null;
