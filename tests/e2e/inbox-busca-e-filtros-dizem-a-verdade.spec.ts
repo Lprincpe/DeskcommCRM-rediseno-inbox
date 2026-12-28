@@ -186,7 +186,8 @@ test('a aba "Fechadas" mostra número', async ({ page }) => {
   expect(fechada.ok(), await fechada.text()).toBe(true);
 
   await page.reload();
-  await expect(page.getByRole("tab", { name: /Fechadas/i })).toHaveText(/\d/);
+  // Na coluna estreita a aba pode morar no «Mais»; o número segue nela.
+  await expect(page.getByRole("tab", { name: /Fechadas/i, includeHidden: true })).toHaveText(/\d/);
 });
 
 test("número e Não lidos sobrevivem à recarga e permanecem na sua organização", async ({ page }) => {
@@ -292,7 +293,8 @@ test("número e Não lidos sobrevivem à recarga e permanecem na sua organizaç�
     await expect(numero).toHaveText("Número removido");
     mkdirSync("evidence/antigos-core-3402", { recursive: true });
     await page.screenshot({ path: "evidence/antigos-core-3402/numero-removido.png" });
-    await page.getByRole("button", { name: "Limpar filtros", exact: true }).click();
+    // Há o da barra de filtros ligados e o da lista vazia: o da lista é o último.
+    await page.getByRole("button", { name: "Limpar filtros", exact: true }).last().click();
     await page.reload();
     await abrirFiltros(page);
     await expect(numero).toHaveText("Todos os números");
