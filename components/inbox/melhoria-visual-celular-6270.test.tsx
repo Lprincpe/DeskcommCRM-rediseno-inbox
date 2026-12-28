@@ -117,18 +117,11 @@ describe("o botão Nova conversa e a folga no fim da lista (#6270, #5583)", () =
     );
   });
 
-  it("o botão continua o mesmo (fixed, 44px, md:hidden) e o desktop não muda", () => {
+  it("o comando é um ícone na linha da busca, no celular também", () => {
     const painel = fonte("components/inbox/PainelIniciarConversa.tsx");
 
-    // O botão não foi redesenhado: mesmo rótulo, mesmo alvo de 44px, mesma
-    // âncora no canto, escondido em `md`.
-    expect(painel).toContain('className="fixed right-4 z-40 gap-2 rounded-full shadow-lg md:hidden"');
-    expect(painel).toContain(
-      'style={{ bottom: "calc(env(safe-area-inset-bottom) + var(--rodape-ocupado, 0px) + 1rem)" }}',
-    );
-    expect(painel).toContain('data-testid="nova-conversa-no-celular"');
-    // No computador o comando é o ícone da linha da busca (auditoria de design,
-    // G1) — e continua só no computador (`max-md:hidden`).
-    expect(painel).toContain('className="h-9 w-9 shrink-0 max-md:hidden"');
+    // Sem botão flutuante: ele cobria as conversas. O ícone tem alvo de 44px.
+    expect(painel).not.toContain('data-testid="nova-conversa-no-celular"');
+    expect(painel).toContain('className="ds-alvo-44 h-9 w-9 shrink-0 rounded-full"');
   });
 });

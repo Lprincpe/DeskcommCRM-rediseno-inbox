@@ -24,7 +24,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 
 import { test, type Page } from "./helpers/test";
-import { abrirAbaDoBloco } from "./helpers/abas-do-contato";
+import { abrirAbaDoBloco, abrirFiltros } from "./helpers/abas-do-contato";
 
 import {
   abreConversa,
@@ -226,6 +226,7 @@ test.describe("filtro por marcador, pela tela", () => {
     await marcar(page, "Adicionar tag ao contato", "/contacts/", tagDoContato);
 
     // 3. O seletor oferece a UNIÃO dos dois vocabulários.
+    await abrirFiltros(page);
     const seletor = page.getByRole("button", { name: "Filtrar por tag" });
     await seletor.click();
     await expect(page.getByRole("menuitemcheckbox", { name: tagDaConversa, exact: true })).toBeVisible({
@@ -405,6 +406,7 @@ test.describe("filtro por marcador, pela tela", () => {
     await marcar(page, "Adicionar tag ao contato", "/contacts/", tagDoContato);
 
     // 3. O seletor oferece a UNIÃO dos dois vocabulários.
+    await abrirFiltros(page);
     const seletor = page.getByRole("button", { name: "Filtrar por tag" });
     await seletor.click();
     await expect(page.getByRole("menuitemcheckbox", { name: tagDaConversa, exact: true })).toBeVisible({

@@ -8,6 +8,7 @@
  *
  * Pré-requisito: `.e2e-creds.json` (gerado por scripts/seed-e2e-credentials.ts).
  */
+import { abrirFiltros } from "./helpers/abas-do-contato";
 import { mkdirSync } from "node:fs";
 import * as path from "node:path";
 
@@ -330,6 +331,7 @@ test.describe("navegação agrupada", () => {
     );
     await page.goto("/app/inbox");
     await page.getByRole("tab", { name: /^Todas/ }).click();
+    await abrirFiltros(page);
     await expect(page.getByLabel("Filtrar por atendente")).toBeVisible();
     const resposta = await equipeRecebida;
     expect(resposta.ok()).toBe(true);
