@@ -37,7 +37,9 @@ import { BotaoIniciarConversa } from "./PainelIniciarConversa";
 import { RetentionNotice } from "./RetentionNotice";
 import { AvisoDeRitmo } from "./AvisoDeRitmo";
 import { VagaDoAssistente } from "@/components/assistente-gerencial/VagaDoAssistente";
+import { useQueryClient } from "@tanstack/react-query";
 import { CRMSidePanel } from "./CRMSidePanel";
+import { adiantarResumos } from "@/lib/inbox/resumo-do-contato";
 import { VistaProvider } from "./vista-context";
 import type { Vista, VistaDaEmpresa } from "@/lib/inbox/vista";
 import { ColunaDaInbox } from "./ColunaDaInbox";
@@ -703,6 +705,17 @@ function InboxNoEscopo({
   const recuperando = (estado === "verificando" && !recuperacao.emSilencio) || estado === "falhou";
   const acessoEncerrado = estado === "sem-acesso" || estado === "sessao-expirada";
   if (acessoEncerrado && rascunhoVivo) setRascunhoVivo(null);
+  const queryClientDosResumos = useQueryClient();
+  const contatosDoTopo = todasDaTela
+    .slice(0, 30)
+    .map((c) => c.contacts?.id)
+    .filter(Boolean)
+    .join(",");
+  useEffect(() => {
+    if (!contatosDoTopo) return;
+    return adiantarResumos(queryClientDosResumos, contatosDoTopo.split(","));
+  }, [queryClientDosResumos, contatosDoTopo]);
+
   const inList = useMemo(
     () => todasDaTela.find((c) => c.id === selectedId) ?? null,
     [todasDaTela, selectedId],

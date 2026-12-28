@@ -68,6 +68,18 @@ export function FichaRapida({
   const [anterior, setAnterior] = useState<Rascunho | null>(null);
   const [salvando, setSalvando] = useState(false);
 
+  // Chegou leitura mais nova (a ficha abriu com o dado guardado): acompanha,
+  // a não ser que haja algo digitado e ainda não gravado.
+  const assinatura = JSON.stringify(inicial);
+  const [vista, setVista] = useState(assinatura);
+  if (vista !== assinatura) {
+    setVista(assinatura);
+    if (JSON.stringify(rascunho) === JSON.stringify(gravado)) {
+      setRascunho(inicial);
+      setGravado(inicial);
+    }
+  }
+
   // O que ficou por salvar quando o bloco some (troca de conversa) sai na desmontagem.
   const pendente = useRef<(() => void) | null>(null);
   useEffect(() => () => pendente.current?.(), []);

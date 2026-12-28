@@ -18,8 +18,9 @@ import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 import type { Locale } from "date-fns";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
+import { chaveDoResumo } from "@/lib/inbox/resumo-do-contato";
 import { useT } from "@/hooks/i18n/useT";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { format } from "date-fns";
 import { ChipDeEtiqueta } from "@/components/tags/ChipDeEtiqueta";
 import { Card } from "@/components/ui/card";
@@ -1345,6 +1346,23 @@ function BotaoDeRecolherDoPainel({
   );
 }
 
+type ResumoDoContato = {
+  enrichment?: (ProspectEnrichment & { collected_at: string }) | null;
+  enrichment_error?: boolean;
+  personalizacao?: PersonalizacaoProspeccao | null;
+  leads: LeadRow[];
+  orders: OrderRow[];
+  activities: ActivityRow[];
+  demandas: DemandaRow[];
+  fatos?: Array<{ id: string; headline: string; body: string }>;
+  historico?: Array<{ id: string; desfecho: string; fechada_em: string }>;
+  anuncio_de_origem?: AnuncioDeOrigem | null;
+  anuncio_mais_recente?: AnuncioMaisRecente | null;
+  recusa_de_ofertas?: SituacaoDaRecusaDeOfertas;
+  campos_do_contato?: CustomFieldDef[];
+  contato?: { name: string | null; custom_fields: Record<string, unknown> };
+};
+
 export function CRMSidePanel({
   conversation,
   recolhido = false,
@@ -1480,6 +1498,36 @@ export function CRMSidePanel({
     }
   }, [leadDialogOpen, defaultPipeline.isError, t]);
 
+  const qc = useQueryClient();
+
+  /** Põe na tela um resumo — o que veio da rede ou o que estava guardado. */
+  const aplicarResumo = useCallback((de: string, d: ResumoDoContato) => {
+    contatoLido.current = de;
+    setSummaryContactId(de);
+    setEnrichment(d.enrichment ?? null);
+    setEnrichmentError(d.enrichment_error ?? false);
+    setPersonalizacao(d.personalizacao ?? null);
+    setLeads(d.leads);
+    setDadosDaFicha(d.contato ? { ...d.contato, campos: d.campos_do_contato ?? [] } : null);
+    setOrders(d.orders);
+    setActivities(d.activities);
+    // `?? []` e não `?? null`: aqui a leitura DEU CERTO. Cair em `null`
+    // faria a lista vazia se disfarçar do terceiro estado e o painel
+    // mostraria esqueleto para sempre num contato sem demanda aberta —
+    // que é o caso saudável.
+    setDemandas(d.demandas ?? []);
+    setFatos(d.fatos ?? []); setHistorico(d.historico ?? []);
+    setAnuncios({ origem: d.anuncio_de_origem ?? null, recente: d.anuncio_mais_recente ?? null });
+    setRecusaDeOfertas(d.recusa_de_ofertas);
+  }, []);
+
+  // Trocou de contato: o que já está guardado entra ANTES da pintura.
+  useLayoutEffect(() => {
+    if (!contactId || contatoLido.current === contactId) return;
+    const guardado = qc.getQueryData<ResumoDoContato>(chaveDoResumo(contactId));
+    if (guardado) aplicarResumo(contactId, guardado);
+  }, [contactId, qc, aplicarResumo]);
+
   useEffect(() => {
     if (!contactId) {
       setLeads(null);
@@ -1508,34 +1556,9 @@ export function CRMSidePanel({
     // (medido: role=anon com gerente logado). Ver o cabeçalho da rota.
     async function load() {
       try {
-        const r = await apiClient.get<{
-          data: {
-            enrichment?: (ProspectEnrichment & { collected_at: string }) | null;
-            enrichment_error?: boolean;
-            personalizacao?: PersonalizacaoProspeccao | null;
-            leads: LeadRow[];
-            orders: OrderRow[];
-            activities: ActivityRow[];
-            demandas: DemandaRow[];
-            fatos?: Array<{ id: string; headline: string; body: string }>;
-            historico?: Array<{ id: string; desfecho: string; fechada_em: string }>;
-            anuncio_de_origem?: AnuncioDeOrigem | null;
-            anuncio_mais_recente?: AnuncioMaisRecente | null;
-            recusa_de_ofertas?: SituacaoDaRecusaDeOfertas;
-            campos_do_contato?: CustomFieldDef[];
-            contato?: { name: string | null; custom_fields: Record<string, unknown> };
-          };
-        }>(`/api/v1/contacts/${contactId}/crm-summary`, { signal: controller.signal });
+        const r = await apiClient.get<{ data: ResumoDoContato }>(`/api/v1/contacts/${contactId}/crm-summary`, { signal: controller.signal });
         if (controller.signal.aborted) return;
-        contatoLido.current = contactId;
-        setSummaryContactId(contactId);
-        setEnrichment(r.data.enrichment ?? null);
-        setEnrichmentError(r.data.enrichment_error ?? false);
-        setPersonalizacao(r.data.personalizacao ?? null);
-        setLeads(r.data.leads);
-        setDadosDaFicha(
-          r.data.contato ? { ...r.data.contato, campos: r.data.campos_do_contato ?? [] } : null,
-        );
+        qc.setQueryData(chaveDoResumo(contactId!), r.data);
         // A TROCA DE FUNIL cria um negócio que ESTE painel nunca viu, e o
         // diálogo reusado do Kanban não devolve o id dele. O negócio novo é o
         // que não estava na leitura anterior — e é ele que passa a ser o ATIVO,
@@ -1548,16 +1571,7 @@ export function CRMSidePanel({
           if (novo) setLeadAtivoId(novo.id);
         }
         idsDeNegocioVistos.current = idsAgora;
-        setOrders(r.data.orders);
-        setActivities(r.data.activities);
-        // `?? []` e não `?? null`: aqui a leitura DEU CERTO. Cair em `null`
-        // faria a lista vazia se disfarçar do terceiro estado e o painel
-        // mostraria esqueleto para sempre num contato sem demanda aberta —
-        // que é o caso saudável.
-        setDemandas(r.data.demandas ?? []);
-        setFatos(r.data.fatos ?? []); setHistorico(r.data.historico ?? []);
-        setAnuncios({ origem: r.data.anuncio_de_origem ?? null, recente: r.data.anuncio_mais_recente ?? null });
-        setRecusaDeOfertas(r.data.recusa_de_ofertas);
+        aplicarResumo(contactId!, r.data);
       } catch {
         if (controller.signal.aborted) return;
         // ─── RELEITURA DO MESMO CONTATO QUE FALHOU: MANTÉM E AVISA (#4508) ──
@@ -1578,6 +1592,8 @@ export function CRMSidePanel({
         // Apagou: não há mais leitura de ninguém na tela. Sem zerar, voltar ao
         // contato lido antes cairia no ramo de cima sobre seções vazias.
         contatoLido.current = null;
+        // A rede está falhando: o que ficou guardado de outros não volta como se fosse de agora.
+        qc.removeQueries({ queryKey: ["resumo-do-contato"] });
         setErro(true);
         setDadosDaFicha(null);
         setLeads(null);
@@ -1754,7 +1770,7 @@ export function CRMSidePanel({
     "ficha-rapida":
       // O lugar da ficha fica reservado enquanto lê, para ela não surgir de repente.
       sectionsLoading && contactId ? (
-        <Skeleton className="h-40 w-full shrink-0" data-testid="ficha-rapida-carregando" />
+        <div className="h-40 w-full shrink-0" aria-busy="true" data-testid="ficha-rapida-carregando" />
       ) : temFichaRapida && contactId ? (
         <FichaRapida
           key={`${contactId}:${negocioAtivo?.id ?? ""}`}
