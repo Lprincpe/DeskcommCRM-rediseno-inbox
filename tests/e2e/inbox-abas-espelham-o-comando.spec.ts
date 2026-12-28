@@ -26,6 +26,7 @@
  * nenhum e mostraria a lista inteira, parecendo funcionar.
  */
 import { expect, test } from "./helpers/test";
+import { abrirAbaDoInbox } from "./helpers/abas-do-contato";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { agenteAtende } from "../../lib/ai/agents/no-ar";
@@ -177,7 +178,7 @@ test.describe("Inbox: as abas perguntam quem manda", () => {
     // ESTA é a asserção que não depende de nada: a aba do automático pede
     // exatamente `comando=automatico` nos dois casos, então a separação aqui vale
     // sempre — e é ela que impede um "conserto" que simplesmente esvazie a Fila.
-    await page.getByRole("tab", { name: /Autom/i }).first().click();
+    await abrirAbaDoInbox(page, /Autom/i);
     await expect(page.getByText(ROBO).first()).toBeVisible({ timeout: 15_000 });
     await expect(
       page.getByText(ESPERANDO),

@@ -551,7 +551,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
   // montar), para servidor e cliente não divergirem na hidratação.
   const contadorDaAtiva = countFor[value.tab];
   const nomeDoMenuDasAbas =
-    ocultas.length === 0
+    ocultas.length + semEspaco.length === 0
       ? t("Personalizar abas")
       : ativaOculta
         ? [
@@ -1389,7 +1389,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                 type="button"
                 data-testid="menu-das-abas"
                 aria-label={nomeDoMenuDasAbas}
-                title={ocultas.length === 0 ? t("Personalizar abas") : undefined}
+                title={ocultas.length + semEspaco.length === 0 ? t("Personalizar abas") : undefined}
                 data-state-aba={ativaOculta ? "active" : undefined}
                 className={cn(
                   "flex shrink-0 items-center gap-1 self-start rounded-none border-b-2 border-transparent pb-2 pt-1 text-xs font-medium text-text-muted hover:text-text focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring max-md:hidden",

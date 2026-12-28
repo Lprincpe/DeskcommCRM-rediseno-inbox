@@ -52,7 +52,20 @@ export async function abrirAbaDoBloco(page: Page, bloco: IdModuloDaLateral): Pro
 
 /** No computador os filtros abrem pelo ícone ao lado da busca; no celular, pela gaveta. */
 export async function abrirFiltros(page: Page): Promise<void> {
-  const icone = page.getByTestId("alternar-filtros");
+  const icone = page.locator('[data-testid="alternar-filtros"]:visible').first();
   await expect(icone).toBeVisible({ timeout: 60_000 });
   if ((await icone.getAttribute("aria-expanded")) === "false") await icone.click();
+}
+
+/** Aba do Inbox: na coluna estreita a que não cabe na linha mora no menu «Mais». */
+export async function abrirAbaDoInbox(page: Page, nome: RegExp): Promise<void> {
+  const menu = page.locator('[data-testid="menu-das-abas"]:visible');
+  const aba = page.getByRole("tab", { name: nome }).first();
+  await expect(menu.or(aba).first()).toBeVisible({ timeout: 60_000 });
+  if (await aba.isVisible()) {
+    await aba.click();
+    return;
+  }
+  await menu.click();
+  await page.getByRole("menuitemradio", { name: nome }).click();
 }
