@@ -215,6 +215,31 @@ function semOBalaoOtimistaDoEnvio(
   };
 }
 
+const JANELA_DO_ECO_MS = 60_000;
+
+/**
+ * O `INSERT` é o ECO de um envio deste CRM?
+ *
+ * O canal devolve o que mandamos como se viesse do celular (`external_device`),
+ * antes de o envio voltar; o servidor apaga essa segunda linha logo depois. Sem
+ * este filtro a tela mostrava a mensagem EM DOBRO por um instante. Casa por
+ * tipo e texto com um envio nosso ainda provisório, ou de menos de um minuto.
+ * Se for mesmo do celular (texto igual na mesma hora), a releitura de segurança
+ * a traz do banco.
+ */
+function ehEcoDoMeuEnvio(dados: FioEmCache, linha: Record<string, unknown>): boolean {
+  if (linha.direction !== "outbound" || linha.sent_via !== "external_device") return false;
+  const corpo = String(linha.body ?? "");
+  const quando = Date.parse(String(linha.created_at ?? linha.sent_at ?? ""));
+  return (dados.pages[0]?.data ?? []).some((m) => {
+    if (m.direction !== "outbound" || m.sent_via === "external_device" || m.type !== linha.type) return false;
+    const meu = String(m.body ?? "");
+    // Com assinatura ligada o canal recebe «Nome: texto», por isso o final basta.
+    if (meu ? !corpo.endsWith(meu) : corpo !== "") return false;
+    return ehBalaoOtimista(m) || Math.abs(quando - Date.parse(String(m.created_at))) < JANELA_DO_ECO_MS;
+  });
+}
+
 /**
  * O fio em cache com o evento aplicado — ou `null` quando não há onde aplicar.
  *
@@ -235,7 +260,7 @@ export function aplicarEventoNoFio(
   const jaNoFio = dados.pages.some((p) => p.data.some((m) => m.id === id));
 
   if (evento.tipo === "insercao") {
-    if (jaNoFio) return dados;
+    if (jaNoFio || ehEcoDoMeuEnvio(dados, evento.linha)) return dados;
     // A mensagem real entra no FIM — é a mais recente do pedaço mais novo — e
     // leva junto o balão otimista do mesmo envio, se ele estiver no fio.
     const linha = comAutor(evento.linha, nomesConhecidos(dados, opcoes));
