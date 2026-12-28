@@ -510,7 +510,9 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
           const l = larguras.current.get(id);
           return soma + (l ? l.rotulo + (semSelo.has(id) ? 0 : l.contador) : 0) + 12;
         }, -12);
-      for (const id of [...ids].reverse()) {
+      // «Todas» é a última a ceder: é a porta para o que não está nas outras.
+      const porVez = [...ids].reverse().filter((id) => id !== "all").concat(ids.filter((id) => id === "all"));
+      for (const id of porVez) {
         if (total() <= lista.clientWidth) break;
         if (fixa(id)) continue;
         semSelo.add(id);

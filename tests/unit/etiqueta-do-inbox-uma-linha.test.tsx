@@ -88,12 +88,12 @@ describe("lista do Inbox — etiqueta comprida numa linha só (#5364)", () => {
     const quatro = [COMPRIDA, OUTRA_COMPRIDA, "Orçamento enviado sem resposta", "Retorno da vistoria do imóvel"];
     render(<ConversationListItem conversation={conversaComEtiquetas(quatro)} {...conversaDeExemplo.props} />);
 
-    for (const nome of quatro) {
-      const el = chip(nome);
-      expect(el.className).toContain("truncate");
-      expect(el.className).toMatch(/\bmax-w-/);
-      expect(el.getAttribute("title")).toBe(nome);
-    }
+    // Desde o desenho de 27/12 a linha mostra uma inteira; as outras ficam no "+N".
+    const el = chip(quatro[0]!);
+    expect(el.className).toContain("truncate");
+    expect(el.className).toMatch(/\bmax-w-/);
+    expect(el.getAttribute("title")).toBe(quatro[0]);
+    expect(screen.getByTestId("tags-a-mais").getAttribute("title")).toBe(quatro.slice(1).join(", "));
   });
 
   it("a etiqueta curta ganha o mesmo tratamento — a régua é do chip, não do nome", () => {
