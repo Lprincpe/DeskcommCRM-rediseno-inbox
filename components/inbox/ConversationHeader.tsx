@@ -539,13 +539,16 @@ export function ConversationHeader({
               não-WA) não há rótulo nenhum e esta barra fica exatamente como
               estava — o badge é acréscimo, não substituição. */}
           {rotuloCanal && (
-            // #5469: a MESMA cor da linha da Inbox, tirada do id do canal.
-            <RotuloDoCanal
-              canalId={conversation.channel_session_id}
-              nome={rotuloCanal}
-              title={`${t("Entrou por")} ${rotuloCanal}`}
-              testid="canal-da-conversa"
-            />
+            // Cabeçalho apertado: o número sai primeiro, para o NOME não virar «Lui…».
+            <span className={recolhidas > 0 ? "hidden" : "contents"}>
+              {/* #5469: a MESMA cor da linha da Inbox, tirada do id do canal. */}
+              <RotuloDoCanal
+                canalId={conversation.channel_session_id}
+                nome={rotuloCanal}
+                title={`${t("Entrou por")} ${rotuloCanal}`}
+                testid="canal-da-conversa"
+              />
+            </span>
           )}
         </div>
 
