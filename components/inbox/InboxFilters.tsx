@@ -473,30 +473,53 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
    * um número que se apresenta como total sem ser. O `title` explica o corte.
    */
   const contagensTruncadas = counts?.truncadas ?? [];
-  // AS ABAS FICAM NUMA LINHA SÓ: as que não cabem vão para «Mais». A aberta e
-  // «Todas» têm a vez primeiro. Sem largura medida (servidor, teste) nada sai.
+  // AS ABAS FICAM NUMA LINHA SÓ. Faltando espaço, primeiro saem os contadores
+  // (os das abas de trabalho por último) e só então abas vão para «Mais», nesta
+  // ordem de permanência: a aberta, Fila, Minhas, Todas, o resto. Sem largura
+  // medida (servidor, teste) nada sai.
   const [semEspaco, setSemEspaco] = useState<InboxTab[]>([]);
-  const larguras = useRef(new Map<string, number>());
+  const [semContador, setSemContador] = useState<InboxTab[]>([]);
+  const larguras = useRef(new Map<string, { rotulo: number; contador: number }>());
   useLayoutEffect(() => {
     const lista = tabsListRef.current;
     if (!lista) return;
     const medir = () => {
       const gatilhos = Array.from(lista.querySelectorAll<HTMLElement>("[data-aba]"));
-      for (const g of gatilhos) if (g.offsetWidth > 0) larguras.current.set(g.dataset.aba!, g.offsetWidth);
+      for (const g of gatilhos) {
+        if (g.offsetWidth === 0) continue;
+        const selo = g.querySelector<HTMLElement>('[data-testid="contador-da-aba"]');
+        const antes = larguras.current.get(g.dataset.aba!);
+        const visivel = selo ? selo.offsetWidth : 0;
+        larguras.current.set(g.dataset.aba!, {
+          rotulo: g.offsetWidth - (visivel ? visivel + 4 : 0),
+          contador: visivel ? visivel + 4 : selo ? (antes?.contador ?? 0) : 0,
+        });
+      }
       if (lista.clientWidth === 0) return;
       const ids = gatilhos.map((g) => g.dataset.aba as InboxTab);
-      const vez = [...ids].sort((a, b) => peso(a) - peso(b));
+      const largura = (id: InboxTab, comSelo: boolean) => {
+        const l = larguras.current.get(id);
+        return l ? l.rotulo + (comSelo ? l.contador : 0) : 0;
+      };
+      const cabe = (selos: InboxTab[]) =>
+        ids.reduce((soma, id) => soma + largura(id, selos.includes(id)) + 16, -16) <=
+        lista.clientWidth;
+      const deTrabalho = ids.filter((id) => peso(id) < 3);
+      const comSelo = cabe(ids) ? ids : cabe(deTrabalho) ? deTrabalho : [];
+      const escondidos = ids.filter((id) => !comSelo.includes(id));
       let sobra = lista.clientWidth;
       const fora: InboxTab[] = [];
-      for (const id of vez) {
-        const precisa = (larguras.current.get(id) ?? 0) + 16;
-        if (precisa - 16 <= sobra) sobra -= precisa;
+      for (const id of [...ids].sort((a, b) => peso(a) - peso(b))) {
+        const precisa = largura(id, comSelo.includes(id));
+        if (precisa <= sobra) sobra -= precisa + 16;
         else fora.push(id);
       }
       const naOrdem = ids.filter((id) => fora.includes(id));
       setSemEspaco((atual) => (atual.join() === naOrdem.join() ? atual : naOrdem));
+      setSemContador((atual) => (atual.join() === escondidos.join() ? atual : escondidos));
     };
-    const peso = (id: InboxTab) => (id === value.tab ? 0 : id === "all" ? 1 : 2);
+    const PESOS: Partial<Record<InboxTab, number>> = { unassigned: 1, mine: 2, all: 3 };
+    const peso = (id: InboxTab) => (id === value.tab ? 0 : (PESOS[id] ?? 4));
     medirAbas.current = medir;
     medir();
   });
@@ -1318,7 +1341,10 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                          "Automático12" — o mesmo peso visual do nome da aba.
                          O selo separa os dois sem mudar o texto. */
                       data-testid="contador-da-aba"
-                      className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-surface-elevated px-1 text-[10px] font-semibold tabular-nums text-text-subtle"
+                      className={cn(
+                        "inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-surface-elevated px-1 text-[10px] font-semibold tabular-nums text-text-subtle",
+                        semContador.includes(tab) && "md:hidden",
+                      )}
                       title={
                         truncada
                           ? t("Mais de 99: esta aba conta o histórico inteiro")
