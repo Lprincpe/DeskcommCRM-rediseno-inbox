@@ -1653,7 +1653,12 @@ export function CRMSidePanel({
    * `InboxLeadEditor`, para os dois não apontarem para negócios diferentes na
    * mesma tela.
    */
-  const negocioAtivo = (leads ?? []).find((l) => l.id === negocioAtivoId) ?? leads?.[0] ?? null;
+  // Enquanto o resumo é o do contato ANTERIOR, não há negócio: a etapa de outra
+  // pessoa ficava na tela (e clicável) até a leitura chegar.
+  const negocioAtivo =
+    summaryContactId === contactId
+      ? ((leads ?? []).find((l) => l.id === negocioAtivoId) ?? leads?.[0] ?? null)
+      : null;
 
   /**
    * RECOLHIDO (issue #3004): só o trilho, com o botão de expandir. Sem o
@@ -1747,7 +1752,10 @@ export function CRMSidePanel({
       />
     ) : null,
     "ficha-rapida":
-      temFichaRapida && contactId ? (
+      // O lugar da ficha fica reservado enquanto lê, para ela não surgir de repente.
+      sectionsLoading && contactId ? (
+        <Skeleton className="h-40 w-full shrink-0" data-testid="ficha-rapida-carregando" />
+      ) : temFichaRapida && contactId ? (
         <FichaRapida
           key={`${contactId}:${negocioAtivo?.id ?? ""}`}
           contactId={contactId}
