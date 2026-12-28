@@ -176,49 +176,35 @@ function conversaComEtiquetas(doContato: string[], daConversa: string[] = []) {
   };
 }
 
-describe("ConversationListItem — etiquetas que não couberam (#3649, teto de 4 pela #5212)", () => {
-  it("com 6 etiquetas, o +2 diz no title quais ficaram de fora", () => {
+describe("ConversationListItem — etiquetas que não couberam (uma inteira e +N, desenho de 27/12)", () => {
+  it("com 6 etiquetas, mostra uma e o +5 diz no title quais ficaram de fora", () => {
     render(
       <ConversationListItem
         conversation={conversaComEtiquetas(["vip", "quente", "retorno", "boleto", "pix", "entrega"])}
         {...conversaDeExemplo.props}
       />,
     );
-    // Os quatro primeiros são os que cabem; o title é o que revela o resto.
     expect(screen.getByText("vip")).toBeInTheDocument();
-    expect(screen.getByText("boleto")).toBeInTheDocument();
-    expect(screen.getByText("+2")).toHaveAttribute("title", "pix, entrega");
+    expect(screen.getByTestId("tags-a-mais")).toHaveTextContent("+5");
+    expect(screen.getByTestId("tags-a-mais")).toHaveAttribute("title", "quente, retorno, boleto, pix, entrega");
   });
 
-  it("com exatamente 4 etiquetas não aparece +N nenhum", () => {
-    render(
-      <ConversationListItem
-        conversation={conversaComEtiquetas(["vip", "quente", "retorno", "boleto"])}
-        {...conversaDeExemplo.props}
-      />,
-    );
-    for (const tag of ["vip", "quente", "retorno", "boleto"]) {
-      expect(screen.getByText(tag)).toBeInTheDocument();
-    }
-    // O "+N" do COMPUTADOR. O do celular (#5589) conta a partir de 2 e mora em
-    // `tags-a-mais-no-celular`; o jsdom não aplica `md:hidden`, então os dois
-    // estão no DOM e a busca por texto pegaria o do celular.
+  it("com uma etiqueta só não aparece +N nenhum", () => {
+    render(<ConversationListItem conversation={conversaComEtiquetas(["vip"])} {...conversaDeExemplo.props} />);
+    expect(screen.getByText("vip")).toBeInTheDocument();
     expect(screen.queryByTestId("tags-a-mais")).toBeNull();
   });
 
-  it("junta contato e conversa sem repetir: a etiqueta que está nos dois aparece UMA vez", () => {
+  it("junta contato e conversa sem repetir: a etiqueta que está nos dois conta UMA vez", () => {
     render(
       <ConversationListItem
         conversation={conversaComEtiquetas(["vip", "quente"], ["retorno", "vip", "boleto"])}
         {...conversaDeExemplo.props}
       />,
     );
-    // 2 do contato + 3 da conversa, uma repetida = 4 chips: cabe tudo, sem +N.
+    // 2 do contato + 3 da conversa, uma repetida = 4: uma à vista e três guardadas.
     expect(screen.getAllByText("vip")).toHaveLength(1);
-    expect(screen.getByText("quente")).toBeInTheDocument();
-    expect(screen.getByText("retorno")).toBeInTheDocument();
-    expect(screen.getByText("boleto")).toBeInTheDocument();
-    expect(screen.queryByTestId("tags-a-mais")).toBeNull();
+    expect(screen.getByTestId("tags-a-mais")).toHaveAttribute("title", "quente, retorno, boleto");
   });
 
   it("contato sem etiqueta: a da conversa aparece sozinha", () => {

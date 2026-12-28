@@ -119,7 +119,7 @@ afterEach(() => {
 describe("cartão compacto no celular (#5589 — fatia 1)", () => {
   const ETIQUETAS = ["vip", "obra", "boleto", "vistoria", "retorno"];
 
-  it("abaixo do md cabem DUAS etiquetas; a terceira em diante some por CSS", () => {
+  it("cabe UMA etiqueta inteira; as demais ficam no +N, no celular e no computador", () => {
     render(
       <ConversationListItem
         conversation={conversa("conv-tags", BASE.last_message_at, ETIQUETAS)}
@@ -128,47 +128,14 @@ describe("cartão compacto no celular (#5589 — fatia 1)", () => {
       />,
     );
 
-    const chips = ETIQUETAS.slice(0, 4).map((nome) => screen.getByText(nome));
-    // As duas primeiras ficam visíveis nas duas larguras.
-    for (const chip of chips.slice(0, 2)) {
-      expect(chip.className, `a etiqueta "${chip.textContent}" sumiu também no computador`).not.toContain(
-        "max-md:hidden",
-      );
+    expect(screen.getByText(ETIQUETAS[0]!)).toBeInTheDocument();
+    expect(screen.queryByText(ETIQUETAS[1]!)).toBeNull();
+    for (const [id, classe] of [["tags-a-mais-no-celular", "md:hidden"], ["tags-a-mais", "max-md:hidden"]]) {
+      const resto = screen.getByTestId(id!);
+      expect(resto.textContent).toBe(`+${ETIQUETAS.length - 1}`);
+      expect(resto.className.split(/\s+/)).toContain(classe);
+      expect(resto.getAttribute("title")).toBe(ETIQUETAS.slice(1).join(", "));
     }
-    // Da terceira em diante, o celular esconde — é o que impede a quebra em
-    // duas linhas que o relato mediu em boa parte dos cartões.
-    for (const chip of chips.slice(2)) {
-      expect(
-        chip.className,
-        `a etiqueta "${chip.textContent}" continua visível no celular: a faixa volta a quebrar em duas linhas`,
-      ).toContain("max-md:hidden");
-    }
-    // A quinta já era o "+N" do computador (teto 4, #5212) e continua fora do
-    // DOM; no celular ela também está no "+N", agora com as outras duas.
-    expect(screen.queryByText("retorno")).toBeNull();
-  });
-
-  it('o "+N" do celular conta o que foi escondido, e o do computador continua contando 4', () => {
-    render(
-      <ConversationListItem
-        conversation={conversa("conv-tags", BASE.last_message_at, ETIQUETAS)}
-        isSelected={false}
-        onSelect={() => undefined}
-      />,
-    );
-
-    const noCelular = screen.getByTestId("tags-a-mais-no-celular");
-    // Cinco etiquetas, duas visíveis no celular → "+3", com o nome das três
-    // escondidas no `title` (o mesmo contrato do #3649).
-    expect(noCelular.textContent).toBe("+3");
-    expect(noCelular.className.split(/\s+/)).toContain("md:hidden");
-    expect(noCelular.getAttribute("title")).toBe("boleto, vistoria, retorno");
-
-    const noComputador = screen.getByTestId("tags-a-mais");
-    // No computador o teto continua 4 (#5212): uma escondida.
-    expect(noComputador.textContent).toBe("+1");
-    expect(noComputador.className.split(/\s+/)).toContain("max-md:hidden");
-    expect(noComputador.getAttribute("title")).toBe("retorno");
   });
 
   it("a faixa de etiquetas não quebra abaixo do md", () => {
@@ -188,10 +155,10 @@ describe("cartão compacto no celular (#5589 — fatia 1)", () => {
     expect(classes).toContain("max-md:overflow-hidden");
   });
 
-  it("com duas etiquetas não aparece +N nenhum", () => {
+  it("com uma etiqueta não aparece +N nenhum", () => {
     render(
       <ConversationListItem
-        conversation={conversa("conv-tags", BASE.last_message_at, ["vip", "obra"])}
+        conversation={conversa("conv-tags", BASE.last_message_at, ["vip"])}
         isSelected={false}
         onSelect={() => undefined}
       />,

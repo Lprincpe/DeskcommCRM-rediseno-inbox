@@ -184,7 +184,7 @@ const COR_DO_COMANDO: Record<string, string> = {
  * Uma constante só aqui porque a régua é dela, não de um `slice`: quem mudar o teto
  * muda um número, não caça dois literais `2` soltos na função.
  */
-const LIMITE_DE_TAGS_NA_LISTA = 4;
+const LIMITE_DE_TAGS_NA_LISTA = 1;
 /**
  * QUANTAS ETIQUETAS CABEM NO CARTÃO DO CELULAR (#5589).
  *
@@ -196,7 +196,7 @@ const LIMITE_DE_TAGS_NA_LISTA = 4;
  * O teto do computador NÃO muda (`LIMITE_DE_TAGS_NA_LISTA`, #5212): a regra é
  * `max-md:` na classe, não um `slice` menor para todo mundo.
  */
-const LIMITE_DE_TAGS_NO_CELULAR = 2;
+const LIMITE_DE_TAGS_NO_CELULAR = 1;
 
 function initials(name: string | null | undefined, fallback: string): string {
   const v = (name ?? "").trim();

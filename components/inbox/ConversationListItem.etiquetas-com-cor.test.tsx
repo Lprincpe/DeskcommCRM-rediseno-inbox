@@ -71,12 +71,14 @@ function conversaComEtiquetas(doContato: string[], daConversa: string[] = []) {
   return { ...base, tags: daConversa, contacts: { ...base.contacts!, tags: doContato } };
 }
 
-/** Os nomes das etiquetas NA ORDEM DO DOM, dentro da faixa. */
+/** Os nomes NA ORDEM: o chip à vista e, depois, os que o "+N" do computador guarda no title. */
 function ordemDaFaixa(): string[] {
   const faixa = screen.getByTestId("faixa-de-etiquetas");
-  return Array.from(faixa.children)
+  const aVista = Array.from(faixa.children)
     .filter((el) => !(el.textContent ?? "").trim().startsWith("+"))
     .map((el) => el.getAttribute("title") ?? "");
+  const guardadas = screen.queryByTestId("tags-a-mais")?.getAttribute("title")?.split(", ") ?? [];
+  return [...aVista, ...guardadas];
 }
 
 beforeEach(() => {

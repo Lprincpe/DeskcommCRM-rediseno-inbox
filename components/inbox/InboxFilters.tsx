@@ -438,7 +438,12 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
   const permitidas = activeOrg
     ? visibleInboxTabs(activeOrg.role, activeOrg.visibility_mode)
     : INBOX_TABS.map((t) => t.value);
-  const { faixa: tabs, ocultas } = faixaDaPessoa(permitidas, abasDaPessoa);
+  // Fila e Minhas ficam sempre à vista (desenho aprovado em 27/12): são o
+  // trabalho do atendente, e escondidas em «Mais» ninguém as achava.
+  const { faixa: tabs, ocultas } = faixaDaPessoa(
+    permitidas,
+    abasDaPessoa.map((a) => (a.id === "unassigned" || a.id === "mine" ? { ...a, visivel: true } : a)),
+  );
   /**
    * A LINHA DE ABAS DO CELULAR (#5465): quatro de trabalho, o resto na gaveta
    * de situação. A separação mora em `abasDoCelular` — função pura, prendida
@@ -473,10 +478,9 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
    * um número que se apresenta como total sem ser. O `title` explica o corte.
    */
   const contagensTruncadas = counts?.truncadas ?? [];
-  // AS ABAS FICAM NUMA LINHA SÓ. Faltando espaço, primeiro saem os contadores
-  // (os das abas de trabalho por último) e só então abas vão para «Mais», nesta
-  // ordem de permanência: a aberta, Fila, Minhas, Todas, o resto. Sem largura
-  // medida (servidor, teste) nada sai.
+  // AS ABAS FICAM NUMA LINHA SÓ. Faltando espaço, a partir da ÚLTIMA cada aba
+  // primeiro perde o número e depois vai para «Mais». Fila e Minhas ficam sempre,
+  // com número; a aberta nunca sai da linha. Sem largura medida nada sai.
   const [semEspaco, setSemEspaco] = useState<InboxTab[]>([]);
   const [semContador, setSemContador] = useState<InboxTab[]>([]);
   const larguras = useRef(new Map<string, { rotulo: number; contador: number }>());
@@ -497,29 +501,27 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
       }
       if (lista.clientWidth === 0) return;
       const ids = gatilhos.map((g) => g.dataset.aba as InboxTab);
-      const largura = (id: InboxTab, comSelo: boolean) => {
-        const l = larguras.current.get(id);
-        return l ? l.rotulo + (comSelo ? l.contador : 0) : 0;
-      };
-      const cabe = (selos: InboxTab[]) =>
-        ids.reduce((soma, id) => soma + largura(id, selos.includes(id)) + 16, -16) <=
-        lista.clientWidth;
-      const deTrabalho = ids.filter((id) => peso(id) < 3);
-      const comSelo = cabe(ids) ? ids : cabe(deTrabalho) ? deTrabalho : [];
-      const escondidos = ids.filter((id) => !comSelo.includes(id));
-      let sobra = lista.clientWidth;
-      const fora: InboxTab[] = [];
-      for (const id of [...ids].sort((a, b) => peso(a) - peso(b))) {
-        const precisa = largura(id, comSelo.includes(id));
-        if (precisa <= sobra) sobra -= precisa + 16;
-        else fora.push(id);
+      const fixa = (id: InboxTab) => id === "unassigned" || id === "mine";
+      const fora = new Set<InboxTab>();
+      const semSelo = new Set<InboxTab>();
+      const total = () =>
+        ids.reduce((soma, id) => {
+          if (fora.has(id)) return soma;
+          const l = larguras.current.get(id);
+          return soma + (l ? l.rotulo + (semSelo.has(id) ? 0 : l.contador) : 0) + 12;
+        }, -12);
+      for (const id of [...ids].reverse()) {
+        if (total() <= lista.clientWidth) break;
+        if (fixa(id)) continue;
+        semSelo.add(id);
+        if (total() <= lista.clientWidth) break;
+        if (id !== value.tab) fora.add(id);
       }
-      const naOrdem = ids.filter((id) => fora.includes(id));
+      const naOrdem = ids.filter((id) => fora.has(id));
+      const escondidos = ids.filter((id) => semSelo.has(id));
       setSemEspaco((atual) => (atual.join() === naOrdem.join() ? atual : naOrdem));
       setSemContador((atual) => (atual.join() === escondidos.join() ? atual : escondidos));
     };
-    const PESOS: Partial<Record<InboxTab, number>> = { unassigned: 1, mine: 2, all: 3 };
-    const peso = (id: InboxTab) => (id === value.tab ? 0 : (PESOS[id] ?? 4));
     medirAbas.current = medir;
     medir();
   });
@@ -1044,7 +1046,8 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                     limparBusca();
                   }
                 }}
-                placeholder={t("Buscar por nome, telefone ou texto das mensagens…")}
+                placeholder={t("Buscar")}
+                title={t("Buscar por nome, telefone ou texto das mensagens…")}
                 className={cn(
                   "h-9 rounded-full border-transparent bg-surface-elevated pl-9 pr-11 shadow-none focus-visible:border-border focus-visible:bg-background lg:pr-10",
                   // Espaço para o X: sem ele o texto passa por baixo do botão.
@@ -1310,7 +1313,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                Com `justify-between` cada aba ocupa o que o rótulo pede e a
                sobra vira espaço entre elas. `flex-nowrap` vence o `flex-wrap`
                abaixo do `md`; do `md` para cima nada mudou. */
-            className="h-auto min-w-0 flex-1 flex-nowrap justify-start gap-x-4 overflow-x-auto rounded-none bg-transparent p-0 [scrollbar-width:none] md:flex-nowrap md:overflow-hidden max-md:justify-between max-md:gap-x-0.5 max-md:overflow-visible"
+            className="h-auto min-w-0 flex-1 flex-nowrap justify-start gap-x-3 overflow-x-auto rounded-none bg-transparent p-0 [scrollbar-width:none] md:flex-nowrap md:overflow-hidden max-md:justify-between max-md:gap-x-0.5 max-md:overflow-visible"
           >
             {tabs.map((tab) => {
               const meta = INBOX_TABS.find((t) => t.value === tab)!;
@@ -1354,7 +1357,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                       {/* `99+` e não `100`: no teto o total não foi contado, e um
                           número com cara de exato seria a mesma mentira do
                           `count: planned` por outra porta (#4451). */}
-                      {truncada ? `${count}+` : count}
+                      {truncada ? `${count}+` : count > 999 ? "999+" : count}
                     </span>
                   )}
                 </TabsTrigger>
