@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { useT } from "@/hooks/i18n/useT";
 import Link from "next/link";
 import { useVista } from "./vista-context";
@@ -185,6 +185,35 @@ export function ConversationHeader({
   const alturaCurta = useAlturaCurta();
   // Vista simples OU celular deitado: Transferir/Fechar/Reabrir (e a lupa) saem da barra e vão ao menu ⋯.
   const acoesNoMenu = vistaSimples || alturaCurta;
+  // CABEÇALHO DE UMA LINHA (desenho de 27/12): se a barra desceria para a linha
+  // de baixo, as ações vão para o ⋯, nesta ordem. «Assumir» nunca sai. No
+  // celular segue a fileira que rola.
+  const cabecalhoRef = useRef<HTMLDivElement>(null);
+  const identidadeRef = useRef<HTMLDivElement>(null);
+  const colunaRef = useRef<HTMLDivElement>(null);
+  const [largura, setLargura] = useState(0);
+  const chaveDoCabecalho = `${conversation.id}|${conversation.status}|${conversation.assigned_to_user_id}|${largura}`;
+  const [recolhimento, setRecolhimento] = useState({ chave: "", n: 0 });
+  const recolhidas = recolhimento.chave === chaveDoCabecalho ? recolhimento.n : 0;
+  useEffect(() => {
+    const el = cabecalhoRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observador = new ResizeObserver(() => setLargura(el.clientWidth));
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, []);
+  useLayoutEffect(() => {
+    const identidade = identidadeRef.current;
+    const coluna = colunaRef.current;
+    if (!identidade || !coluna || window.innerWidth < 768 || identidade.offsetHeight === 0) return;
+    const desceu = coluna.offsetTop >= identidade.offsetTop + identidade.offsetHeight;
+    if (desceu && recolhidas < 5) setRecolhimento({ chave: chaveDoCabecalho, n: recolhidas + 1 });
+  });
+  const ORDEM_DE_RECOLHER = ["devolver", "liberar", "transferir", "fechar", "ficha"] as const;
+  const foiParaOMenu = (acao: (typeof ORDEM_DE_RECOLHER)[number]) =>
+    recolhidas > ORDEM_DE_RECOLHER.indexOf(acao);
+  const transferirNoMenu = acoesNoMenu || foiParaOMenu("transferir");
+  const fecharNoMenu = acoesNoMenu || foiParaOMenu("fechar");
   const [confirmFecharOpen, setConfirmFecharOpen] = useState(false);
   /**
    * A ESCOLHA AO FECHAR (#3313, item 1), e ela começa MARCADA em "devolver".
@@ -472,7 +501,7 @@ export function ConversationHeader({
     // fileira que rola na horizontal — a mesma régua de não esconder ação, sem
     // pagar em altura. `py-2` pelo mesmo motivo: cada pixel de altura ali é
     // tirado da conversa.
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-3 py-2 md:gap-3 md:px-4 md:py-3 [@media(max-height:600px)]:py-1 [@media(max-height:600px)]:md:py-1">
+    <div ref={cabecalhoRef} className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-3 py-2 md:gap-3 md:px-4 md:py-3 [@media(max-height:600px)]:py-1 [@media(max-height:600px)]:md:py-1">
       {/* FAIXA DA CARTEIRA (#2591, regra 2): "este cliente pertence à carteira de
           A". `w-full` a põe numa linha própria acima da identidade, sem disputar
           espaço com a barra de ações — a faixa só existe quando o dono é OUTRA
@@ -480,7 +509,7 @@ export function ConversationHeader({
       {c?.id && (
         <FaixaDaCarteira contactId={c.id} quemAtendeId={conversation.assigned_to_user_id} />
       )}
-      <div className="min-w-0">
+      <div ref={identidadeRef} className="min-w-0 flex-1 basis-[140px]">
         <div className="flex min-w-0 items-center gap-1.5">
           <ChannelLogo channel={conversation.channel_sessions} size={20} />
           <h2 className="min-w-0 truncate text-sm font-semibold" title={displayName}>{displayName}</h2>
@@ -574,7 +603,7 @@ export function ConversationHeader({
           máscara apaga a borda direita para dizer que a fileira rola, e o `pr-8`
           deixa o último botão fora da máscara quando rolado até o fim. Tudo
           `max-md:` — no computador encolher a janela não é teclado. */}
-      <div className="flex min-w-0 flex-col items-end gap-1 [@media(max-height:600px)]:w-full [@media(max-height:600px)]:items-stretch max-md:w-full max-md:items-stretch max-md:group-data-[teclado-aberto]/conversa:hidden">
+      <div ref={colunaRef} className="flex min-w-0 flex-col items-end gap-1 [@media(max-height:600px)]:w-full [@media(max-height:600px)]:items-stretch max-md:w-full max-md:items-stretch max-md:group-data-[teclado-aberto]/conversa:hidden">
       <div data-testid="barra-de-acoes-do-chat" className="flex min-w-0 flex-wrap items-center gap-1.5 [@media(max-height:600px)]:flex-nowrap [@media(max-height:600px)]:overflow-x-auto [@media(max-height:600px)]:[&>*]:shrink-0 max-md:flex-nowrap max-md:overflow-x-auto max-md:pb-1 max-md:pr-8 max-md:[&>*]:shrink-0 max-md:[mask-image:linear-gradient(to_right,black_calc(100%_-_2rem),transparent)]">
         {/* Primeira da barra e sem rótulo escrito: é ferramenta de LEITURA, não
             ação de atendimento, e não muda de lugar com o estado da conversa.
@@ -634,7 +663,7 @@ export function ConversationHeader({
             {t("Assumir")}
           </Button>
         )}
-        {isMineAssigned && (
+        {isMineAssigned && !foiParaOMenu("liberar") && (
           <Button
             size="sm"
             variant="secondary"
@@ -673,7 +702,7 @@ export function ConversationHeader({
 
             O `data-testid` do lado de VOLTA é o mesmo de antes: `escalacao-ciclo`
             o clica, e rótulo/testid visível é contrato. */}
-        {podeDevolver && (
+        {podeDevolver && !foiParaOMenu("devolver") && (
           <Button
             size="sm"
             variant="secondary"
@@ -695,7 +724,7 @@ export function ConversationHeader({
             {retomar.isPending ? t("Devolvendo...") : t("Devolver ao automático")}
           </Button>
         )}
-        {!encerrada && !acoesNoMenu && (
+        {!encerrada && !transferirNoMenu && (
           <Button
             size="sm"
             variant="secondary"
@@ -711,7 +740,7 @@ export function ConversationHeader({
             {t("Transferir")}
           </Button>
         )}
-        {!encerrada && !acoesNoMenu && (
+        {!encerrada && !fecharNoMenu && (
           <Button
             size="sm"
             variant="secondary"
@@ -730,7 +759,7 @@ export function ConversationHeader({
             {t("Fechar")}
           </Button>
         )}
-        {encerrada && !acoesNoMenu && <Button size="sm" variant="secondary" data-testid="acao-reabrir" disabled={reopen.isPending}
+        {encerrada && !fecharNoMenu && <Button size="sm" variant="secondary" data-testid="acao-reabrir" disabled={reopen.isPending}
           // GUIA CURTA (#3003): o par de "Fechar" precisa da mesma clareza — o
           // rótulo não diz que a conversa volta a ser atendida.
           title={t("Reabre o atendimento desta conversa, que estava encerrada.")}
@@ -801,30 +830,60 @@ export function ConversationHeader({
                 {t("Buscar nesta conversa")}
               </DropdownMenuItem>
             )}
-            {acoesNoMenu && !encerrada && (
-              <>
-                <DropdownMenuItem
-                  data-testid="acao-transferir-menu"
-                  title={t("Passa esta conversa para outro atendente. Se houver outro número conectado, dá para continuar o atendimento por ele.")}
-                  onSelect={() => setReassignOpen(true)}
-                >
-                  {t("Transferir")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  data-testid="acao-fechar-menu"
-                  disabled={close.isPending}
-                  title={t("Encerra o atendimento. Depois você pode reabrir a conversa.")}
-                  onSelect={() => {
-                    setDevolverAoFechar(true);
-                    setConfirmFecharOpen(true);
-                  }}
-                >
-                  {t("Fechar")}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-              </>
+            {isMineAssigned && foiParaOMenu("liberar") && (
+              <DropdownMenuItem
+                data-testid="acao-liberar-menu"
+                disabled={release.isPending}
+                onSelect={() => release.mutate({ conversation_id: conversation.id })}
+              >
+                {t("Liberar")}
+              </DropdownMenuItem>
             )}
-            {acoesNoMenu && encerrada && (
+            {podeDevolver && foiParaOMenu("devolver") && (
+              <DropdownMenuItem
+                data-testid="devolver-ao-automatico-menu"
+                disabled={retomar.isPending}
+                onSelect={() => retomar.mutate({ conversation_id: conversation.id })}
+              >
+                {t("Devolver ao automático")}
+              </DropdownMenuItem>
+            )}
+            {!encerrada && transferirNoMenu && (
+              <DropdownMenuItem
+                data-testid="acao-transferir-menu"
+                title={t("Passa esta conversa para outro atendente. Se houver outro número conectado, dá para continuar o atendimento por ele.")}
+                onSelect={() => setReassignOpen(true)}
+              >
+                {t("Transferir")}
+              </DropdownMenuItem>
+            )}
+            {!encerrada && fecharNoMenu && (
+              <DropdownMenuItem
+                data-testid="acao-fechar-menu"
+                disabled={close.isPending}
+                title={t("Encerra o atendimento. Depois você pode reabrir a conversa.")}
+                onSelect={() => {
+                  setDevolverAoFechar(true);
+                  setConfirmFecharOpen(true);
+                }}
+              >
+                {t("Fechar")}
+              </DropdownMenuItem>
+            )}
+            {onAbrirFicha && foiParaOMenu("ficha") && (
+              <DropdownMenuItem
+                data-testid="acao-abrir-ficha-menu"
+                className="xl:hidden"
+                onSelect={() => {
+                  const porta = document.querySelector<HTMLElement>('[data-testid="menu-de-acoes"]');
+                  if (porta) onAbrirFicha(porta);
+                }}
+              >
+                {t("Ficha do contato")}
+              </DropdownMenuItem>
+            )}
+            {!encerrada && (transferirNoMenu || fecharNoMenu) && <DropdownMenuSeparator />}
+            {fecharNoMenu && encerrada && (
               <>
                 <DropdownMenuItem
                   data-testid="acao-reabrir-menu"
@@ -1043,7 +1102,7 @@ export function ConversationHeader({
             )}
           </DropdownMenuContent>
         </DropdownMenu>
-        {onAbrirFicha && (
+        {onAbrirFicha && !foiParaOMenu("ficha") && (
           <div className="hidden md:block xl:hidden">
             <Button
               size="sm"
@@ -1070,7 +1129,7 @@ export function ConversationHeader({
             a mesma cara de uma conversa normal. O testid é contrato:
             `escalacao-ciclo.spec.ts` o clica. */}
         {motivo !== null && (
-          <Badge variant="outline" className="h-4 w-fit max-w-full truncate px-1.5 text-[10px]"
+          <Badge variant="outline" className={`h-4 w-fit truncate px-1.5 text-[10px] ${recolhidas > 0 ? "max-w-[11rem]" : "max-w-full"}`}
             title={t(ROTULO_DO_MOTIVO[motivo])} data-testid="badge-atendimento-humano">
             {t(ROTULO_DO_MOTIVO[motivo])}
           </Badge>
@@ -1080,7 +1139,7 @@ export function ConversationHeader({
             tem a cara de qualquer outra. Com o automático calado por outro
             motivo, quem fala é o selo de cima. */}
         {podeModoIaComDono && modoLigado && motivo === null && (
-          <Badge variant="outline" className="h-4 w-fit max-w-full truncate px-1.5 text-[10px]"
+          <Badge variant="outline" className={`h-4 w-fit truncate px-1.5 text-[10px] ${recolhidas > 0 ? "max-w-[11rem]" : "max-w-full"}`}
             data-testid="badge-ia-com-o-dono">
             {t("IA com o dono")}
           </Badge>
