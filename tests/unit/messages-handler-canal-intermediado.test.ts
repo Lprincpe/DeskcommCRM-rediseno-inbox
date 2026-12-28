@@ -195,7 +195,8 @@ function dubleDe(linhaCompleta: Row, espelhoDoModelo: Row | null = null) {
   });
   const estado = {
     get selects() {
-      return capturas.selects.conversations!;
+      // A releitura de `last_message_at` antes de gravar a prévia não é a leitura da conversa.
+      return capturas.selects.conversations!.filter((s) => s !== "last_message_at");
     },
     get message() {
       return capturas.inserts.messages!.at(-1) ?? null;

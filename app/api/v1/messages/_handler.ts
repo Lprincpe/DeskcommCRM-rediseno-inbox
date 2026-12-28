@@ -2309,11 +2309,25 @@ export async function sendMessageHandler(
   if (!ctx.approvedReply && !ehInstitucional) {
   const conversationUpdate: {
     last_outbound_at: string;
+    last_message_at?: string;
+    last_message_preview?: string;
     unread_count_for_assignee: number;
     bot_silenced_until?: string;
     awaiting_since: string | null;
   } = {
     last_outbound_at: now,
+    last_message_at: now,
+    last_message_preview: previewFrom({
+      // A lista da Inbox mostra o NOME, não `@<lid>` — a mesma correção que a
+      // ingestão de grupo faz na recebida (#3566), agora na enviada (#5879).
+      body:
+        mencoesDoEnvio.length > 0
+          ? textoComMencoesResolvidas(input.body ?? null, mencoesDoEnvio) ?? undefined
+          : input.body,
+      media_url: input.media_url,
+      media_storage_path: input.media_storage_path,
+      type: input.type,
+    }),
     // Resposta humana/CRM zera pendências — espelha fn_mark_conversation_message
     // outbound, que o envio pelo CRM não chama (só atualiza colunas à mão).
     unread_count_for_assignee: 0,
@@ -2371,29 +2385,22 @@ export async function sendMessageHandler(
     }
   }
 
-  await supabase.from("conversations").update(conversationUpdate).eq("id", c.id);
-
   // A prévia e a posição na lista só andam PARA A FRENTE. `now` é o começo do
   // envio: um envio lento (link com prévia, mídia) termina depois do seguinte e,
-  // sem a condição, deixava a lista mostrando a mensagem anterior.
-  await supabase
+  // sem esta releitura, deixava a lista mostrando a mensagem anterior.
+  const { data: atual } = await supabase
     .from("conversations")
-    .update({
-      last_message_at: now,
-      last_message_preview: previewFrom({
-        // A lista da Inbox mostra o NOME, não `@<lid>` — a mesma correção que a
-        // ingestão de grupo faz na recebida (#3566), agora na enviada (#5879).
-        body:
-          mencoesDoEnvio.length > 0
-            ? textoComMencoesResolvidas(input.body ?? null, mencoesDoEnvio) ?? undefined
-            : input.body,
-        media_url: input.media_url,
-        media_storage_path: input.media_storage_path,
-        type: input.type,
-      }),
-    })
+    .select("last_message_at")
     .eq("id", c.id)
-    .or(`last_message_at.is.null,last_message_at.lte."${now}"`);
+    .eq("organization_id", c.organization_id)
+    .maybeSingle();
+  const gravada = (atual as { last_message_at?: string | null } | null)?.last_message_at;
+  if (gravada && Date.parse(gravada) > Date.parse(now)) {
+    delete conversationUpdate.last_message_at;
+    delete conversationUpdate.last_message_preview;
+  }
+
+  await supabase.from("conversations").update(conversationUpdate).eq("id", c.id);
 
   // #5925 (a) — `extendBotSilence` decide sobre o valor LIDO no começo do
   // handler. Se alguém gravou um silêncio maior no meio do envio (o `'infinity'`

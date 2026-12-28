@@ -99,7 +99,7 @@ describe("sendMessageHandler — unread zera ao responder", () => {
     // respondida continua contando a espera que a própria resposta encerrou: ela
     // passa na frente de quem espera de verdade na Fila e infla a média que os
     // outros clientes ouvem. Este caso vermelhece se qualquer uma das duas sair.
-    expect(capturas.selects.conversations?.at(-1)).toContain("last_inbound_at");
+    expect(capturas.selects.conversations?.[0]).toContain("last_inbound_at");
     // #5925 (a): a janela de silêncio de quem não é o dono sai numa escrita
     // própria depois desta; o patch da resposta é o que leva `last_outbound_at`.
     expect(capturas.patches.conversations?.find((p) => "last_outbound_at" in p)).toMatchObject({
@@ -113,10 +113,9 @@ describe("sendMessageHandler — a prévia só anda para a frente", () => {
     vi.unstubAllEnvs();
   });
 
-  it("um envio lento não pisa a prévia de um mais novo", async () => {
+  async function enviar(lastMessageAt: string | null) {
     vi.stubEnv("WAHA_API_BASE_URL", "http://localhost:3030");
     vi.stubEnv("WAHA_API_KEY", "hash123");
-
     const { supabase, capturas } = criarDubleDoHandler({
       conversation: {
         id: CONV,
@@ -125,17 +124,23 @@ describe("sendMessageHandler — a prévia só anda para a frente", () => {
         channel_session_id: SESSION,
         is_group: false,
         group_chat_id: null,
+        last_message_at: lastMessageAt,
         contacts: { phone_number: "+5531999998888", wa_identity: null, is_blocked: false },
         channel_sessions: { provider: "waha", waha_session_name: "default", status: "WORKING", archived_at: null },
       },
     });
-
     await sendMessageHandler(supabase, ctx, { conversation_id: CONV, type: "text", body: "oi" } as SendMessageInput);
+    return capturas.patches.conversations?.find((p) => "last_outbound_at" in p);
+  }
 
-    const patches = capturas.patches.conversations ?? [];
-    // A prévia sai numa escrita própria, condicionada — nunca na escrita por id.
-    expect(patches.filter((p) => "last_message_preview" in p)).toHaveLength(1);
-    expect(patches.find((p) => "last_message_preview" in p)).not.toHaveProperty("unread_count_for_assignee");
-    expect(sendMessageHandler.toString()).toContain("last_message_at.lte.");
+  it("grava a prévia quando é a mais nova", async () => {
+    expect(await enviar("2020-01-01T00:00:00.000Z")).toMatchObject({ last_message_preview: "oi" });
+  });
+
+  it("um envio lento não pisa a prévia de um mais novo", async () => {
+    const patch = await enviar("2999-01-01T00:00:00.000Z");
+    expect(patch).not.toHaveProperty("last_message_preview");
+    expect(patch).not.toHaveProperty("last_message_at");
+    expect(patch).toMatchObject({ unread_count_for_assignee: 0 });
   });
 });
