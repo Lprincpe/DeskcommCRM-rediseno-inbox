@@ -511,7 +511,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
           return soma + (l ? l.rotulo + (semSelo.has(id) ? 0 : l.contador) : 0) + 12;
         }, -12);
       // «Todas» é a última a ceder: é a porta para o que não está nas outras.
-      const porVez = [...ids].reverse().filter((id) => id !== "all").concat(ids.filter((id) => id === "all"));
+      const porVez = [...ids].reverse().filter((id): boolean => id !== "all").concat(ids.filter((id) => id === "all"));
       for (const id of porVez) {
         if (total() <= lista.clientWidth) break;
         if (fixa(id)) continue;
