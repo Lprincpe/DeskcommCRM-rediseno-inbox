@@ -1,3 +1,4 @@
+import { esperarAcaoDoChat } from "./helpers/acao-do-chat";
 import { createSupabaseSilenceSweepDb } from "../../lib/followup/silence-sweep";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
@@ -267,7 +268,7 @@ test("fechar canal preserva demanda, desfecho explícito e nova entrada volta à
     expect(current.data?.current_demanda_id).not.toBe(demand);
     expect(current.data?.status).toBe("open");
     await page.getByRole("button", { name: "Assumir", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Liberar", exact: true })).toBeVisible();
+    await esperarAcaoDoChat(page, "acao-liberar");
     await expect(page.getByText("Sem responsável", { exact: true })).toHaveCount(0);
     await page
       .getByRole("textbox", { name: "Mensagem", exact: true })

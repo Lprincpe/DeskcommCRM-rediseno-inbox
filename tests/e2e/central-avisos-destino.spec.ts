@@ -1,3 +1,4 @@
+import { acaoDoChat } from "./helpers/acao-do-chat";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
@@ -213,7 +214,7 @@ test("devolver ao automático recusa colega e respeita o CAS real do banco", asy
     // Fixar aqui tira a dependência da ordem e faz a tela provar a recusa traduzida (#3436).
     await trocarIdiomaPelaTela(page, "es");
     const resposta = page.waitForResponse(r => r.url().endsWith(`/conversations/${conversa}/reactivate-bot`) && r.request().method() === "POST");
-    await page.getByTestId("devolver-ao-automatico").click();
+    await (await acaoDoChat(page, "devolver-ao-automatico")).click();
     expect((await resposta).status()).toBe(403);
     await expect(page.getByText("Esta conversación es de otro atendente. Pídele a un gerente o asume la conversación.")).toBeVisible();
     expect(await estado()).toMatchObject({ assigned_to_user_id: colega.id, bot_silenced_until: "infinity" });
@@ -224,7 +225,7 @@ test("devolver ao automático recusa colega e respeita o CAS real do banco", asy
     await login(propria, "other");
     await propria.goto(`/app/inbox/${conversa}`);
     const devolvida = propria.waitForResponse(r => r.url().endsWith(`/conversations/${conversa}/reactivate-bot`) && r.request().method() === "POST");
-    await propria.getByTestId("devolver-ao-automatico").click();
+    await (await acaoDoChat(propria, "devolver-ao-automatico")).click();
     expect((await devolvida).status()).toBe(200);
     await expect.poll(estado).toMatchObject({ assigned_to_user_id: null, assignee_kind: "ai", bot_silenced_until: null });
     const contato = await db.from("contacts").select("force_human").eq("organization_id", org).eq("id", contacts[2]!).single();

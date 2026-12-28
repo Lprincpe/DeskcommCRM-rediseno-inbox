@@ -25,6 +25,7 @@
  *   pnpm e2e:env && pnpm e2e:build
  *   E2E_PORT=3001 pnpm exec playwright test tests/e2e/j20-elegibilidade-atendimento-manual.spec.ts
  */
+import { acaoDoChat } from "./helpers/acao-do-chat";
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -266,7 +267,7 @@ test.describe("J20.18 — resposta manual pelo celular pausa a IA (sem apagar a 
         page.getByTestId("badge-atendimento-humano"),
         "conversa com a IA pausada não pode ter a mesma cara de uma normal",
       ).toBeVisible({ timeout: 30_000 });
-      const devolver = page.getByTestId("devolver-ao-automatico");
+      const devolver = await acaoDoChat(page, "devolver-ao-automatico");
       await expect(devolver).toBeVisible();
       await captura(page, "18-ia-pausada-por-resposta-manual");
 

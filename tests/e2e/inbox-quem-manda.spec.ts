@@ -18,6 +18,7 @@
  *   pnpm e2e:env && pnpm e2e:build
  *   E2E_PORT=3021 pnpm exec playwright test tests/e2e/inbox-quem-manda.spec.ts
  */
+import { acaoDoChat } from "./helpers/acao-do-chat";
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -362,7 +363,7 @@ test.describe("Inbox — quem manda nesta conversa", () => {
     // -----------------------------------------------------------------
     // (6) A VOLTA existe e funciona — o interruptor tem os dois lados.
     // -----------------------------------------------------------------
-    const voltar = page.getByTestId("devolver-ao-automatico");
+    const voltar = await acaoDoChat(page, "devolver-ao-automatico");
     await expect(voltar).toBeVisible();
     await voltar.click();
 

@@ -27,6 +27,7 @@
  *   pnpm exec tsx --env-file=.env.local scripts/seed-e2e-escalacao.ts
  *   pnpm build && E2E_PORT=3021 pnpm exec playwright test tests/e2e/escalacao-ciclo.spec.ts
  */
+import { acaoDoChat } from "./helpers/acao-do-chat";
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -228,7 +229,7 @@ test.describe("IA 360 W3 — o agente para, a pessoa continua, o agente retoma s
       page.getByTestId("badge-atendimento-humano"),
       "conversa com o robô calado não pode ter a mesma cara de uma conversa normal",
     ).toBeVisible({ timeout: 30_000 });
-    const botaoDevolver = page.getByTestId("devolver-ao-automatico");
+    const botaoDevolver = await acaoDoChat(page, "devolver-ao-automatico");
     await expect(
       botaoDevolver,
       "a rota de devolver existia desde a IA-06 e nenhuma tela a chamava",

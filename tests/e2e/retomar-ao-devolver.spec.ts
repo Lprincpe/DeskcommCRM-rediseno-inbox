@@ -31,6 +31,7 @@
  * as três travas da passagem ligadas é o cenário, não a feature — cada um tem
  * spec própria.
  */
+import { acaoDoChat } from "./helpers/acao-do-chat";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
@@ -195,7 +196,7 @@ async function conversaComPassagem(mensagens: Array<{ direction: "inbound" | "ou
 
 async function devolverPelaTela(conversationId: string, foto: string): Promise<void> {
   await pagina.goto(`/app/inbox/${conversationId}`);
-  const botao = pagina.getByTestId("devolver-ao-automatico");
+  const botao = await acaoDoChat(pagina, "devolver-ao-automatico");
   await expect(botao).toBeVisible({ timeout: ESPERA });
   const resposta = pagina.waitForResponse(
     (r) => r.url().endsWith(`/conversations/${conversationId}/reactivate-bot`) && r.request().method() === "POST",
