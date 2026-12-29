@@ -23272,6 +23272,14 @@ export const DICIONARIO: Traducoes = {
     es: "El servicio de push de este navegador no está entre los que esta instalación entrega: actualiza el navegador y vuelve a hacer la inscripción.",
   },
   "Refazer a inscrição deste aparelho": { es: "Rehacer la inscripción de este dispositivo" },
+  "Este aparelho": { es: "Este dispositivo" },
+  "Este navegador não recebe avisos. No celular, instale o app na tela inicial e abra por ele.": { es: "Este navegador no recibe avisos. En el celular, instala la app en la pantalla de inicio y ábrela desde ahí." },
+  "Os avisos estão bloqueados neste aparelho. Libere nas configurações do navegador e recarregue.": { es: "Los avisos están bloqueados en este dispositivo. Permítelos en los ajustes del navegador y recarga." },
+  "Este aparelho está inscrito e recebe avisos.": { es: "Este dispositivo está inscrito y recibe avisos." },
+  "Não deu para confirmar agora. Confira a internet e tente de novo.": { es: "No se pudo confirmar ahora. Revisa el internet y vuelve a intentar." },
+  "Este aparelho NÃO está inscrito: os avisos não chegam com o site fechado.": { es: "Este dispositivo NO está inscrito: los avisos no llegan con el sitio cerrado." },
+  "Ativar de novo": { es: "Activar de nuevo" },
+  "Ativar avisos neste aparelho": { es: "Activar avisos en este dispositivo" },
   // ─── as causas de aparelho/instalação (issue #3164): cada caminho com a sua frase ───
   "Este navegador não registrou o service worker dos avisos: com o site fechado, este aparelho não recebe aviso.": {
     es: "Este navegador no registró el service worker de los avisos: con el sitio cerrado, este dispositivo no recibe avisos.",

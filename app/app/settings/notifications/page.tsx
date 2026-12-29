@@ -6,6 +6,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { Card } from "@/components/ui/card";
 import { vapidPronto } from "@/lib/notifications/vapid";
 import { NotificationPrefsClient } from "./_client";
+import { EsteAparelho } from "./_este-aparelho";
 import { PushProntoNesteEndereco } from "./_push-neste-endereco";
 import { TaskReminderPrefs } from "./_tarefas";
 import { SonsDosAvisos } from "./_sons";
@@ -106,6 +107,9 @@ export default async function NotificationsPage() {
           </p>
         </Card>
       )}
+
+      {/* Sem o par de chaves não há inscrição a fazer: o cartão acima já explica. */}
+      {pushPronto ? <EsteAparelho /> : null}
 
       {/* A cor do aviso de mensagem (#4094) vem antes do conteúdo da tela
           bloqueada: é a primeira coisa que a pessoa vê quando um aviso toca, e
