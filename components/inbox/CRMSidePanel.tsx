@@ -847,6 +847,9 @@ function ValorDoNegocio({
           somenteLeitura={!podeEditar}
           aoMudar={onSalvo}
           compacto
+          campos={lead.field_defs}
+          valores={lead.custom_fields}
+          pipelineId={lead.pipeline_id}
         />
       </div>
     </div>

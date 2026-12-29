@@ -15,6 +15,7 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { CustomFieldsEditor } from "@/components/contacts/CustomFieldsEditor";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -30,10 +31,16 @@ import { useT } from "@/hooks/i18n/useT";
 import { useRegistrarVenda } from "@/hooks/vendas/useVendasRegistradas";
 import { normalizarTags } from "@/lib/contacts/tag-normalizada";
 import { parseReaisToCents } from "@/lib/money";
+import { camposVisiveis } from "@/lib/schemas/mostrar-quando";
+import type { CustomFieldDef } from "@/lib/schemas/settings";
 
 /** "Atacado, recompra ,  VIP" → as tags como o servidor vai gravar. */
 export function tagsDoTexto(texto: string): string[] {
   return normalizarTags(texto.split(","));
+}
+
+function vazio(valor: unknown): boolean {
+  return valor === undefined || valor === null || valor === "" || (Array.isArray(valor) && valor.length === 0);
 }
 
 /** Hoje no calendário do aparelho, em AAAA-MM-DD. */
@@ -51,9 +58,17 @@ interface Props {
   moeda?: string;
   /** Depois de gravar — para quem mostra o valor fora do TanStack Query (o Inbox). */
   aoRegistrar?: () => void;
+  /**
+   * Os campos do funil e o que o negócio já tem. Os que a empresa marcou como
+   * obrigatórios ao ganhar e estão vazios são pedidos aqui, antes de registrar.
+   */
+  campos?: CustomFieldDef[];
+  valores?: Record<string, unknown> | null;
+  /** Grava no negócio o que foi preenchido aqui. */
+  gravarDados?: (custom_fields: Record<string, unknown>) => Promise<unknown>;
 }
 
-export function RegistrarVendaDialog({ open, onOpenChange, leadId, titulo, moeda = "BRL", aoRegistrar }: Props) {
+export function RegistrarVendaDialog({ open, onOpenChange, leadId, titulo, moeda = "BRL", aoRegistrar, campos, valores, gravarDados }: Props) {
   const t = useT();
   const registrar = useRegistrarVenda();
   const [valor, setValor] = useState("");
@@ -63,6 +78,17 @@ export function RegistrarVendaDialog({ open, onOpenChange, leadId, titulo, moeda
   const [data, setData] = useState(() => hojeNoAparelho());
   const [tags, setTags] = useState("");
   const [observacao, setObservacao] = useState("");
+  const [preenchidos, setPreenchidos] = useState<Record<string, unknown>>({});
+
+  const juntos = { ...(valores ?? {}), ...preenchidos };
+  const pendentes = camposVisiveis(campos ?? [], juntos).filter(
+    (c) =>
+      (c.escopo ?? "negocio") === "negocio" &&
+      c.obrigatorio_em?.ao_ganhar &&
+      c.type !== "file" &&
+      vazio(valores?.[c.key]),
+  );
+  const faltaPreencher = pendentes.some((c) => vazio(preenchidos[c.key]));
 
   // Reaberta sem desmontar: começa de novo, com a data de hoje.
   function aoMudarAberto(proximo: boolean) {
@@ -71,12 +97,13 @@ export function RegistrarVendaDialog({ open, onOpenChange, leadId, titulo, moeda
       setData(hojeNoAparelho());
       setTags("");
       setObservacao("");
+      setPreenchidos({});
     }
     onOpenChange(proximo);
   }
 
   const valorCents = parseReaisToCents(valor, moeda);
-  const valido = valorCents !== null && valorCents > 0 && data !== "";
+  const valido = valorCents !== null && valorCents > 0 && data !== "" && !faltaPreencher;
 
   // Trava de verdade contra dois cliques no mesmo instante: `isPending` só muda
   // no próximo render, e o segundo clique ainda lê o valor velho.
@@ -86,6 +113,10 @@ export function RegistrarVendaDialog({ open, onOpenChange, leadId, titulo, moeda
     if (!valido || registrar.isPending || enviando.current) return;
     enviando.current = true;
     try {
+      // Os dados primeiro: se não gravarem, a venda não entra pela metade.
+      if (pendentes.length > 0) {
+        await gravarDados?.(Object.fromEntries(pendentes.map((c) => [c.key, preenchidos[c.key]])));
+      }
       await registrar.mutateAsync({
         lead_id: leadId,
         valor_cents: valorCents,
@@ -116,7 +147,19 @@ export function RegistrarVendaDialog({ open, onOpenChange, leadId, titulo, moeda
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex max-h-[60dvh] flex-col gap-3 overflow-y-auto px-0.5">
+          {pendentes.length > 0 && (
+            <fieldset className="flex flex-col gap-1.5" data-testid="dados-da-venda">
+              <legend className="mb-1.5 text-sm font-medium">{t("Campos obrigatórios")}</legend>
+              <CustomFieldsEditor
+                mode="lead"
+                leadId={leadId}
+                fields={pendentes}
+                value={juntos}
+                onChange={setPreenchidos}
+              />
+            </fieldset>
+          )}
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="valor-da-venda">{t("Valor")}</Label>
             <Input

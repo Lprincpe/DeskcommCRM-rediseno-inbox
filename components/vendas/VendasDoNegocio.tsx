@@ -16,11 +16,13 @@
  * Apagar fica para quem registrou ou para gestor — a rota confere; a tela só
  * oferece a lixeira e mostra o motivo se a rota recusar.
  */
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 
 import { Button } from "@/components/ui/button";
+import type { CustomFieldDef } from "@/lib/schemas/settings";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
+import { useEditLead } from "@/hooks/kanban/useUpdateLead";
 import { useApagarVenda, useVendasDoNegocio } from "@/hooks/vendas/useVendasRegistradas";
 import { formatCents } from "@/lib/money";
 import { Plus, Trash } from "@/lib/ui/icons";
@@ -38,6 +40,24 @@ interface Props {
   aoMudar?: () => void;
   /** Coluna estreita do Inbox: textos e botão menores. */
   compacto?: boolean;
+  /** Para pedir, na venda, os dados obrigatórios que faltam. */
+  campos?: CustomFieldDef[];
+  valores?: Record<string, unknown> | null;
+  pipelineId?: string;
+}
+
+/** A janela com a gravação dos dados do negócio — o hook só existe com ela aberta. */
+function JanelaDeVenda({
+  pipelineId,
+  ...props
+}: ComponentProps<typeof RegistrarVendaDialog> & { pipelineId?: string }) {
+  const editar = useEditLead(pipelineId ?? "");
+  return (
+    <RegistrarVendaDialog
+      {...props}
+      gravarDados={(custom_fields) => editar.mutateAsync({ leadId: props.leadId, patch: { custom_fields } })}
+    />
+  );
 }
 
 export function VendasDoNegocio({
@@ -47,6 +67,9 @@ export function VendasDoNegocio({
   somenteLeitura = false,
   aoMudar,
   compacto = false,
+  campos,
+  valores,
+  pipelineId,
 }: Props) {
   const t = useT();
   const tagDeIdioma = useTagDeIdioma();
@@ -127,13 +150,16 @@ export function VendasDoNegocio({
       )}
 
       {aberto && (
-        <RegistrarVendaDialog
+        <JanelaDeVenda
+          pipelineId={pipelineId}
           open
           onOpenChange={setAberto}
           leadId={leadId}
           titulo={titulo}
           moeda={moeda}
           aoRegistrar={aoMudar}
+          campos={campos}
+          valores={valores}
         />
       )}
     </div>
