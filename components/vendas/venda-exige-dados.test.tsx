@@ -1,10 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { chaveDoQuadro } from "@/hooks/kanban/useBoard";
 import { apiClient } from "@/lib/api/client";
 import type { CustomFieldDef } from "@/lib/schemas/settings";
 
+import { BotaoRegistrarVenda } from "./BotaoRegistrarVenda";
 import { RegistrarVendaDialog } from "./RegistrarVendaDialog";
 
 vi.mock("@/hooks/auth/AuthProvider", () => ({ useActiveOrg: () => ({ orgId: "o", currency: "PEN" }), useMoedaDaOrgAtiva: () => "PEN" }));
@@ -46,5 +48,20 @@ describe("registrar venda pede os dados obrigatórios que faltam", () => {
     montar([CASOS[0]!, { key: "obs", label: "Obs", type: "text" }], { nome_do_aluno: "Ana" });
     expect(screen.queryByTestId("dados-da-venda")).toBeNull();
     expect(screen.getByTestId("salvar-venda")).toBeEnabled();
+  });
+});
+
+describe("o + do card do funil também pede os dados", () => {
+  it.each(CASOS)("$label: lê os campos do quadro carregado", (campo) => {
+    const qc = new QueryClient();
+    qc.setQueryData(chaveDoQuadro("funil"), { pipeline: { settings: { fields: [campo] } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <BotaoRegistrarVenda leadId={LEAD} pipelineId="funil" valores={{}} />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByTestId("card-registrar-venda"));
+    expect(screen.getByLabelText(new RegExp(campo.label))).toBeTruthy();
+    cleanup();
   });
 });

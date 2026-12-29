@@ -131,6 +131,8 @@ export function KanbanCardActions({ lead, pipelineId, etapas, onMoverPara }: Kan
           leadId={lead.id}
           titulo={lead.title}
           moeda={(lead.currency ?? MOEDA_PADRAO).toUpperCase()}
+          pipelineId={pipelineId}
+          valores={lead.custom_fields}
         />
       )}
       <DropdownMenu>

@@ -47,7 +47,7 @@ interface Props {
 }
 
 /** A janela com a gravação dos dados do negócio — o hook só existe com ela aberta. */
-function JanelaDeVenda({
+export function JanelaDeVenda({
   pipelineId,
   ...props
 }: ComponentProps<typeof RegistrarVendaDialog> & { pipelineId?: string }) {

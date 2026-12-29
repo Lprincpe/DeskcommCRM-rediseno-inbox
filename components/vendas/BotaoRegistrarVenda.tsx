@@ -8,13 +8,18 @@
  * estado a mais nele faria cada abertura re-renderizar a coluna. O clique NÃO
  * sobe para o card (que abriria o negócio) nem inicia arraste.
  */
-import { useState, type MouseEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useState, type ComponentProps, type MouseEvent } from "react";
 
 import { useT } from "@/hooks/i18n/useT";
+import { chaveDoQuadro } from "@/hooks/kanban/useBoard";
+import type { BoardData } from "@/lib/kanban/types";
+import { camposDoFunil } from "@/lib/leads/campos-do-funil";
 import { Plus } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
 
 import { RegistrarVendaDialog } from "./RegistrarVendaDialog";
+import { JanelaDeVenda } from "./VendasDoNegocio";
 
 interface Props {
   leadId: string;
@@ -23,9 +28,19 @@ interface Props {
   className?: string;
   aoRegistrar?: () => void;
   testId?: string;
+  /** Com o funil, a venda pede os dados obrigatórios que faltam no negócio. */
+  pipelineId?: string;
+  valores?: Record<string, unknown> | null;
 }
 
-export function BotaoRegistrarVenda({ leadId, titulo, moeda, className, aoRegistrar, testId = "card-registrar-venda" }: Props) {
+/** Os campos do funil saem do quadro já carregado, sem pedido novo. */
+function JanelaNoQuadro({ pipelineId, ...props }: ComponentProps<typeof RegistrarVendaDialog> & { pipelineId: string }) {
+  const qc = useQueryClient();
+  const settings = qc.getQueryData<BoardData>(chaveDoQuadro(pipelineId))?.pipeline?.settings ?? null;
+  return <JanelaDeVenda {...props} pipelineId={pipelineId} campos={camposDoFunil(settings)} />;
+}
+
+export function BotaoRegistrarVenda({ leadId, titulo, moeda, className, aoRegistrar, testId = "card-registrar-venda", pipelineId, valores }: Props) {
   const t = useT();
   const [aberto, setAberto] = useState(false);
   const parar = (e: MouseEvent) => e.stopPropagation();
@@ -52,14 +67,27 @@ export function BotaoRegistrarVenda({ leadId, titulo, moeda, className, aoRegist
       {aberto && (
         // O diálogo vive num portal; o `div` só segura a propagação do clique.
         <div onClick={parar} onMouseDown={parar}>
-          <RegistrarVendaDialog
-            open
-            onOpenChange={setAberto}
-            leadId={leadId}
-            titulo={titulo}
-            moeda={moeda}
-            aoRegistrar={aoRegistrar}
-          />
+          {pipelineId ? (
+            <JanelaNoQuadro
+              pipelineId={pipelineId}
+              valores={valores}
+              open
+              onOpenChange={setAberto}
+              leadId={leadId}
+              titulo={titulo}
+              moeda={moeda}
+              aoRegistrar={aoRegistrar}
+            />
+          ) : (
+            <RegistrarVendaDialog
+              open
+              onOpenChange={setAberto}
+              leadId={leadId}
+              titulo={titulo}
+              moeda={moeda}
+              aoRegistrar={aoRegistrar}
+            />
+          )}
         </div>
       )}
     </>
