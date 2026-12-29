@@ -82,6 +82,8 @@ export function entregarAviso(input: EntregarAvisoInput): void {
             },
           }
         : undefined,
+      // No escuro o aviso de mensagem sai no azul do sistema (app/globals.css).
+      ...(input.category === "message" ? { className: "aviso-de-mensagem" } : {}),
       ...(aderecosDoAviso(input.canal, input.corPorCanal !== false) ?? {}),
     });
   }

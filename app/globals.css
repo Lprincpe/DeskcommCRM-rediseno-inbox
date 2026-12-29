@@ -803,6 +803,24 @@
   }
 }
 
+/* ---- Aviso de mensagem no escuro -------------------------------------------
+   O tema escuro da sonner pinta o aviso de preto, que salta do resto da tela. */
+[data-theme="dark"] [data-sonner-toast].aviso-de-mensagem {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--primary-foreground);
+}
+[data-theme="dark"] [data-sonner-toast].aviso-de-mensagem [data-description],
+[data-theme="dark"] [data-sonner-toast].aviso-de-mensagem [data-icon] span {
+  color: var(--primary-foreground) !important;
+}
+[data-theme="dark"] [data-sonner-toast].aviso-de-mensagem [data-button],
+[data-theme="dark"] [data-sonner-toast].aviso-de-mensagem [data-close-button] {
+  background: var(--primary-foreground);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
 /* ---- O X do aviso (sonner) -------------------------------------------------
    O botão de fechar do toast mede **20×20** — medido em 360px, e ele aparece em
    TODA tela do produto, porque `closeButton` está ligado no `app/layout.tsx`.

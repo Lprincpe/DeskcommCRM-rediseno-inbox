@@ -221,7 +221,7 @@ export function FollowupDoContato({
 
   if (!contactId) return null;
   const carregando = !erro && (doContato === null || fluxos === null);
-  if (carregando) return <Skeleton className="h-14 w-full" data-testid="inbox-followup-carregando" />;
+  if (carregando) return <Skeleton className="invisible h-14 w-full" data-testid="inbox-followup-carregando" />;
   if (erro) return null;
   // Iniciar: a capacidade é do servidor (#3746) e a sessão de suporte não
   // escreve. Parar: régua própria, dita pelo painel (o cancel continua manager+).

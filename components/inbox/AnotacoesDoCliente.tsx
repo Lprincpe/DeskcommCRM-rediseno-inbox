@@ -115,7 +115,7 @@ export function AnotacoesDoCliente({ contactId, usuarioId, podeEditar }: Props) 
       </div>
 
       {isLoading ? (
-        <Skeleton className="mt-2 h-14 w-full" />
+        <Skeleton className="invisible mt-2 h-14 w-full" />
       ) : !data?.data ? (
         <div className="mt-2 space-y-2">
           <p role="alert" className="text-xs text-error-fg">{t("Erro ao carregar contato.")}</p>

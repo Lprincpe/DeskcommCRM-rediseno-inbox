@@ -109,7 +109,7 @@ export function CartaoDaCarteira({ contactId, compacto = false }: Props) {
           )}
 
           {!carteira.data ? (
-            <Skeleton className={compacto ? "h-5 w-32" : "mt-3 h-6 w-40"} />
+            <Skeleton className={compacto ? "invisible h-5 w-32" : "mt-3 h-6 w-40"} />
           ) : donoAtual ? (
             <div
               className={compacto ? "flex flex-wrap items-center gap-1.5" : "mt-3 flex flex-wrap items-center gap-2"}

@@ -28,6 +28,8 @@ import { usePrefetchPorIntencao } from "@/hooks/navigation/prefetchPorIntencao";
 const CHAVE_GRUPOS_FECHADOS = "sidebar-grupos-fechados";
 
 interface SidebarContentProps {
+  /** Muda a largura do menu na hora, sem esperar o servidor. */
+  onAlternar?: () => void;
   collapsed: boolean;
   showCollapseControl?: boolean;
   onNavigate?: () => void;
@@ -45,12 +47,17 @@ export function SidebarContent({
   collapsed,
   showCollapseControl = true,
   onNavigate,
+  onAlternar,
 }: SidebarContentProps) {
   // A barra lateral aparece em TODA tela — traduzi-la aqui é o que faz a
   // escolha de idioma virar algo visível no primeiro clique.
   const t = useT();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
+  const alternar = () => {
+    onAlternar?.();
+    startTransition(() => toggleSidebar(collapsed));
+  };
   const { user, activeOrg } = useAuth();
   /**
    * O menu não prefetcha sozinho (#3170): um render RSC por link do menu (19
@@ -285,7 +292,7 @@ export function SidebarContent({
               collapsed={false}
               isPending={isPending}
               soIcone
-              onClick={() => startTransition(() => toggleSidebar(collapsed))}
+              onClick={alternar}
             />
           </div>
         )}
@@ -297,7 +304,7 @@ export function SidebarContent({
           <BotaoDeRecolher
             collapsed
             isPending={isPending}
-            onClick={() => startTransition(() => toggleSidebar(collapsed))}
+            onClick={alternar}
           />
         </div>
       )}
@@ -697,7 +704,15 @@ function BotaoDeRecolher({
   );
 }
 
-export function Sidebar({ collapsed }: { collapsed: boolean }) {
+export function Sidebar({ collapsed: doCookie }: { collapsed: boolean }) {
+  // O menu abre e fecha no clique; o servidor só guarda a escolha, e a volta
+  // dele (que redesenha a página inteira) manda quando trouxer outro valor.
+  const [collapsed, setCollapsed] = useState(doCookie);
+  const [ultimoDoCookie, setUltimoDoCookie] = useState(doCookie);
+  if (doCookie !== ultimoDoCookie) {
+    setUltimoDoCookie(doCookie);
+    setCollapsed(doCookie);
+  }
   return (
     <aside
       // Ganchos da tela Aparência (`app/app/aparencia.css`): sem template
@@ -751,7 +766,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
         não muda. Sem template, é uma coluna flex que só repassa os filhos.
       */}
       <div data-casca="menu-painel" className="flex h-full min-h-0 flex-col">
-        <SidebarContent collapsed={collapsed} />
+        <SidebarContent collapsed={collapsed} onAlternar={() => setCollapsed(!collapsed)} />
       </div>
     </aside>
   );

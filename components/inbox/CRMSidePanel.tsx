@@ -2012,7 +2012,7 @@ export function CRMSidePanel({
           {t("Demandas abertas")}
         </h3>
         {sectionsLoading ? (
-          <Skeleton className="mt-2 h-14 w-full" />
+          <Skeleton className="invisible mt-2 h-14 w-full" />
         ) : demandas && demandas.length > 0 ? (
           <ul className="mt-2 space-y-1.5">
             {demandas.map((d) => {
@@ -2145,7 +2145,7 @@ export function CRMSidePanel({
           )}
         </div>
         {sectionsLoading ? (
-          <Skeleton className="mt-2 h-14 w-full" />
+          <Skeleton className="invisible mt-2 h-14 w-full" />
         ) : leads && leads.length > 0 ? (
           /* `min-w-0`: o `fieldset` nasce com `min-width: min-content` (padrão
              do navegador) e repassaria para a `aside` a largura de qualquer
@@ -2205,7 +2205,7 @@ export function CRMSidePanel({
             )}
           </div>
           {sectionsLoading ? (
-            <Skeleton className="mt-2 h-14 w-full" />
+            <Skeleton className="invisible mt-2 h-14 w-full" />
           ) : orders && orders.length > 0 ? (
             <ul className="mt-2 space-y-1.5">
               {orders.map((o) => (
@@ -2240,7 +2240,7 @@ export function CRMSidePanel({
             {t("Atividade")}
           </h3>
           {sectionsLoading ? (
-            <Skeleton className="mt-2 h-14 w-full" />
+            <Skeleton className="invisible mt-2 h-14 w-full" />
           ) : activities && activities.length > 0 ? (
             <ul className="mt-2 space-y-1.5">
               {activities.map((a) => (

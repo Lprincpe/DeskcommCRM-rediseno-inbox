@@ -53,7 +53,7 @@ export function LeadEnrichment({
           </Button>
         </div>
       ) : loading ? (
-        <Skeleton className="mt-2 h-20 w-full" />
+        <Skeleton className="invisible mt-2 h-20 w-full" />
       ) : !data ? (
         <p className="mt-2 text-muted-foreground">
           {t("Sem dados de enriquecimento para este contato.")}

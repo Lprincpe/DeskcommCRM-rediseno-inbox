@@ -112,7 +112,7 @@ export function RoteirosDoContato({ contactId, variante = "ficha" }: Props) {
   const { data, isLoading } = useRoteirosDoContato(contactId, ligado);
 
   if (!ligado) return null;
-  if (isLoading) return <Skeleton className="h-16 w-full" />;
+  if (isLoading) return <Skeleton className={variante === "painel" ? "invisible h-16 w-full" : "h-16 w-full"} />;
   if (!data || data.length === 0) return null;
 
   const compacto = variante === "painel";

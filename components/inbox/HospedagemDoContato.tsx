@@ -80,7 +80,7 @@ export function HospedagemDoContato({
       <section data-testid="hospedagem-do-contato">
         <h3 className="text-xs font-semibold text-text">{t("Hospedagem")}</h3>
         {consulta.isPending ? (
-          <Skeleton className="mt-2 h-10 w-full" />
+          <Skeleton className="invisible mt-2 h-10 w-full" />
         ) : consulta.isError ? (
           <div className="mt-2 space-y-1">
             <p className="text-xs text-error-fg">{t("Não consegui ler as reservas.")}</p>

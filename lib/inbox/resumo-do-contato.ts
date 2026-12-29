@@ -9,7 +9,8 @@ import { apiClient } from "@/lib/api/client";
 export const chaveDoResumo = (contactId: string) => ["resumo-do-contato", contactId] as const;
 
 const VALE_POR_MS = 60_000;
-const GUARDA_POR_MS = 10 * 60_000;
+// Enquanto a aba estiver aberta: quem abre a ficha relê de qualquer jeito.
+const GUARDA_POR_MS = Infinity;
 
 /** Lê de dois em dois os resumos que ainda não estão guardados. Devolve o cancelamento. */
 export function adiantarResumos(qc: QueryClient, contactIds: string[]): () => void {

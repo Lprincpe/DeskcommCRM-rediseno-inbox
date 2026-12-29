@@ -707,7 +707,7 @@ function InboxNoEscopo({
   if (acessoEncerrado && rascunhoVivo) setRascunhoVivo(null);
   const queryClientDosResumos = useQueryClient();
   const contatosDoTopo = todasDaTela
-    .slice(0, 30)
+    .slice(0, 60)
     .map((c) => c.contacts?.id)
     .filter(Boolean)
     .join(",");
