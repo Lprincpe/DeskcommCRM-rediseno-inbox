@@ -26,7 +26,7 @@
  */
 
 import { useCallback, useState } from "react";
-import { DragDropContext, Draggable, Droppable, type DropResult } from "@hello-pangea/dnd";
+import dynamic from "next/dynamic";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -39,16 +39,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Switch } from "@/components/ui/switch";
 import { useT } from "@/hooks/i18n/useT";
 import {
-  ROTULO_DO_MODULO,
   moverModuloOferecido,
   modulosDisponiveis,
   modulosPadrao,
   type ModuloDaLateral,
 } from "@/lib/inbox/modulos-da-lateral";
-import { ArrowsClockwise, DragHandle, Gear } from "@/lib/ui/icons";
+import { ArrowsClockwise, Gear } from "@/lib/ui/icons";
 
 import {
   carregarLateralDaEmpresa,
@@ -56,6 +54,12 @@ import {
   salvarModulosDaLateral,
   type ErroDosModulosDaLateral,
 } from "@/app/actions/inbox/modulosDaLateral";
+
+/** A lista traz o arrastar-e-soltar: só é baixada quando o diálogo abre. */
+const ListaDosModulos = dynamic(
+  () => import("./DialogoDosModulosLista").then((m) => m.ListaDosModulos),
+  { ssr: false, loading: () => <div className="min-h-40" aria-busy="true" /> },
+);
 
 interface Props {
   /** A lista GRAVADA, já normalizada pelo servidor. */
@@ -115,12 +119,6 @@ export function DialogoDosModulos({ modulos, onSalvos, capacidades = NENHUMA_CAP
   const mover = useCallback((de: number, para: number) => {
     setRascunho((atual) => moverModuloOferecido(atual, capacidades, de, para));
   }, [capacidades]);
-
-  const aoSoltar = useCallback((resultado: DropResult) => {
-    if (!resultado.destination) return;
-    if (resultado.source.index === resultado.destination.index) return;
-    mover(resultado.source.index, resultado.destination.index);
-  }, [mover]);
 
   const salvarParaAEmpresa = useCallback(async () => {
     setSalvando(true);
@@ -183,62 +181,7 @@ export function DialogoDosModulos({ modulos, onSalvos, capacidades = NENHUMA_CAP
           </DialogDescription>
         </DialogHeader>
 
-        <DragDropContext onDragEnd={aoSoltar}>
-          <Droppable droppableId="modulos-da-lateral">
-            {(provido) => (
-              <ul ref={provido.innerRef} {...provido.droppableProps} className="space-y-1.5">
-                {oferecidos.map((modulo, indice) => (
-                  <Draggable key={modulo.id} draggableId={modulo.id} index={indice}>
-                    {(arrastavel) => (
-                      <li
-                        ref={arrastavel.innerRef}
-                        {...arrastavel.draggableProps}
-                        data-testid={`modulo-${modulo.id}`}
-                        className="flex items-center gap-2 rounded-md border border-border bg-background p-2"
-                      >
-                        <span
-                          {...arrastavel.dragHandleProps}
-                          aria-label={t("Arrastar para reordenar")}
-                          className="shrink-0 cursor-grab text-muted-foreground"
-                        >
-                          <DragHandle size={14} aria-hidden />
-                        </span>
-                        <span className="flex-1 text-sm">{t(ROTULO_DO_MODULO[modulo.id])}</span>
-                        {/* Os botões existem para quem não arrasta: teclado,
-                            leitor de tela e ponteiro impreciso. Desabilitados
-                            nas pontas, para o gesto não parecer possível. */}
-                        <button
-                          type="button"
-                          aria-label={`${t("Mover para cima")} · ${t(ROTULO_DO_MODULO[modulo.id])}`}
-                          disabled={indice === 0}
-                          onClick={() => mover(indice, indice - 1)}
-                          className="h-6 w-6 rounded-md text-xs text-muted-foreground hover:bg-surface disabled:opacity-40"
-                        >
-                          ↑
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`${t("Mover para baixo")} · ${t(ROTULO_DO_MODULO[modulo.id])}`}
-                          disabled={indice === oferecidos.length - 1}
-                          onClick={() => mover(indice, indice + 1)}
-                          className="h-6 w-6 rounded-md text-xs text-muted-foreground hover:bg-surface disabled:opacity-40"
-                        >
-                          ↓
-                        </button>
-                        <Switch
-                          checked={modulo.visivel}
-                          onCheckedChange={(visivel) => alternar(modulo.id, visivel)}
-                          aria-label={`${t("Mostrar módulo")} · ${t(ROTULO_DO_MODULO[modulo.id])}`}
-                        />
-                      </li>
-                    )}
-                  </Draggable>
-                ))}
-                {provido.placeholder}
-              </ul>
-            )}
-          </Droppable>
-        </DragDropContext>
+        <ListaDosModulos oferecidos={oferecidos} onMover={mover} onAlternar={alternar} />
 
         {escondidos > 0 && (
           <p className="text-xs text-muted-foreground">
