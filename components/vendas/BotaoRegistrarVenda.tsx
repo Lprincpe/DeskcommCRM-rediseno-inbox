@@ -36,7 +36,9 @@ interface Props {
 /** Os campos do funil saem do quadro já carregado, sem pedido novo. */
 function JanelaNoQuadro({ pipelineId, ...props }: ComponentProps<typeof RegistrarVendaDialog> & { pipelineId: string }) {
   const qc = useQueryClient();
-  const settings = qc.getQueryData<BoardData>(chaveDoQuadro(pipelineId))?.pipeline?.settings ?? null;
+  // Com `as` e não com genérico: a cerca de vocabulário lê `>…<` como texto de tela.
+  const quadro = qc.getQueryData(chaveDoQuadro(pipelineId)) as BoardData | undefined;
+  const settings = quadro?.pipeline?.settings ?? null;
   return <JanelaDeVenda {...props} pipelineId={pipelineId} campos={camposDoFunil(settings)} />;
 }
 
