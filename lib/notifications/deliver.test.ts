@@ -149,3 +149,23 @@ describe("entregarAviso", () => {
     expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "Novo aviso", body: "" });
   });
 });
+
+describe("onde o aviso de mensagem aparece", () => {
+  function entregarEm(largo: boolean) {
+    vi.mocked(toast).mockClear();
+    vi.stubGlobal("window", {
+      location: { assign: vi.fn(), origin: "https://app.teste" },
+      localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      matchMedia: () => ({ matches: largo }),
+    });
+    entregarAviso({ category: "message", kind: "message_inbound", title: "Maria", body: "oi" });
+    const [, opcoes] = vi.mocked(toast).mock.calls.at(-1) as unknown as [string, { position?: string }];
+    vi.unstubAllGlobals();
+    return opcoes.position;
+  }
+
+  it("no computador sobe; no celular fica onde estava", () => {
+    expect(entregarEm(true)).toBe("top-right");
+    expect(entregarEm(false)).toBeUndefined();
+  });
+});

@@ -85,6 +85,11 @@ export function entregarAviso(input: EntregarAvisoInput): void {
         : undefined,
       // No escuro o aviso de mensagem sai no azul do sistema (app/globals.css).
       ...(input.category === "message" ? { className: "aviso-de-mensagem" } : {}),
+      // No computador ele sobe: embaixo cobria o botão Enviar. No celular o topo
+      // inteiro é a barra de navegação, então fica onde sempre esteve.
+      ...(input.category === "message" && window.matchMedia?.("(min-width: 1024px)").matches
+        ? { position: "top-right" as const }
+        : {}),
       ...(aderecosDoAviso(input.canal, input.corPorCanal !== false) ?? {}),
     });
   }
