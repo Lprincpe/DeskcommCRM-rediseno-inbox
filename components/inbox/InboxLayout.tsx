@@ -40,6 +40,7 @@ import { VagaDoAssistente } from "@/components/assistente-gerencial/VagaDoAssist
 import { useQueryClient } from "@tanstack/react-query";
 import { CRMSidePanel } from "./CRMSidePanel";
 import { adiantarResumos } from "@/lib/inbox/resumo-do-contato";
+import { adiantarFios } from "@/lib/inbox/adiantar-fios";
 import { VistaProvider } from "./vista-context";
 import type { Vista, VistaDaEmpresa } from "@/lib/inbox/vista";
 import { ColunaDaInbox } from "./ColunaDaInbox";
@@ -715,6 +716,14 @@ function InboxNoEscopo({
     if (!contatosDoTopo) return;
     return adiantarResumos(queryClientDosResumos, contatosDoTopo.split(","));
   }, [queryClientDosResumos, contatosDoTopo]);
+  const conversasDoTopo = todasDaTela
+    .slice(0, 15)
+    .map((c) => c.id)
+    .join(",");
+  useEffect(() => {
+    if (!conversasDoTopo) return;
+    return adiantarFios(queryClientDosResumos, conversasDoTopo.split(","));
+  }, [queryClientDosResumos, conversasDoTopo]);
 
   const inList = useMemo(
     () => todasDaTela.find((c) => c.id === selectedId) ?? null,

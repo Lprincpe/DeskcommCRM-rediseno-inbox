@@ -21,7 +21,7 @@ export function VideoMedia({ messageId, src }: { messageId: string; src?: string
         <MediaUnavailable kind="Vídeo" className="h-full w-full" />
       ) : (
         <>
-          {!ready && <Skeleton className="absolute inset-0 h-full w-full" />}
+          {!ready && <Skeleton className="invisible absolute inset-0 h-full w-full" />}
           <video
             src={src ?? mediaSrc(messageId)}
             controls

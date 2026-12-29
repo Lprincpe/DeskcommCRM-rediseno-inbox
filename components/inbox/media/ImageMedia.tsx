@@ -83,7 +83,7 @@ export function ImageMedia({ messageId, alt, src: fonte, storagePath }: Props) {
           state === "ready" ? "cursor-zoom-in" : "cursor-not-allowed opacity-50",
         )}
       >
-        {state === "loading" && <Skeleton className="absolute inset-0 h-full w-full" />}
+        {state === "loading" && <Skeleton className="invisible absolute inset-0 h-full w-full" />}
         <img src={miniSrc} alt={alt} loading="lazy" onLoad={(e) => {
           const { naturalWidth: largura, naturalHeight: altura } = e.currentTarget;
           if (largura && altura) setProporcao(largura / altura);

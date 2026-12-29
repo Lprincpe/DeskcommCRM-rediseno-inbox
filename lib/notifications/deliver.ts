@@ -5,6 +5,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { idiomaAtual } from "@/lib/i18n/IdiomaProvider";
 import { aderecosDoAviso } from "@/lib/notifications/marca-do-aviso";
 import { conteudoNaTelaBloqueadaWriteSchema, type ConteudoNaTelaBloqueada } from "@/lib/schemas/settings";
+import { abrirNoApp } from "@/lib/navigation/abrir-no-app";
 import { emitNotification } from "./emit";
 import type { NotifyKind } from "./kinds";
 import { canalLigado, type NotifyCategory } from "./prefs";
@@ -78,7 +79,7 @@ export function entregarAviso(input: EntregarAvisoInput): void {
         ? {
             label: traduzir("Abrir conversa", idioma),
             onClick: () => {
-              window.location.assign(href);
+              abrirNoApp(href);
             },
           }
         : undefined,

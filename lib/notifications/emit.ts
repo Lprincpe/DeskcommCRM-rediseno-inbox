@@ -1,4 +1,5 @@
 import { NOTIFY_KINDS, type NotifyKind } from "./kinds";
+import { abrirNoApp } from "@/lib/navigation/abrir-no-app";
 import { areAlertsEnabled, getPermission } from "./permission";
 import { ensureNotifyServiceWorker } from "./service_worker";
 import { playSound, type SoundId } from "./sounds";
@@ -87,7 +88,7 @@ function mostrarPeloConstrutor(title: string, opts: NotificationOptions, href: s
     const n = new Notification(title, opts);
     n.onclick = () => {
       window.focus();
-      if (href) window.location.assign(href);
+      if (href) abrirNoApp(href);
       n.close();
     };
   } catch {

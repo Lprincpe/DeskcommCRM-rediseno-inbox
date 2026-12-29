@@ -351,7 +351,7 @@ export function ChatThread({
     return (
       <div {...sinalDoCanal} className="space-y-3 p-4">
         {[1, 2, 3, 4].map((i) => (
-          <Skeleton key={i} className="h-12 w-2/3" />
+          <Skeleton key={i} className="invisible h-12 w-2/3" />
         ))}
       </div>
     );
