@@ -26256,6 +26256,9 @@ export const DICIONARIO: Traducoes = {
   "Você não tem permissão para cancelar o agendamento da atualização.": { es: "No tienes permiso para cancelar la programación de la actualización." },
   "Versão {versao} agendada para {quando}.": { es: "Versión {versao} programada para {quando}." },
   "Ela não começa mais sozinha: escolha um novo horário ou cancele o agendamento.": { es: "Ya no comenzará por sí sola: elige una nueva hora o cancela la programación." },
+  "Só um gerente pode importar ou apagar vários de uma vez.": { es: "Solo un gerente puede importar o borrar varios a la vez." },
+  "Atendentes podem importar e apagar em massa": { es: "Los asesores pueden importar y borrar en masa" },
+  "Desligado, só gerentes e administradores importam listas e apagam vários negócios de uma vez. O atendente continua podendo apagar um por um.": { es: "Apagado, solo gerentes y administradores importan listas y borran varios negocios a la vez. El asesor puede seguir borrando de uno en uno." },
 };
 
 /** No servidor não há coluna a baixar: tudo já está em `DICIONARIO`. */

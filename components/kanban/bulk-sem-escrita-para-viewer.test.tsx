@@ -108,11 +108,13 @@ describe("BulkActionBar — quem só visualiza não vê ação de escrita (#5232
     expect(screen.queryByText("Novo")).not.toBeInTheDocument();
   });
 
-  it("agent: as quatro ações aparecem, e 'Responsável…' (manager) continua escondida", () => {
+  it("agent: aparecem as ações de escrita; excluir VÁRIOS e 'Responsável…' são de manager", () => {
     papelDaOrg.atual = "agent";
     montar();
 
-    for (const acao of ACOES_DE_ESCRITA) {
+    // Dois selecionados: apagar em massa é de gerente enquanto a empresa não liberar.
+    expect(screen.queryByRole("button", { name: "Excluir" })).not.toBeInTheDocument();
+    for (const acao of ACOES_DE_ESCRITA.filter((a) => a !== "Excluir")) {
       expect(
         screen.getByRole("button", { name: acao }),
         `"${acao}" é escrita de agent`,

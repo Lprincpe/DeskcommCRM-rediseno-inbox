@@ -663,7 +663,7 @@ for (const c of CASOS) {
       vi.mocked(requireRole).mockResolvedValue({
         ok: true,
         user: { id: USUARIO, idioma: "pt-BR" },
-        org: { orgId: ORG_A, name: "Org", role: c.papel },
+        org: { orgId: ORG_A, name: "Org", role: c.rota.includes("import") ? "manager" : c.papel },
       } as never);
 
       const res = await c.executar(requisicao(c, {}));

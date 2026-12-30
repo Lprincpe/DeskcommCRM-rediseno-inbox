@@ -24,6 +24,7 @@
  * pergunta certa; um `provider === ...` seria exatamente o que o
  * `scripts/lint-channels.ts` reprovou.
  */
+import { recusaDeImportarEApagar } from "@/lib/organizacao/exigir-importar-e-apagar";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -119,6 +120,8 @@ export async function POST(req: NextRequest): Promise<Response> {
     scope: "mcp:write",
   });
   if (!authz.ok) return authz.response;
+  const recusa = await recusaDeImportarEApagar(authz, { requestId, resource: "contacts" });
+  if (recusa) return recusa;
   const teto = await tetoDeEscritaDoToken(authz, "contacts", requestId);
   if (teto) return teto;
   const t = (texto: string) => traduzir(texto, authz.idioma ?? IDIOMA_PADRAO);

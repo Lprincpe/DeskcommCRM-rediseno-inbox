@@ -112,6 +112,7 @@ const SEM_AREA: readonly EntradaSemArea[] = [
 
   // --- 4. Só de sessão por desenho: o sujeito é a própria pessoa logada.
   e("attendants/presence"),
+  e("settings/importar-e-apagar"), // o que a PESSOA logada pode fazer na tela
   e("notifications"),
   e("conversations/[id]/claim"),
   e("conversations/[id]/release"),

@@ -204,7 +204,7 @@ function pedido(csv: string, campos: Record<string, string | null> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  sessao("agent");
+  sessao("manager");
   vi.mocked(createLeadHandler).mockResolvedValue({ id: "lead" } as never);
 });
 

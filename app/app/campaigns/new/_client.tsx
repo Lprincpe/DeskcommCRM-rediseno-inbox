@@ -15,6 +15,8 @@
  * A prévia do público fica ao lado do filtro, e não depois: o número que o
  * operador precisa ver antes de apertar é "quantas pessoas isto pega".
  */
+import { useActiveOrg } from "@/hooks/auth/AuthProvider";
+import { usePodeImportarEApagar } from "@/hooks/settings/usePodeImportarEApagar";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -58,6 +60,7 @@ import {
 
 export function NovaCampanha({ emailLigado = false }: { emailLigado?: boolean }) {
   const t = useT();
+  const podeImportar = usePodeImportarEApagar(useActiveOrg()?.role);
   const router = useRouter();
   const canais = useChannelSessions();
   const criar = useCriarCampanha();
@@ -463,9 +466,11 @@ export function NovaCampanha({ emailLigado = false }: { emailLigado?: boolean })
             )}
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="button" variant="outline" onClick={abrirPlanilha}>
-              {t("Carregar planilha CSV")}
-            </Button>
+            {podeImportar && (
+              <Button type="button" variant="outline" onClick={abrirPlanilha}>
+                {t("Carregar planilha CSV")}
+              </Button>
+            )}
             {etiquetaDaLeva && (
               <span className="text-xs text-muted-foreground">
                 {t("Etiqueta desta lista:")}{" "}

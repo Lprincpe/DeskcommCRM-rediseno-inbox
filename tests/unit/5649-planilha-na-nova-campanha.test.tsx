@@ -16,6 +16,7 @@ import { acrescentarEtiqueta, etiquetaDaLeva } from "@/lib/campanhas/leva-da-pla
 
 const post = vi.hoisted(() => vi.fn());
 
+vi.mock("@/hooks/auth/AuthProvider", () => ({ useActiveOrg: () => ({ orgId: "org", role: "manager" }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock("@/hooks/i18n/useT", () => ({ useT: () => (chave: string) => chave }));
 vi.mock("@/lib/api/client", () => ({ apiClient: { post } }));

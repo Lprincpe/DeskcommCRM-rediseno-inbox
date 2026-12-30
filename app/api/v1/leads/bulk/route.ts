@@ -1,3 +1,4 @@
+import { recusaDeImportarEApagar } from "@/lib/organizacao/exigir-importar-e-apagar";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
  * POST /api/v1/leads/bulk
@@ -77,6 +78,13 @@ export async function POST(req: NextRequest): Promise<Response> {
     ...(acaoDoLote === "delete" ? { tokenRole: "manager" as const } : {}),
   });
   if (!authz.ok) return authz.response;
+  // Apagar VÁRIOS é de gerente (a empresa pode liberar); apagar um só continua
+  // sendo do atendente — é o "Excluir" do card.
+  const idsDoLote = (actionDoBody as { lead_ids?: unknown } | null)?.lead_ids;
+  if (acaoDoLote === "delete" && Array.isArray(idsDoLote) && idsDoLote.length > 1) {
+    const recusa = await recusaDeImportarEApagar(authz, { requestId, resource: "crm_leads" });
+    if (recusa) return recusa;
+  }
   const teto = await tetoDeEscritaDoToken(authz, "leads_bulk", requestId);
   if (teto) return teto;
   const supabase = authz.supabase;

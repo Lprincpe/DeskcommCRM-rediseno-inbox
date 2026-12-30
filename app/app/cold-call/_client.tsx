@@ -1,5 +1,6 @@
 "use client";
 
+import { usePodeImportarEApagar } from "@/hooks/settings/usePodeImportarEApagar";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -364,6 +365,7 @@ function Fila({
   const [marcados, setMarcados] = useState<Set<string>>(new Set());
   const [removendo, setRemovendo] = useState<Lead | null>(null);
   const membros = useTeamMembers({ enabled: podeGerenciar });
+  const podeImportar = usePodeImportarEApagar(useActiveOrg()?.role);
 
   const nomes = useMemo(() => {
     const mapa = new Map<string, string>();
@@ -429,7 +431,7 @@ function Fila({
         <div className="ml-auto">
           {/* O QueryClient não refaz a consulta no foco, e o staleTime é de 30 s: sem isto a fila
               seguia "(0)" depois de importar, até recarregar a página. */}
-          <ImportarLeads funis={[funil]} onImportado={() => void qc.invalidateQueries({ queryKey: CHAVE })} />
+          {podeImportar && <ImportarLeads funis={[funil]} onImportado={() => void qc.invalidateQueries({ queryKey: CHAVE })} />}
         </div>
       </header>
 

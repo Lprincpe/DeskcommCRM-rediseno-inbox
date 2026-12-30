@@ -135,7 +135,7 @@ async function importar(entrada: {
 }) {
   vi.mocked(requireRole).mockResolvedValue({
     ok: true,
-    org: { orgId: ORG },
+    org: { orgId: ORG, role: "manager" },
     user: { id: USER, idioma: "pt-BR" },
   } as never);
   const fake = supabaseFake({ contatosComNegocio: entrada.contatosComNegocio ?? [] });

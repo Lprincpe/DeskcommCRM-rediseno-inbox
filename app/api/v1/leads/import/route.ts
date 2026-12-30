@@ -1,3 +1,4 @@
+import { recusaDeImportarEApagar } from "@/lib/organizacao/exigir-importar-e-apagar";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
  * POST /api/v1/leads/import — o funil a partir da planilha que a empresa já tem.
@@ -66,6 +67,8 @@ export async function POST(req: NextRequest): Promise<Response> {
     scope: "mcp:write",
   });
   if (!authz.ok) return authz.response;
+  const recusa = await recusaDeImportarEApagar(authz, { requestId, resource: "crm_leads" });
+  if (recusa) return recusa;
   const teto = await tetoDeEscritaDoToken(authz, "leads_import", requestId);
   if (teto) return teto;
   const { organizationId, actor, idioma } = authz;

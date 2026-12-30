@@ -98,7 +98,7 @@ beforeEach(() => {
   vi.mocked(requireRole).mockResolvedValue({
     ok: true,
     user: { id: USER, idioma: "pt-BR" },
-    org: { orgId: ORG },
+    org: { orgId: ORG, role: "manager" },
   } as never);
   vi.mocked(sincronizarAgendaDoCelular).mockResolvedValue(RESUMO as never);
   vi.mocked(getAdapter).mockReturnValue(adapterComAgenda());

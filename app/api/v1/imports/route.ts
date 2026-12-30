@@ -1,3 +1,4 @@
+import { recusaDeImportarEApagar } from "@/lib/organizacao/exigir-importar-e-apagar";
 import { type NextRequest } from "next/server";
 import { parametrosDaPagina } from "@/lib/crm-b2b/paginacao-lista";
 
@@ -145,6 +146,8 @@ export async function POST(req: NextRequest): Promise<Response> {
     scope: "mcp:write",
   });
   if (!authz.ok) return authz.response;
+  const recusa = await recusaDeImportarEApagar(authz, { requestId, resource: "imports" });
+  if (recusa) return recusa;
   const teto = await tetoDeEscritaDoToken(authz, "imports", requestId);
   if (teto) return teto;
   // Só pessoa vira autor: o id de um token não existe em `auth.users`.

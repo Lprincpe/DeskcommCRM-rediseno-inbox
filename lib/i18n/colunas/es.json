@@ -17679,4 +17679,7 @@
 "1ccn4trrm":"No tienes permiso para programar la actualización.",
 "1n17gcgfr":"No tienes permiso para cancelar la programación de la actualización.",
 "17i3y3omb":"Versión {versao} programada para {quando}.",
-"1en7jy9cy":"Ya no comenzará por sí sola: elige una nueva hora o cancela la programación."}
+"1en7jy9cy":"Ya no comenzará por sí sola: elige una nueva hora o cancela la programación.",
+"1lc524467":"Solo un gerente puede importar o borrar varios a la vez.",
+"ww1i2rqm":"Los asesores pueden importar y borrar en masa",
+"fejel33o":"Apagado, solo gerentes y administradores importan listas y borran varios negocios a la vez. El asesor puede seguir borrando de uno en uno."}

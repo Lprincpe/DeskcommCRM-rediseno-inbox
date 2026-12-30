@@ -1,5 +1,6 @@
 "use client";
 
+import { usePodeImportarEApagar } from "@/hooks/settings/usePodeImportarEApagar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -96,7 +97,9 @@ interface Membro {
 export function ImportsListClient() {
   const t = useT();
   const usuario = useUser();
-  const podeEscolherODono = roleAtLeast(useActiveOrg()?.role, "manager");
+  const papel = useActiveOrg()?.role;
+  const podeEscolherODono = roleAtLeast(papel, "manager");
+  const podeImportar = usePodeImportarEApagar(papel);
   // A23 parte 2: o dono da carteira dos contatos criados. Padrão: quem importa.
   // O Atendente só é dono dele mesmo (o servidor também confere); gerente e admin escolhem.
   const [membros, setMembros] = useState<Membro[]>([]);
@@ -228,27 +231,29 @@ export function ImportsListClient() {
         </p>
       </div>
 
-      <Card className="flex flex-wrap gap-3 p-4">
-        <InputAction
-          className="w-full max-w-xl"
-          label={t("Arquivo")}
-          action={
-            <Button disabled={!file || uploading} onClick={() => void enviar("previa")} data-testid="conferir-importacao">
-              {uploading && !previa ? t("Conferindo…") : t("Conferir arquivo")}
-            </Button>
-          }
-        >
-          <Input
-            type="file"
-            accept=".csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
-            onChange={(e) => {
-              setFile(e.target.files?.[0] ?? null);
-              setPrevia(null); // outro arquivo, outra conferência
-            }}
-          />
-        </InputAction>
-        {message ? <p className="w-full text-sm text-muted-foreground">{message}</p> : null}
-      </Card>
+      {podeImportar && (
+        <Card className="flex flex-wrap gap-3 p-4">
+          <InputAction
+            className="w-full max-w-xl"
+            label={t("Arquivo")}
+            action={
+              <Button disabled={!file || uploading} onClick={() => void enviar("previa")} data-testid="conferir-importacao">
+                {uploading && !previa ? t("Conferindo…") : t("Conferir arquivo")}
+              </Button>
+            }
+          >
+            <Input
+              type="file"
+              accept=".csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
+              onChange={(e) => {
+                setFile(e.target.files?.[0] ?? null);
+                setPrevia(null); // outro arquivo, outra conferência
+              }}
+            />
+          </InputAction>
+          {message ? <p className="w-full text-sm text-muted-foreground">{message}</p> : null}
+        </Card>
+      )}
 
       {/* A23: a prévia antes de gravar. Só duas saídas — importar as novas, ou baixar o resto. */}
       {previa ? (

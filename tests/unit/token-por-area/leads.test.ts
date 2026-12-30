@@ -934,7 +934,7 @@ async function comoSessao(c: Caso) {
   vi.mocked(requireRole).mockResolvedValue({
     ok: true,
     user: { id: PESSOA_DA_SESSAO, idioma: "pt-BR" },
-    org: { orgId: ORG_A, name: "Org", role: c.papel },
+    org: { orgId: ORG_A, name: "Org", role: c.rota.includes("import") ? "manager" : c.papel },
   } as never);
   vi.mocked(loadAuthUser).mockResolvedValue({
     id: PESSOA_DA_SESSAO,

@@ -1,3 +1,4 @@
+import { recusaDeImportarEApagar } from "@/lib/organizacao/exigir-importar-e-apagar";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
  * POST /api/v1/contacts/import — importa contatos de planilha CSV.
@@ -141,6 +142,8 @@ export async function POST(req: NextRequest): Promise<Response> {
     scope: "mcp:write",
   });
   if (!authz.ok) return authz.response;
+  const recusa = await recusaDeImportarEApagar(authz, { requestId, resource: "contacts" });
+  if (recusa) return recusa;
   const teto = await tetoDeEscritaDoToken(authz, "contacts", requestId);
   if (teto) return teto;
   const supabase = authz.supabase;

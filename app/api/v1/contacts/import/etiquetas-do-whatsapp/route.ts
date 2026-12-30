@@ -23,6 +23,7 @@
  * desconectado (409). Falha do transporte depois disso é 502 com frase de
  * tentar de novo — o status técnico fica no log, não na tela.
  */
+import { recusaDeImportarEApagar } from "@/lib/organizacao/exigir-importar-e-apagar";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -83,6 +84,8 @@ export async function POST(req: NextRequest): Promise<Response> {
     scope: "mcp:write",
   });
   if (!authz.ok) return authz.response;
+  const recusa = await recusaDeImportarEApagar(authz, { requestId, resource: "contacts" });
+  if (recusa) return recusa;
   const teto = await tetoDeEscritaDoToken(authz, "contacts", requestId);
   if (teto) return teto;
   // Só sessão: a rota aciona o número conectado e fica fora das portas de token

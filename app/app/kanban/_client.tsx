@@ -1,4 +1,5 @@
 "use client";
+import { usePodeImportarEApagar } from "@/hooks/settings/usePodeImportarEApagar";
 import { useState } from "react";
 import Link from "next/link";
 
@@ -116,6 +117,8 @@ export function FunisClient({
   // (migration 0262) e a da venda (#3644). Com qualquer uma ligada, marcar um
   // funil como de clientes deixa de ser um controle decorativo.
   const orgAtiva = useActiveOrg();
+  const podeImportarEmMassa = usePodeImportarEApagar(orgAtiva?.role);
+  const mostraImportar = podeImportar && podeImportarEmMassa;
   const clientesLigado =
     orgAtiva?.cliente_pela_agenda === true || orgAtiva?.cliente_pela_venda === true;
   /**
@@ -493,13 +496,13 @@ export function FunisClient({
 
   return (
     <div className="flex flex-col gap-4">
-      {(podeGerenciar || podeImportar) && (
+      {(podeGerenciar || mostraImportar) && (
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
           {/* A porta da importação fica AQUI, e não numa tela própria: é desta
               lista que se escolhe o funil, e a planilha precisa de um destino.
               Uma rota nova exigiria um item de menu para uma coisa que se faz
               uma vez por mês — ruído permanente para um gesto ocasional. */}
-          {podeImportar ? <ImportarLeads funis={funis} /> : null}
+          {mostraImportar ? <ImportarLeads funis={funis} /> : null}
           {podeGerenciar && novo === null ? (
             <Button onClick={() => setNovo("")} disabled={ocupado} data-testid="novo-funil" className="w-full sm:w-auto">
               <Plus size={16} className="mr-2" aria-hidden /> {t("Novo funil")}

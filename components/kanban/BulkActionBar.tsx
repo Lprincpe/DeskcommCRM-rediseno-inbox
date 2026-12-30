@@ -1,4 +1,5 @@
 "use client";
+import { usePodeImportarEApagar } from "@/hooks/settings/usePodeImportarEApagar";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useT } from "@/hooks/i18n/useT";
@@ -135,6 +136,9 @@ export function BulkActionBar({
     user.is_platform_admin || (activeOrg && ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager),
   );
   const { data: members } = useAssignableMembers(podeAtribuir);
+  const podeApagarVarios = usePodeImportarEApagar(activeOrg?.role);
+  // Um só continua sendo do atendente; vários seguem a regra da empresa.
+  const podeExcluir = selectedIds.length <= 1 || user.is_platform_admin || podeApagarVarios;
 
   // Todo o RESTO da barra é escrita de `agent`+ — a rota em lote só sobe para
   // `manager` no `assign` (`app/api/v1/leads/bulk/route.ts`,
@@ -416,14 +420,16 @@ export function BulkActionBar({
               </Button>
             )}
 
-            <Button
-              size="sm"
-              variant="destructive"
-              onClick={() => setConfirmDelete(true)}
-              disabled={bulk.isPending}
-            >
-              {t("Excluir")}
-            </Button>
+            {podeExcluir && (
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={() => setConfirmDelete(true)}
+                disabled={bulk.isPending}
+              >
+                {t("Excluir")}
+              </Button>
+            )}
           </>
         )}
 

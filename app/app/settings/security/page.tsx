@@ -1,3 +1,5 @@
+import { atendentePodeImportarEApagar } from "@/lib/organizacao/importar-e-apagar";
+import { ImportarEApagar } from "./_importarEApagar";
 import {
   requireAuth,
   isMfaEnrolled,
@@ -52,6 +54,7 @@ export default async function SecurityPage() {
   let papelMinimo: PapelMinimoDeMfa = "none";
   let diasDeCarencia = 0;
   let chamadasBloqueadas = false;
+  let atendenteImporta = false;
   if (org) {
     const { data } = await createAdminClient()
       .from("organizations")
@@ -66,6 +69,7 @@ export default async function SecurityPage() {
     papelMinimo = cfg.papelMinimo ?? (empresaExigeMfa(data?.settings) ? "admin" : "none");
     diasDeCarencia = cfg.diasDeCarencia;
     chamadasBloqueadas = bloqueioDeChamadasLigado(data?.settings);
+    atendenteImporta = atendentePodeImportarEApagar(data?.settings);
   }
 
   // A mesma função que o layout usa para decidir o bloqueio — a tela não pode
@@ -99,6 +103,8 @@ export default async function SecurityPage() {
         dispositivos={dispositivos}
         semCodigos={semCodigos}
       />
+
+      {org?.role === "admin" && <ImportarEApagar liberado={atendenteImporta} />}
 
       {org?.role === "admin" && <BloqueioDeChamadas ligado={chamadasBloqueadas} />}
     </div>
