@@ -110,9 +110,15 @@ const CHAVES_QUE_MUDAM = new Set(
  * conhece. Contador, nome de contato e data saem da conta por não serem
  * interface — e nenhum deles poderia acusar o defeito que ela procura.
  */
+/**
+ * Rótulos do rodapé da versão: chegam DEPOIS da tela (`useDepoisDaTela`), então
+ * podem faltar num retrato e sobrar no outro sem nada ter mudado de idioma.
+ */
+const CHEGAM_ATRASADOS = new Set(["Execução não confirmada", "Versão ainda não confirmada"]);
+
 function rotulosDeInterface(textos: string[]): string {
   return textos
-    .filter((t) => t in DICIONARIO)
+    .filter((t) => t in DICIONARIO && !CHEGAM_ATRASADOS.has(t))
     .sort()
     .join("\n");
 }
