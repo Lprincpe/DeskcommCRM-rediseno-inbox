@@ -83,7 +83,8 @@ async function login(page: Page, email: string): Promise<void> {
 test("importa uma planilha sem escolher etapa (não há esse seletor) e o negócio nasce na primeira etapa do funil", async ({
   page,
 }) => {
-  await login(page, creds.users.agent!.email);
+  // Importar é de gerente de fábrica (a empresa pode liberar o atendente).
+  await login(page, creds.users.manager!.email);
   await page.goto("/app/kanban?lista=1");
 
   await page.getByTestId("abrir-importar-leads").click();

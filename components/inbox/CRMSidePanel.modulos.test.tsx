@@ -265,6 +265,8 @@ const abrirDialogo = async () => {
   const u = userEvent.setup();
   await u.click(screen.getByRole("button", { name: "Personalizar lateral" }));
   const dialogo = await screen.findByRole("dialog");
+  // A lista do diálogo carrega sob demanda: espera chegar antes de mexer.
+  await within(dialogo).findByTestId("modulo-acervo", undefined, { timeout: 10_000 });
   return { u, dialogo };
 };
 
