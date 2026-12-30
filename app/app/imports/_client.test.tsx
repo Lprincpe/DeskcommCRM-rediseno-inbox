@@ -3,6 +3,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ImportsListClient } from "./_client";
 
+// A permissão de importar tem teste próprio; aqui ela só não pode entrar na contagem de consultas.
+vi.mock("@/hooks/settings/usePodeImportarEApagar", () => ({ usePodeImportarEApagar: () => true }));
 vi.mock("@/hooks/auth/AuthProvider", () => ({
   useUser: () => ({ id: "user-1" }),
   useActiveOrg: () => ({ role: "agent" }),
