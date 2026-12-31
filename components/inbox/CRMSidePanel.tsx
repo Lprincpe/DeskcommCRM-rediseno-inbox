@@ -524,7 +524,7 @@ function SemaforoDeVencimento({ lead }: { lead: LeadRow }) {
   const cor = COR_DO_SEMAFORO[achado.estado];
   const [ano, mes, dia] = achado.data.split("-");
   return (
-    <span data-testid={`semaforo-${lead.id}`} className={cn("inline-block rounded px-1.5 py-0.5 text-xs font-medium", cor)}>
+    <span data-testid={`semaforo-${lead.id}`} className={cn("inline-block rounded-md px-1.5 py-0.5 text-xs font-medium", cor)}>
       {rotulo} · {dia}/{mes}/{ano}
     </span>
   );
