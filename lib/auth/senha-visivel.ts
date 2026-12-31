@@ -9,6 +9,7 @@
  */
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
 
+import { invalidarUsuario } from "@/lib/auth/cache-curto";
 import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -45,6 +46,7 @@ export async function esquecerSenhaVisivel(userId: string): Promise<void> {
     const { error } = await createAdminClient().auth.admin.updateUserById(userId, {
       app_metadata: { [CHAVE_DA_SENHA_VISIVEL]: null },
     });
+    invalidarUsuario(userId);
     if (error) logger.warn("senha visível não pôde ser apagada", { user_id: userId, code: error.code });
   } catch {
     logger.warn("senha visível não pôde ser apagada", { user_id: userId });

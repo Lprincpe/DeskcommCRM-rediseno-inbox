@@ -357,6 +357,11 @@ export function TeamMembersClient({ currentUserId, canManage, canSeePasswords, i
               minLength={12}
               maxLength={72}
             />
+            {senha.length < 12 ? (
+              <p className="mt-1 text-xs text-muted-foreground" aria-live="polite">
+                {t("Caracteres que faltam:")} {12 - senha.length}
+              </p>
+            ) : null}
             <label className="mt-3 flex items-center gap-2 text-sm">
               <input
                 type="checkbox"

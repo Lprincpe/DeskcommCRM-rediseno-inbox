@@ -26276,6 +26276,7 @@ export const DICIONARIO: Traducoes = {
   "Só o dono da instalação pode ver senhas.": { es: "Solo el dueño de la instalación puede ver contraseñas." },
   "Esta é a senha definida por quem administra.": { es: "Esta es la contraseña que definió quien administra." },
   "Não há senha guardada: a pessoa criou a própria. Use Definir senha para pôr outra.": { es: "No hay contraseña guardada: la persona creó la suya. Usa Definir contraseña para poner otra." },
+  "Caracteres que faltam:": { es: "Caracteres que faltan:" },
 };
 
 /** No servidor não há coluna a baixar: tudo já está em `DICIONARIO`. */
