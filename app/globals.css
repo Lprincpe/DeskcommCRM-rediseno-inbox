@@ -1803,6 +1803,8 @@
 .ficha-compacta input:focus-visible,
 .ficha-compacta button[role="combobox"]:focus-visible { border-color: var(--color-border, #c7c7cc); }
 .ficha-compacta .campos [role="group"] { flex: 1 1 100%; justify-content: flex-end; }
+/* Linha de dias e hora ocupa duas alturas: sem folga, encosta na linha de cima. */
+.ficha-compacta .campos > div:has(> [role="group"]) { row-gap: 4px; padding-block: 6px; }
 .ficha-compacta .campos [role="group"] button { height: 28px; min-width: 32px; }
 @media (max-width: 1023px) {
   .ficha-compacta input,

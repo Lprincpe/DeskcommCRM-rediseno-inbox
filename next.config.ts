@@ -133,6 +133,10 @@ const nextConfig: NextConfig = {
     resolveAlias: { "../build/polyfills/polyfill-module": "./lib/sem-polyfills.js" },
   },
   experimental: {
+    // Voltar a uma tela visitada nos últimos 30 s não espera o servidor: o
+    // roteador reaproveita a árvore. Dados vivos vêm do cliente (react-query e
+    // Realtime), e mutação por server action invalida o cache.
+    staleTimes: { dynamic: 30 },
     optimizePackageImports: ["@phosphor-icons/react", "lucide-react", "date-fns"],
     // O proxy.ts casa /api e o Next só repassa à rota os primeiros N bytes do
     // corpo; abaixo do teto da rota o upload chega cortado (padrão: 10 MB).
