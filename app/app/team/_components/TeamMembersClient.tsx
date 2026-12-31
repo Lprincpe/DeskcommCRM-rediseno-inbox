@@ -11,6 +11,8 @@ import { useTeamMembers, type TeamMember } from "@/hooks/team/useTeamMembers";
 import { useChangeRole } from "@/hooks/team/useChangeRole";
 import { useReactivateMember } from "@/hooks/team/useReactivateMember";
 import { useRevokeMember } from "@/hooks/team/useRevokeMember";
+import { useSetMemberPassword } from "@/hooks/team/useSetMemberPassword";
+import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -65,6 +67,10 @@ export function TeamMembersClient({ currentUserId, canManage, interfaceDaEmpresa
   const changeRole = useChangeRole();
   const revoke = useRevokeMember();
   const reativar = useReactivateMember();
+  const definirSenha = useSetMemberPassword();
+  const [senhaDialog, setSenhaDialog] = useState<TeamMember | null>(null);
+  const [senha, setSenha] = useState("");
+  const [exigirTroca, setExigirTroca] = useState(false);
 
   const [pagina, setPagina] = useState(1);
   const [tamanho, setTamanho] = useState(20);
@@ -250,6 +256,17 @@ export function TeamMembersClient({ currentUserId, canManage, interfaceDaEmpresa
                             </DropdownMenuItem>
                           ) : (
                             <DropdownMenuItem
+                              onClick={() => {
+                                setSenha("");
+                                setExigirTroca(false);
+                                setSenhaDialog(m);
+                              }}
+                            >
+                              {t("Definir senha")}
+                            </DropdownMenuItem>
+                          )}
+                          {m.revoked_at ? null : (
+                            <DropdownMenuItem
                               className="text-destructive focus:text-destructive"
                               onClick={() => setRevokeDialog(m)}
                             >
@@ -291,6 +308,56 @@ export function TeamMembersClient({ currentUserId, canManage, interfaceDaEmpresa
           onClose={() => setInterfaceMember(null)}
         />
       )}
+      <Dialog open={!!senhaDialog} onOpenChange={(o) => !o && setSenhaDialog(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("Definir senha")}</DialogTitle>
+            <DialogDescription>
+              {senhaDialog?.email ?? senhaDialog?.user_id}.{" "}
+              {t("Digite uma senha de pelo menos 12 caracteres e entregue à pessoa. Se ela esquecer, defina outra aqui.")}
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!senhaDialog) return;
+              try {
+                await definirSenha.mutateAsync({ userId: senhaDialog.user_id, password: senha, exigirTroca });
+                toast.success(t("Senha salva."));
+                setSenha("");
+                setSenhaDialog(null);
+              } catch {
+                /* showApiError already triggered by the hook */
+              }
+            }}
+          >
+            <Input
+              aria-label={t("Senha")}
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+              autoComplete="off"
+              minLength={12}
+              maxLength={72}
+            />
+            <label className="mt-3 flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={exigirTroca}
+                onChange={(e) => setExigirTroca(e.target.checked)}
+              />
+              {t("Pedir que crie outra senha ao entrar")}
+            </label>
+            <DialogFooter className="mt-4">
+              <Button type="button" variant="ghost" onClick={() => setSenhaDialog(null)}>
+                {t("Cancelar")}
+              </Button>
+              <Button type="submit" disabled={definirSenha.isPending || senha.length < 12}>
+                {t("Salvar")}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
       <Dialog open={!!revokeDialog} onOpenChange={(o) => !o && setRevokeDialog(null)}>
         <DialogContent>
           <DialogHeader>

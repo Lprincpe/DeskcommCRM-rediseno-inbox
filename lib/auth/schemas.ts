@@ -155,7 +155,7 @@ function recusaAcimaDoTeto(valor: string, ctx: z.RefinementCtx): void {
  * a tela dizia "Não foi possível criar a conta. Tente novamente." — sem dizer
  * que o problema era o tamanho (issue #4313; o GoTrue recusa com 400).
  */
-const senhaDoCadastroSchema = z
+export const senhaDoCadastroSchema = z
   .string()
   .min(MINIMO_DA_SENHA, MENSAGEM_DA_SENHA_CURTA)
   .superRefine(recusaSenhaFraca)

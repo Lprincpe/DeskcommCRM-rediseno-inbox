@@ -6,6 +6,7 @@
  * with the DB constraint when adding/removing roles.
  */
 import { z } from "zod";
+import { senhaDoCadastroSchema } from "@/lib/auth/schemas";
 import { interfaceSettingsSchema, interfaceTemDestino } from "@/lib/navigation/interface";
 
 export const ROLES = ["viewer", "agent", "manager", "admin"] as const;
@@ -55,6 +56,10 @@ export const createTeamUserSchema = z
     message: "Selecione ao menos uma área permitida ao papel.",
   });
 export type CreateTeamUserInput = z.infer<typeof createTeamUserSchema>;
+
+export const definirSenhaSchema = z
+  .object({ password: senhaDoCadastroSchema, exigir_troca: z.boolean().default(true) })
+  .strict();
 
 export const acceptInviteSchema = z.object({
   token: z.string().min(20),

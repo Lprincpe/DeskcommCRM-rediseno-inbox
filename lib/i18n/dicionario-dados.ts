@@ -26266,6 +26266,12 @@ export const DICIONARIO: Traducoes = {
   "4 segundos": { es: "4 segundos" },
   "8 segundos": { es: "8 segundos" },
   "Até fechar": { es: "Hasta cerrarlo" },
+  "Definir senha": { es: "Definir contraseña" },
+  "Senha salva.": { es: "Contraseña guardada." },
+  "Não é possível definir a senha desta pessoa por aqui.": { es: "No se puede definir la contraseña de esta persona desde aquí." },
+  "Não foi possível salvar a senha. Tente outra.": { es: "No se pudo guardar la contraseña. Prueba con otra." },
+  "Digite uma senha de pelo menos 12 caracteres e entregue à pessoa. Se ela esquecer, defina outra aqui.": { es: "Escribe una contraseña de al menos 12 caracteres y dásela a la persona. Si la olvida, define otra aquí." },
+  "Pedir que crie outra senha ao entrar": { es: "Pedirle que cree otra contraseña al entrar" },
 };
 
 /** No servidor não há coluna a baixar: tudo já está em `DICIONARIO`. */
