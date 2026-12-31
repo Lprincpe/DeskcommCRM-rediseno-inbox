@@ -7,6 +7,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { escreveComoPlatformAdmin } from "@/lib/auth/types";
 import { TeamMembersClient } from "./_components/TeamMembersClient";
 import { TeamInvitesClient } from "./_components/TeamInvitesClient";
 import { AttendantsClient } from "./_components/AttendantsClient";
@@ -119,6 +120,7 @@ export default async function TeamPage({
             <TeamMembersClient
               currentUserId={user.id}
               canManage={isAdmin}
+              canSeePasswords={escreveComoPlatformAdmin(user) && !user.support}
               // #4864: as opções de "tela inicial" do membro são a interseção com
               // o menu da EMPRESA, não com o do gerente que está vendo — o
               // vínculo escolhe menos, nunca mais.

@@ -14,3 +14,12 @@ export function useSetMemberPassword() {
     onError: showApiError,
   });
 }
+
+/** GET — só o dono da instalação recebe; `null` quando não há senha guardada. */
+export function useViewMemberPassword() {
+  return useMutation({
+    mutationFn: async (userId: string) =>
+      apiClient.get<{ data: { password: string | null } }>(`/api/v1/team/${userId}/password`),
+    onError: showApiError,
+  });
+}

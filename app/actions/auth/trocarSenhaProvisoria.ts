@@ -13,6 +13,7 @@ import { loadAuthUser } from "@/lib/auth/server";
 import { permanentAccessError } from "@/lib/impersonate/support";
 import { organizacoesComSenhaProvisoria } from "@/lib/auth/senha-provisoria";
 import { bloqueioProgressivoDeConta } from "@/lib/auth/rate-limit";
+import { esquecerSenhaVisivel } from "@/lib/auth/senha-visivel";
 import { audit } from "@/lib/audit";
 import { logger } from "@/lib/logger";
 
@@ -123,6 +124,8 @@ export async function trocarSenhaProvisoria(
     });
     return { ok: false, error: "update_failed" };
   }
+
+  await esquecerSenhaVisivel(user.id);
 
   // Quem escreve é o service-role: a coluna não tem caminho de escrita para o
   // usuário comum (ver o cabeçalho de `lib/auth/senha-provisoria.ts`). O filtro

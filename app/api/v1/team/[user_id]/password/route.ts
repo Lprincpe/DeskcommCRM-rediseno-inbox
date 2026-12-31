@@ -4,7 +4,8 @@
  * e-mail). `exigir_troca` (padrão true) obriga a pessoa a criar a própria no
  * próximo acesso; com false a senha definida continua valendo.
  *
- * Só sessão. A senha nunca é logada, auditada nem devolvida.
+ * A senha nunca é logada nem auditada. Fica guardada cifrada
+ * (`lib/auth/senha-visivel.ts`) e só o dono da instalação a consulta, pelo GET.
  */
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
@@ -17,6 +18,8 @@ import { invalidarUsuario } from "@/lib/auth/cache-curto";
 import { podeCriarPessoaComSenha } from "@/lib/auth/criar-pessoa-com-senha";
 import { liberarBloqueioProgressivo } from "@/lib/auth/rate-limit";
 import { requireRole } from "@/lib/auth/require-role";
+import { abrirSenha, CHAVE_DA_SENHA_VISIVEL, cifrarSenha } from "@/lib/auth/senha-visivel";
+import { escreveComoPlatformAdmin } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 import { logger } from "@/lib/logger";
@@ -116,6 +119,7 @@ export async function POST(
   const { data: atualizado, error: senhaErr } = await admin.auth.admin.updateUserById(targetUserId, {
     password: input.password,
     email_confirm: true,
+    app_metadata: { [CHAVE_DA_SENHA_VISIVEL]: cifrarSenha(input.password) },
   });
   invalidarUsuario(targetUserId);
   if (senhaErr || !atualizado?.user) {
@@ -149,4 +153,55 @@ export async function POST(
   });
 
   return ok({ user_id: targetUserId, deve_trocar_senha: input.exigir_troca }, { requestId });
+}
+
+/** A senha definida por quem administra, só para o dono da instalação. */
+export async function GET(
+  _req: NextRequest,
+  ctx: { params: Promise<{ user_id: string }> },
+): Promise<Response> {
+  const requestId = randomUUID();
+  const { user_id: targetUserId } = await ctx.params;
+
+  const authz = await requireRole("admin", { requestId, resource: "team" });
+  if (!authz.ok) return authz.response;
+  const { user: authUser, org: activeOrg } = authz;
+  const t = (texto: string) => traduzir(texto, authUser.idioma);
+
+  if (!escreveComoPlatformAdmin(authUser) || authUser.support) {
+    return fail("forbidden", t("Só o dono da instalação pode ver senhas."), 403, { requestId });
+  }
+  if (!isServiceRoleConfigured()) {
+    return fail("internal_error", t("Serviço indisponível no momento."), 503, { requestId });
+  }
+  const admin = createAdminClient();
+
+  const { data: target, error: targetErr } = await admin
+    .from("user_organizations")
+    .select("id, revoked_at")
+    .eq("organization_id", activeOrg.orgId)
+    .eq("user_id", targetUserId)
+    .maybeSingle();
+  if (targetErr) return fail("internal_error", targetErr.message, 500, { requestId });
+  if (!target || target.revoked_at) {
+    return fail("not_found", t("Membro não encontrado."), 404, { requestId });
+  }
+
+  const { data, error } = await admin.auth.admin.getUserById(targetUserId);
+  if (error || !data?.user) {
+    return fail("internal_error", t("Serviço indisponível no momento."), 503, { requestId });
+  }
+  const password = abrirSenha(data.user.app_metadata?.[CHAVE_DA_SENHA_VISIVEL]);
+
+  await audit({
+    action: "member.password_viewed",
+    actorUserId: authUser.id,
+    organizationId: activeOrg.orgId,
+    resourceType: "membership",
+    resourceId: target.id,
+    requestId,
+    metadata: { target_user_id: targetUserId, havia: password !== null },
+  });
+
+  return ok({ password }, { requestId, headers: { "Cache-Control": "no-store" } });
 }

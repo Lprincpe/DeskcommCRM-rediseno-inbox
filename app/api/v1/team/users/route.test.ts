@@ -153,6 +153,7 @@ describe("POST /api/v1/team/users — criar sem convite (#3876)", () => {
     expect(admin.auth.admin.createUser).toHaveBeenCalledWith({
       email: "novo@empresa.test",
       password: expect.stringMatching(FORMA_DA_SENHA),
+      app_metadata: { senha_visivel: expect.any(String) },
       email_confirm: true,
       user_metadata: { full_name: "Pessoa Nova" },
     });

@@ -11,7 +11,7 @@ import { useTeamMembers, type TeamMember } from "@/hooks/team/useTeamMembers";
 import { useChangeRole } from "@/hooks/team/useChangeRole";
 import { useReactivateMember } from "@/hooks/team/useReactivateMember";
 import { useRevokeMember } from "@/hooks/team/useRevokeMember";
-import { useSetMemberPassword } from "@/hooks/team/useSetMemberPassword";
+import { useSetMemberPassword, useViewMemberPassword } from "@/hooks/team/useSetMemberPassword";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -52,6 +52,8 @@ import { rotuloDoMembro } from "@/lib/users/rotulo-do-atendente";
 interface Props {
   currentUserId: string;
   canManage: boolean;
+  /** Só o dono da instalação (o servidor confere de novo). */
+  canSeePasswords?: boolean;
   /**
    * O menu da EMPRESA (#4864). O diálogo de interface do membro precisa dele
    * para oferecer como tela inicial só as portas que a empresa deixa visíveis:
@@ -60,7 +62,7 @@ interface Props {
   interfaceDaEmpresa?: unknown;
 }
 
-export function TeamMembersClient({ currentUserId, canManage, interfaceDaEmpresa }: Props) {
+export function TeamMembersClient({ currentUserId, canManage, canSeePasswords, interfaceDaEmpresa }: Props) {
   const tagDoIdioma = useTagDeIdioma();
   const t = useT();
   const { data, isLoading, isError } = useTeamMembers();
@@ -71,6 +73,8 @@ export function TeamMembersClient({ currentUserId, canManage, interfaceDaEmpresa
   const [senhaDialog, setSenhaDialog] = useState<TeamMember | null>(null);
   const [senha, setSenha] = useState("");
   const [exigirTroca, setExigirTroca] = useState(false);
+  const verSenha = useViewMemberPassword();
+  const [senhaVista, setSenhaVista] = useState<{ quem: string; senha: string | null } | null>(null);
 
   const [pagina, setPagina] = useState(1);
   const [tamanho, setTamanho] = useState(20);
@@ -265,6 +269,20 @@ export function TeamMembersClient({ currentUserId, canManage, interfaceDaEmpresa
                               {t("Definir senha")}
                             </DropdownMenuItem>
                           )}
+                          {m.revoked_at || !canSeePasswords ? null : (
+                            <DropdownMenuItem
+                              onClick={async () => {
+                                try {
+                                  const res = await verSenha.mutateAsync(m.user_id);
+                                  setSenhaVista({ quem: m.email ?? m.user_id, senha: res.data.password });
+                                } catch {
+                                  /* showApiError already triggered by the hook */
+                                }
+                              }}
+                            >
+                              {t("Ver senha")}
+                            </DropdownMenuItem>
+                          )}
                           {m.revoked_at ? null : (
                             <DropdownMenuItem
                               className="text-destructive focus:text-destructive"
@@ -356,6 +374,24 @@ export function TeamMembersClient({ currentUserId, canManage, interfaceDaEmpresa
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={!!senhaVista} onOpenChange={(o) => !o && setSenhaVista(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("Ver senha")}</DialogTitle>
+            <DialogDescription>
+              {senhaVista?.quem}.{" "}
+              {senhaVista?.senha
+                ? t("Esta é a senha definida por quem administra.")
+                : t("Não há senha guardada: a pessoa criou a própria. Use Definir senha para pôr outra.")}
+            </DialogDescription>
+          </DialogHeader>
+          {senhaVista?.senha ? (
+            <code className="block rounded-md border bg-muted p-3 text-base break-all select-all">
+              {senhaVista.senha}
+            </code>
+          ) : null}
         </DialogContent>
       </Dialog>
       <Dialog open={!!revokeDialog} onOpenChange={(o) => !o && setRevokeDialog(null)}>

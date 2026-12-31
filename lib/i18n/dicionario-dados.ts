@@ -26272,6 +26272,10 @@ export const DICIONARIO: Traducoes = {
   "Não foi possível salvar a senha. Tente outra.": { es: "No se pudo guardar la contraseña. Prueba con otra." },
   "Digite uma senha de pelo menos 12 caracteres e entregue à pessoa. Se ela esquecer, defina outra aqui.": { es: "Escribe una contraseña de al menos 12 caracteres y dásela a la persona. Si la olvida, define otra aquí." },
   "Pedir que crie outra senha ao entrar": { es: "Pedirle que cree otra contraseña al entrar" },
+  "Ver senha": { es: "Ver contraseña" },
+  "Só o dono da instalação pode ver senhas.": { es: "Solo el dueño de la instalación puede ver contraseñas." },
+  "Esta é a senha definida por quem administra.": { es: "Esta es la contraseña que definió quien administra." },
+  "Não há senha guardada: a pessoa criou a própria. Use Definir senha para pôr outra.": { es: "No hay contraseña guardada: la persona creó la suya. Usa Definir contraseña para poner otra." },
 };
 
 /** No servidor não há coluna a baixar: tudo já está em `DICIONARIO`. */

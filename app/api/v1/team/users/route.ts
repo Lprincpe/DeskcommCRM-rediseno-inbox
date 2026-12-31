@@ -48,7 +48,7 @@ import type { NextRequest } from "next/server";
  * ─── A senha em repouso e no log ────────────────────────────────────────────
  *
  * A senha nasce aqui, vai para o GoTrue e para a resposta desta requisição — e
- * só: não é logada, não entra em audit (metadata leva e-mail e papel, nunca a
+ * é guardada cifrada para o dono da instalação (`lib/auth/senha-visivel.ts`): não é logada, não entra em audit (metadata leva e-mail e papel, nunca a
  * senha). A troca no primeiro acesso é o que a tira de circulação.
  */
 import { ok, fail } from "@/lib/api/wrappers";
@@ -58,6 +58,7 @@ import { audit, isServiceRoleConfigured } from "@/lib/audit";
 import { invalidarUsuario } from "@/lib/auth/cache-curto";
 import { gerarSenhaProvisoria, podeCriarPessoaComSenha } from "@/lib/auth/criar-pessoa-com-senha";
 import { requireRole } from "@/lib/auth/require-role";
+import { CHAVE_DA_SENHA_VISIVEL, cifrarSenha } from "@/lib/auth/senha-visivel";
 import {
   lerLimiteDoPlano,
   mensagemDoLimite,
@@ -182,6 +183,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   const { data: criado, error: criaErr } = await admin.auth.admin.createUser({
     email,
     password: senha,
+    app_metadata: { [CHAVE_DA_SENHA_VISIVEL]: cifrarSenha(senha) },
     // Quem prova que a pessoa é quem diz ser é quem administra a empresa. Sem
     // isto a conta nasceria pendente de um e-mail que, por definição, não vai
     // sair — e o login recusaria "e-mail não confirmado".

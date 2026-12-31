@@ -11,6 +11,7 @@ import { logger } from "@/lib/logger";
 import { resetPasswordSchema, type ResetPasswordInput } from "@/lib/auth/schemas";
 import { validarSenhaComContexto } from "@/lib/auth/senha-contextual";
 import { parseAcceptLanguage } from "@/lib/i18n/idiomas";
+import { esquecerSenhaVisivel } from "@/lib/auth/senha-visivel";
 import { audit } from "@/lib/audit";
 import {
   bloqueioProgressivoDeConta,
@@ -129,6 +130,7 @@ export async function updatePassword(
   }
 
   await limparSenhaProvisoria(supabase, user.id, requestId);
+  await esquecerSenhaVisivel(user.id);
 
   // O DESBLOQUEIO (issue #4743, item 1). Este é o caminho real medido no
   // produto: `/login` → "esqueci a senha" → link do e-mail → `/auth/confirm`

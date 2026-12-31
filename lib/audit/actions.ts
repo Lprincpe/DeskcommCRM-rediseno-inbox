@@ -129,6 +129,7 @@ export const AUDIT_ACTIONS = [
   // precisa responder "quem criou esta pessoa, com qual papel, e quando".
   "member.created",
   "member.password_set",
+  "member.password_viewed",
   // A criação acima recusada pelo GoTrue (#3876). Gravado sem organização: o
   // motivo real fica na auditoria do dono da instalação.
   "member.create_refused",
