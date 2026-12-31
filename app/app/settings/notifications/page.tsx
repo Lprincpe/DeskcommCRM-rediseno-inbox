@@ -6,6 +6,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { Card } from "@/components/ui/card";
 import { vapidPronto } from "@/lib/notifications/vapid";
 import { NotificationPrefsClient } from "./_client";
+import { TempoDoAvisoDeMensagem } from "./_tempo-do-aviso";
 import { EsteAparelho } from "./_este-aparelho";
 import { PushProntoNesteEndereco } from "./_push-neste-endereco";
 import { TaskReminderPrefs } from "./_tarefas";
@@ -119,6 +120,8 @@ export default async function NotificationsPage() {
       <ConteudoNaTelaBloqueada />
 
       <NotificationPrefsClient />
+
+      <TempoDoAvisoDeMensagem />
 
       {/* O card PRÓPRIO dos lembretes de tarefa (#2529), e não mais linhas na
           tabela acima: a tabela decide o que a aba ABERTA faz, e este aviso

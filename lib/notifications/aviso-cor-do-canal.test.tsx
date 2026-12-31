@@ -59,6 +59,8 @@ describe("cor do aviso por canal (#4094)", () => {
   });
 
   afterEach(() => {
+    // O aviso sai da tela: a contagem de mensagens sem ver recomeça.
+    (vi.mocked(toast).mock.calls.at(-1)?.[1] as { onAutoClose?: () => void } | undefined)?.onAutoClose?.();
     vi.unstubAllGlobals();
     window.localStorage.clear();
     vi.clearAllMocks();

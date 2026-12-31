@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("sonner", () => ({ toast: vi.fn() }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { custom: vi.fn(), dismiss: vi.fn() }) }));
 vi.mock("./emit", () => ({ emitNotification: vi.fn() }));
 
 import { toast } from "sonner";
@@ -151,21 +151,25 @@ describe("entregarAviso", () => {
 });
 
 describe("onde o aviso de mensagem aparece", () => {
-  function entregarEm(largo: boolean) {
+  function entregarEm(celular: boolean) {
     vi.mocked(toast).mockClear();
+    vi.mocked(toast.custom).mockClear();
     vi.stubGlobal("window", {
       location: { assign: vi.fn(), origin: "https://app.teste" },
       localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
-      matchMedia: () => ({ matches: largo }),
+      matchMedia: () => ({ matches: celular }),
     });
     entregarAviso({ category: "message", kind: "message_inbound", title: "Maria", body: "oi" });
-    const [, opcoes] = vi.mocked(toast).mock.calls.at(-1) as unknown as [string, { position?: string }];
     vi.unstubAllGlobals();
-    return opcoes.position;
   }
 
-  it("no computador sobe; no celular fica onde estava", () => {
-    expect(entregarEm(true)).toBe("top-right");
-    expect(entregarEm(false)).toBeUndefined();
+  it("no computador é o cartão em cima; no celular, só a foto", () => {
+    entregarEm(false);
+    expect(vi.mocked(toast).mock.calls.at(-1)![1]).toMatchObject({ position: "top-right" });
+    expect(toast.custom).not.toHaveBeenCalled();
+
+    entregarEm(true);
+    expect(toast).not.toHaveBeenCalled();
+    expect(toast.custom).toHaveBeenCalledTimes(1);
   });
 });

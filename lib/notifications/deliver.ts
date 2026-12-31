@@ -6,6 +6,7 @@ import { idiomaAtual } from "@/lib/i18n/IdiomaProvider";
 import { aderecosDoAviso } from "@/lib/notifications/marca-do-aviso";
 import { conteudoNaTelaBloqueadaWriteSchema, type ConteudoNaTelaBloqueada } from "@/lib/schemas/settings";
 import { abrirNoApp } from "@/lib/navigation/abrir-no-app";
+import { mostrarAvisoDeMensagem } from "./aviso-de-mensagem";
 import { emitNotification } from "./emit";
 import type { NotifyKind } from "./kinds";
 import { canalLigado, type NotifyCategory } from "./prefs";
@@ -59,7 +60,9 @@ export function entregarAviso(input: EntregarAvisoInput): void {
   const body = traduzir(input.body, idioma);
   const href = input.href;
 
-  if (canalLigado(input.category, "in_app")) {
+  if (canalLigado(input.category, "in_app") && input.category === "message") {
+    mostrarAvisoDeMensagem({ ...input, title, body }, idioma);
+  } else if (canalLigado(input.category, "in_app")) {
     // O aviso já carrega o destino (`href`); sem ação, o toast dizia "nova
     // mensagem" e deixava a pessoa procurando a conversa na mão. Com ação, ele
     // leva direto para lá. Sem destino, não inventa botão: um botão morto é
@@ -83,13 +86,6 @@ export function entregarAviso(input: EntregarAvisoInput): void {
             },
           }
         : undefined,
-      // No escuro o aviso de mensagem sai no azul do sistema (app/globals.css).
-      ...(input.category === "message" ? { className: "aviso-de-mensagem" } : {}),
-      // No computador ele sobe: embaixo cobria o botão Enviar. No celular o topo
-      // inteiro é a barra de navegação, então fica onde sempre esteve.
-      ...(input.category === "message" && window.matchMedia?.("(min-width: 1024px)").matches
-        ? { position: "top-right" as const }
-        : {}),
       ...(aderecosDoAviso(input.canal, input.corPorCanal !== false) ?? {}),
     });
   }
