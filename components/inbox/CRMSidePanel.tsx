@@ -36,6 +36,7 @@ import { toast } from "sonner";
 import type { ConversationWithContact } from "@/hooks/inbox/useConversationsRealtime";
 import { activityLabel, actorLabel, actorShape } from "@/lib/leads/activity-vocabulary";
 import { autorDaIntegracao, type IntegracaoDaAtividade } from "@/lib/leads/integracao-da-atividade";
+import { semaforoDoNegocio, type EstadoDoVencimento } from "@/lib/leads/semaforo-de-vencimento";
 import { soChavesAlteradas } from "@/lib/leads/custom-fields-so-diff";
 import { rotuloDaRecorrencia } from "@/lib/leads/valor-recorrente";
 import { lerCampoDeMoeda, valorDoCampoDeMoeda } from "@/lib/leads/campo-de-moeda";
@@ -506,6 +507,29 @@ function rotuloDeNovoNegocio(leads: LeadRow[] | null, ativoId: string | null, t:
   return `${t("Adicionar")} ${nome.toLocaleLowerCase()}`;
 }
 
+const COR_DO_SEMAFORO: Record<EstadoDoVencimento, string> = {
+  ativo: "bg-success-bg text-success-fg",
+  vence_no_mes: "bg-warning-bg text-warning-fg",
+  vencido: "bg-error-bg text-error-fg",
+};
+
+function SemaforoDeVencimento({ lead }: { lead: LeadRow }) {
+  const t = useT();
+  if (lead.status === "lost") return null;
+  // "en-CA" escreve AAAA-MM-DD no relógio de quem atende.
+  const achado = semaforoDoNegocio(lead.field_defs, lead.custom_fields, new Date().toLocaleDateString("en-CA"));
+  if (!achado) return null;
+  const rotulo =
+    achado.estado === "ativo" ? t("Cliente ativo") : achado.estado === "vencido" ? t("Vencido") : t("Vence este mês");
+  const cor = COR_DO_SEMAFORO[achado.estado];
+  const [ano, mes, dia] = achado.data.split("-");
+  return (
+    <span data-testid={`semaforo-${lead.id}`} className={cn("inline-block rounded px-1.5 py-0.5 text-xs font-medium", cor)}>
+      {rotulo} · {dia}/{mes}/{ano}
+    </span>
+  );
+}
+
 function InboxLeadEditor({
   leads,
   selecionadoId,
@@ -582,6 +606,7 @@ function InboxLeadEditor({
                       </span>
                     )}
                   </div>
+                  <SemaforoDeVencimento lead={l} />
                   <EtiquetasDoNegocio tags={l.tags} />
                 </button>
               </li>
@@ -685,6 +710,7 @@ function NegocioEmDestaque({
   const t = useT();
   return (
     <section data-testid="inbox-negocio-em-destaque" className="space-y-1">
+      <SemaforoDeVencimento lead={lead} />
       <EtapaDoNegocio key={`destaque-etapa-${lead.id}`} lead={lead} onMovido={onMovido} />
       {podeEditarEtapas && (
         <Link

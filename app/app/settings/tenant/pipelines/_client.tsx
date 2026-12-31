@@ -2006,6 +2006,18 @@ function PipelineEditor({
                 <p className="text-xs text-muted-foreground">
                   {t("Preenchida sozinha quando o início ou a duração mudam; dá para corrigir à mão. Os três campos precisam aparecer no mesmo bloco da conversa.")}
                 </p>
+                <label className="flex items-center gap-1 text-xs">
+                  <input
+                    type="checkbox"
+                    checked={f.semaforo_de_vencimento ?? false}
+                    onChange={(ev) => {
+                      const next = [...fields];
+                      next[i] = { ...f, semaforo_de_vencimento: ev.target.checked };
+                      setFields(next);
+                    }}
+                  />
+                  {t("Mostrar semáforo de vencimento")}
+                </label>
               </div>
             )}
             <div className="space-y-1 lg:col-span-4">

@@ -85,6 +85,8 @@ export interface CustomFieldDef {
   ficha_rapida?: boolean;
   /** Data calculada: início + duração em meses (chaves de outros campos). */
   termina_de?: { inicio: string; meses: string };
+  /** Data de vencimento com semáforo na conversa. */
+  semaforo_de_vencimento?: boolean;
 }
 
 interface Props {

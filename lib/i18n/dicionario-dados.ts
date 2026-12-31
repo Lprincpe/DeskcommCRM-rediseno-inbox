@@ -26281,6 +26281,9 @@ export const DICIONARIO: Traducoes = {
   "Começa em": { es: "Empieza en" },
   "Duração em meses": { es: "Duración en meses" },
   "Preenchida sozinha quando o início ou a duração mudam; dá para corrigir à mão. Os três campos precisam aparecer no mesmo bloco da conversa.": { es: "Se llena sola cuando cambian el inicio o la duración; se puede corregir a mano. Los tres campos tienen que aparecer en el mismo bloque del chat." },
+  "Cliente ativo": { es: "Cliente activo" },
+  "Vence este mês": { es: "Vence este mes" },
+  "Mostrar semáforo de vencimento": { es: "Mostrar semáforo de vencimiento" },
 };
 
 /** No servidor não há coluna a baixar: tudo já está em `DICIONARIO`. */
