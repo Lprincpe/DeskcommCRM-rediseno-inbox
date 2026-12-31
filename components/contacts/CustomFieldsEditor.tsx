@@ -12,6 +12,7 @@ import { useEffect, useId, useState } from "react";
  * `tests/unit/campo-condicional-nos-pontos-de-renderizacao.test.ts`.
  */
 import { useActiveOrg } from "@/hooks/auth/AuthProvider";
+import { aplicarDatasDeTermino } from "@/lib/leads/data-de-termino";
 import { exemploDoCampoDeMoeda, lerCampoDeMoeda, semAMoeda, valorDoCampoDeMoeda } from "@/lib/leads/campo-de-moeda";
 import { MOEDA_PADRAO } from "@/lib/money";
 import { Input } from "@/components/ui/input";
@@ -82,6 +83,8 @@ export interface CustomFieldDef {
   multiple?: boolean;
   /** Aparece na "Ficha rápida" do painel da conversa. */
   ficha_rapida?: boolean;
+  /** Data calculada: início + duração em meses (chaves de outros campos). */
+  termina_de?: { inicio: string; meses: string };
 }
 
 interface Props {
@@ -136,7 +139,7 @@ export function CustomFieldsEditor({ fields, value, onChange, mode, disabled, cl
   // O campo de moeda na moeda da organização (`lib/leads/campo-de-moeda.ts`).
   const moedaDoCampo = org?.currency ?? MOEDA_PADRAO;
   function set(key: string, v: unknown) {
-    onChange({ ...value, [key]: v });
+    onChange(aplicarDatasDeTermino(fields, value, { ...value, [key]: v }));
   }
 
   function gravarMoeda(key: string) {

@@ -121,6 +121,7 @@ interface LeadRow {
   created_at?: string | null;
   pipeline_id: string;
   custom_fields: Record<string, unknown> | null;
+  nome_do_negocio?: string | null;
   field_defs: CustomFieldDef[];
   funil_nome: string | null;
   etapa_nome: string | null;
@@ -495,6 +496,14 @@ function EtiquetasDoNegocio({ tags }: { tags: string[] | null | undefined }) {
       ))}
     </div>
   );
+}
+
+/** "Adicionar aluno" quando o funil chama o negócio de outra coisa; senão o texto de sempre. */
+function rotuloDeNovoNegocio(leads: LeadRow[] | null, ativoId: string | null, t: (texto: string) => string): string {
+  const ativo = leads?.find((l) => l.id === ativoId) ?? leads?.[0];
+  const nome = ativo?.nome_do_negocio?.trim();
+  if (!nome || /^(neg[oó]cios?|deals?|leads?)$/i.test(nome)) return t("Novo negócio");
+  return `${t("Adicionar")} ${nome.toLocaleLowerCase()}`;
 }
 
 function InboxLeadEditor({
@@ -1815,7 +1824,7 @@ export function CRMSidePanel({
         onClick={() => setLeadDialogOpen(true)}
       >
         <Users size={12} className="mr-1" weight="regular" aria-hidden />
-        {leadDialogOpen && defaultPipeline.isLoading ? t("Carregando…") : t("Novo negócio")}
+        {leadDialogOpen && defaultPipeline.isLoading ? t("Carregando…") : rotuloDeNovoNegocio(leads, leadAtivoId, t)}
       </Button>
     ),
     "botao-tarefa":

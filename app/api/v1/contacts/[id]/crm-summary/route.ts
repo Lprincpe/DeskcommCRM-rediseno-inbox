@@ -72,7 +72,7 @@ export const dynamic = "force-dynamic";
 // `valor_pelas_vendas`: com venda registrada o valor é derivado e o PATCH de `value_cents`
 // é ignorado — o "Produto do catálogo" do composer (#5812) não oferece atualizar esse negócio.
 const LEAD_COLS =
-  "id, title, status, value_cents, valor_pelas_vendas, recurring_value_cents, recurring_period, recurring_months, currency, updated_at, stage_changed_at, created_at, pipeline_id, stage_id, custom_fields, tags, crm_pipelines!inner(name, settings, is_archived, etapas:crm_stages!crm_stages_pipeline_id_fkey(id, name, position, is_won, is_lost, is_archived)), crm_stages!crm_leads_stage_id_fkey(name)";
+  "id, title, status, value_cents, valor_pelas_vendas, recurring_value_cents, recurring_period, recurring_months, currency, updated_at, stage_changed_at, created_at, pipeline_id, stage_id, custom_fields, tags, crm_pipelines!inner(name, settings, vocabulary, is_archived, etapas:crm_stages!crm_stages_pipeline_id_fkey(id, name, position, is_won, is_lost, is_archived)), crm_stages!crm_leads_stage_id_fkey(name)";
 const ORDER_COLS = "id, external_id, status, total_cents, currency, created_at";
 /** Acompanha o que a timeline mostra — `reason` e `actor_kind` inclusive. */
 /**
@@ -438,6 +438,8 @@ function comCamposDoFunil(row: Record<string, unknown>) {
     ...lead,
     field_defs: camposPorEscopo(camposDoFunil(settings), "negocio"),
     funil_nome: nomeDoEmbed(crm_pipelines),
+    // Como a empresa chama o negócio NESTE funil (vocabulary.deal): o botão do painel usa.
+    nome_do_negocio: (crm_pipelines as { vocabulary?: { deal?: string } | null } | null)?.vocabulary?.deal ?? null,
     etapa_nome: nomeDoEmbed(crm_stages),
     etapas_do_funil: etapasDoEmbed(crm_pipelines),
     // O painel da conversa não tem o quadro em cache; sem isto a janela de perda cairia no padrão do produto.

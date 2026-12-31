@@ -1147,6 +1147,10 @@ function PipelineEditor({
       // digitação: um campo que chegou do settings com `{}` ou com marca
       // desligada sai sem a chave — é o que mantém o funil idêntico ao de antes
       // do #1536 enquanto ninguém marca nada.
+      // Regra de término pela metade não vai ao servidor (ele exige as duas chaves).
+      if (limpo.termina_de && !(limpo.termina_de.inicio && limpo.termina_de.meses)) {
+        delete limpo.termina_de;
+      }
       const { obrigatorio_em: regraBruta, ...semRegra } = limpo;
       const regra = normalizaObrigatorioEm(regraBruta);
       const base = regra ? { ...semRegra, obrigatorio_em: regra } : semRegra;
@@ -1970,6 +1974,41 @@ function PipelineEditor({
                 )}
               </p>
             </div>
+            {f.type === "date" && (
+              <div className="space-y-1 lg:col-span-4">
+                <p className="text-xs font-medium">{t("Calcular esta data")}</p>
+                <div className="flex flex-wrap gap-2">
+                  {(["inicio", "meses"] as const).map((parte) => (
+                    <label key={parte} className="flex items-center gap-1 text-xs">
+                      {parte === "inicio" ? t("Começa em") : t("Duração em meses")}
+                      <select
+                        className="h-8 rounded-md border bg-background px-2 text-xs"
+                        value={f.termina_de?.[parte] ?? ""}
+                        onChange={(ev) => {
+                          const next = [...fields];
+                          const regra = { inicio: "", meses: "", ...f.termina_de, [parte]: ev.target.value };
+                          const { termina_de: _antiga, ...semRegra } = f;
+                          next[i] = regra.inicio || regra.meses ? { ...f, termina_de: regra } : (semRegra as CustomFieldDef);
+                          setFields(next);
+                        }}
+                      >
+                        <option value="">—</option>
+                        {fields
+                          .filter((c) => c.key && c.key !== f.key && (parte === "meses" || c.type === "date"))
+                          .map((c) => (
+                            <option key={c.key} value={c.key}>
+                              {c.label || c.key}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {t("Preenchida sozinha quando o início ou a duração mudam; dá para corrigir à mão. Os três campos precisam aparecer no mesmo bloco da conversa.")}
+                </p>
+              </div>
+            )}
             <div className="space-y-1 lg:col-span-4">
               <label className="flex items-center gap-1 text-xs">
                 <input

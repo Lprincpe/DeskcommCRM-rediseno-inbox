@@ -26277,6 +26277,10 @@ export const DICIONARIO: Traducoes = {
   "Esta é a senha definida por quem administra.": { es: "Esta es la contraseña que definió quien administra." },
   "Não há senha guardada: a pessoa criou a própria. Use Definir senha para pôr outra.": { es: "No hay contraseña guardada: la persona creó la suya. Usa Definir contraseña para poner otra." },
   "Caracteres que faltam:": { es: "Caracteres que faltan:" },
+  "Calcular esta data": { es: "Calcular esta fecha" },
+  "Começa em": { es: "Empieza en" },
+  "Duração em meses": { es: "Duración en meses" },
+  "Preenchida sozinha quando o início ou a duração mudam; dá para corrigir à mão. Os três campos precisam aparecer no mesmo bloco da conversa.": { es: "Se llena sola cuando cambian el inicio o la duración; se puede corregir a mano. Los tres campos tienen que aparecer en el mismo bloque del chat." },
 };
 
 /** No servidor não há coluna a baixar: tudo já está em `DICIONARIO`. */

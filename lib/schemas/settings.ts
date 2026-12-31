@@ -236,6 +236,10 @@ export const customFieldSchema = z.object({
    * `contato`.
    */
   escopo: z.enum(["negocio", "contato"]).optional(),
+  /** Só em campo de data: calculada de início + duração (`lib/leads/data-de-termino.ts`). */
+  termina_de: z
+    .object({ inicio: chaveDeCampoDoFunilSchema, meses: chaveDeCampoDoFunilSchema })
+    .optional(),
   /** Aparece na "Ficha rápida" do painel da conversa. Ausente = não. */
   ficha_rapida: z.boolean().optional(),
   /**
