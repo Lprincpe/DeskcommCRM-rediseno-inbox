@@ -121,6 +121,8 @@ async function avisa(payload: unknown) {
 }
 
 beforeEach(() => {
+  // O aviso anterior sai da tela: a contagem de mensagens sem ver recomeça.
+  (toastFalso.mock.calls.at(-1)?.[1] as { onAutoClose?: () => void } | undefined)?.onAutoClose?.();
   vi.clearAllMocks();
   canal.onChange = null;
   vi.stubGlobal("fetch", fetchFalso);
