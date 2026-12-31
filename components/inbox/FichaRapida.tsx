@@ -9,12 +9,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { CustomFieldsEditor, type CustomFieldDef } from "@/components/contacts/CustomFieldsEditor";
+import { PreencherPelaMensagem } from "@/components/inbox/PreencherPelaMensagem";
 import { Input } from "@/components/ui/input";
 import { useUpdateContact } from "@/hooks/contacts/useUpdateContact";
 import { useT } from "@/hooks/i18n/useT";
 import { useEditLead } from "@/hooks/kanban/useUpdateLead";
 import { apiClient } from "@/lib/api/client";
 import { soChavesAlteradas } from "@/lib/leads/custom-fields-so-diff";
+import { aplicarDatasDeTermino } from "@/lib/leads/data-de-termino";
 
 export interface DadosDoContatoNaFicha {
   name: string | null;
@@ -41,6 +43,8 @@ interface Props {
   onSalvo: () => void;
   /** O bloco recolhido dos demais dados do contato: sem nome e fechado. */
   recolhida?: boolean;
+  /** Com a conversa, a ficha oferece "Preencher a partir da mensagem". */
+  conversationId?: string;
 }
 
 export function FichaRapida({
@@ -54,6 +58,7 @@ export function FichaRapida({
   podeEditar,
   onSalvo,
   recolhida = false,
+  conversationId,
 }: Props) {
   const t = useT();
   const editarContato = useUpdateContact(contactId);
@@ -146,6 +151,35 @@ export function FichaRapida({
     setAnterior(null);
   }
 
+  // A chave de um campo do contato pode repetir a de um do negócio: o prefixo separa.
+  const prefixar = (p: "c" | "n", campos: CustomFieldDef[]) => campos.map((c) => ({ ...c, key: `${p}:${c.key}` }));
+  const camposLegiveis = [
+    { key: "nome", label: t("Nome"), type: "text", aliases: ["nome", "nombre"] },
+    ...prefixar("c", camposDoContato),
+    ...(negocio ? prefixar("n", camposDoNegocio) : []),
+  ];
+  const atuais: Record<string, unknown> = { nome: rascunho.nome };
+  for (const [k, v] of Object.entries(rascunho.contato)) atuais[`c:${k}`] = v;
+  for (const [k, v] of Object.entries(rascunho.negocio)) atuais[`n:${k}`] = v;
+
+  function aceitar(valores: Record<string, string | number>) {
+    setRascunho((r) => {
+      const contato = { ...r.contato };
+      const doNegocio = { ...r.negocio };
+      let novoNome = r.nome;
+      for (const [chave, v] of Object.entries(valores)) {
+        if (chave === "nome") novoNome = String(v);
+        else if (chave.startsWith("c:")) contato[chave.slice(2)] = v;
+        else doNegocio[chave.slice(2)] = v;
+      }
+      return {
+        nome: novoNome,
+        contato: aplicarDatasDeTermino(camposDoContato, r.contato, contato),
+        negocio: aplicarDatasDeTermino(camposDoNegocio, r.negocio, doNegocio),
+      };
+    });
+  }
+
   return (
     <Caixa
       {...(recolhida ? {} : { open: true })}
@@ -156,6 +190,9 @@ export function FichaRapida({
         <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold text-text lg:min-h-8">
           {t("Dados rápidos")}
         </summary>
+      )}
+      {conversationId && podeEditar && (
+        <PreencherPelaMensagem conversationId={conversationId} campos={camposLegiveis} atuais={atuais} onAceitar={aceitar} />
       )}
       <fieldset disabled={!podeEditar} className="min-w-0">
         {!recolhida && (

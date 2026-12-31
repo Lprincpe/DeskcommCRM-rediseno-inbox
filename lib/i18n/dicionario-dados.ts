@@ -26284,6 +26284,9 @@ export const DICIONARIO: Traducoes = {
   "Cliente ativo": { es: "Cliente activo" },
   "Vence este mês": { es: "Vence este mes" },
   "Mostrar semáforo de vencimento": { es: "Mostrar semáforo de vencimiento" },
+  "Preencher a partir da mensagem": { es: "Llenar desde el mensaje" },
+  "Nada novo para preencher nas mensagens do cliente.": { es: "No hay nada nuevo para llenar en los mensajes del cliente." },
+  "Não consegui ler as mensagens.": { es: "No pude leer los mensajes." },
 };
 
 /** No servidor não há coluna a baixar: tudo já está em `DICIONARIO`. */

@@ -1812,6 +1812,7 @@ export function CRMSidePanel({
       ) : temFichaRapida && contactId ? (
         <FichaRapida
           key={`${contactId}:${negocioAtivo?.id ?? ""}`}
+          conversationId={conversation?.id}
           contactId={contactId}
           nome={dadosDaFicha?.name ?? ""}
           camposDoContato={camposDoContatoNaFicha}
