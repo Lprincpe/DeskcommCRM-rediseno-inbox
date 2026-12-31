@@ -1255,6 +1255,8 @@ function CamposDoFunil({
   onSalvo: () => void;
 }) {
   const t = useT();
+  const { user, activeOrg } = useAuth();
+  const ehGerente = (user.is_platform_admin && !user.support) || roleAtLeast(activeOrg?.role, "manager");
   const edit = useEditLead(pipelineId);
   const [customFields, setCustomFields] = useState(valores);
   // A RÉGUA do diff (issue #2132): o valor carregado quando o painel abriu.
@@ -1313,6 +1315,7 @@ function CamposDoFunil({
         onChange={setCustomFields}
         mode="lead"
         leadId={leadId}
+        travadosPorGravado={ehGerente ? undefined : valores}
         className="gap-3 md:grid-cols-1"
       />
       {edit.isPending || anterior ? (
@@ -1813,6 +1816,7 @@ export function CRMSidePanel({
         <FichaRapida
           key={`${contactId}:${negocioAtivo?.id ?? ""}`}
           conversationId={conversation?.id}
+          ehGerente={(user.is_platform_admin && !user.support) || roleAtLeast(activeOrg?.role, "manager")}
           contactId={contactId}
           nome={dadosDaFicha?.name ?? ""}
           camposDoContato={camposDoContatoNaFicha}

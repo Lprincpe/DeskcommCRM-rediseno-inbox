@@ -37,6 +37,7 @@
  * re-conferência é a MESMA função do nascimento (`confereCampoLido`); a
  * correção da pessoa (o campo corrigido na tela) passa pela mesma régua.
  */
+import { roleAtLeast } from "@/lib/auth/types";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -358,6 +359,7 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<Response> {
       { organization_id: orgId, actor: authz.actor, requestId, idioma },
       leadId,
       { custom_fields: { [p.campo]: conferido.valor } },
+      { podeAlterarTravados: roleAtLeast(authz.papelDaSessao, "manager") },
     );
   } catch (err) {
     await supabase

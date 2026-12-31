@@ -1,3 +1,4 @@
+import { roleAtLeast } from "@/lib/auth/types";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
  * PATCH /api/v1/leads/[id] — update lead (handler em ../_handler.ts).
@@ -131,6 +132,8 @@ export async function PATCH(
       },
       leadId,
       input,
+      // Token de API e integração não têm papel de sessão: ficam travados.
+      { podeAlterarTravados: roleAtLeast(authz.papelDaSessao, "manager") },
     );
     return ok(updated, { requestId });
   } catch (err) {

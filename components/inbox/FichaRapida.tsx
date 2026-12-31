@@ -45,6 +45,8 @@ interface Props {
   recolhida?: boolean;
   /** Com a conversa, a ficha oferece "Preencher a partir da mensagem". */
   conversationId?: string;
+  /** Falso bloqueia os campos `so_gerente_altera` já preenchidos (quem barra é o servidor). */
+  ehGerente?: boolean;
 }
 
 export function FichaRapida({
@@ -59,6 +61,7 @@ export function FichaRapida({
   onSalvo,
   recolhida = false,
   conversationId,
+  ehGerente = true,
 }: Props) {
   const t = useT();
   const editarContato = useUpdateContact(contactId);
@@ -222,6 +225,7 @@ export function FichaRapida({
             onChange={(valores) => setRascunho((r) => ({ ...r, negocio: valores }))}
             mode="lead"
             leadId={negocio.id}
+            travadosPorGravado={ehGerente ? undefined : gravado.negocio}
             disabled={!podeEditar}
             className="campos gap-0 md:grid-cols-1"
           />

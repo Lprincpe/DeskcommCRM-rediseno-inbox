@@ -1973,6 +1973,18 @@ function PipelineEditor({
                 )}
               </p>
             </div>
+            <label className="flex items-center gap-1 text-xs lg:col-span-4">
+              <input
+                type="checkbox"
+                checked={f.so_gerente_altera ?? false}
+                onChange={(ev) => {
+                  const next = [...fields];
+                  next[i] = { ...f, so_gerente_altera: ev.target.checked };
+                  setFields(next);
+                }}
+              />
+              {t("Depois de preenchido, só o gerente altera")}
+            </label>
             {f.type === "date" && (
               <div className="space-y-1 lg:col-span-4">
                 <p className="text-xs font-medium">{t("Calcular esta data")}</p>

@@ -242,6 +242,8 @@ export const customFieldSchema = z.object({
     .optional(),
   /** Só em campo de data: pinta o negócio na conversa (`lib/leads/semaforo-de-vencimento.ts`). */
   semaforo_de_vencimento: z.boolean().optional(),
+  /** Depois de preenchido, só gerente para cima altera (`lib/leads/campos-travados.ts`). */
+  so_gerente_altera: z.boolean().optional(),
   /** Aparece na "Ficha rápida" do painel da conversa. Ausente = não. */
   ficha_rapida: z.boolean().optional(),
   /**

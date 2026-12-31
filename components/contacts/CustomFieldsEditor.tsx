@@ -12,6 +12,7 @@ import { useEffect, useId, useState } from "react";
  * `tests/unit/campo-condicional-nos-pontos-de-renderizacao.test.ts`.
  */
 import { useActiveOrg } from "@/hooks/auth/AuthProvider";
+import { temValor } from "@/lib/leads/campos-travados";
 import { aplicarDatasDeTermino } from "@/lib/leads/data-de-termino";
 import { exemploDoCampoDeMoeda, lerCampoDeMoeda, semAMoeda, valorDoCampoDeMoeda } from "@/lib/leads/campo-de-moeda";
 import { MOEDA_PADRAO } from "@/lib/money";
@@ -87,6 +88,8 @@ export interface CustomFieldDef {
   termina_de?: { inicio: string; meses: string };
   /** Data de vencimento com semáforo na conversa. */
   semaforo_de_vencimento?: boolean;
+  /** Depois de preenchido, só gerente para cima altera. */
+  so_gerente_altera?: boolean;
 }
 
 interface Props {
@@ -97,9 +100,11 @@ interface Props {
   disabled?: boolean;
   className?: string;
   leadId?: string;
+  /** Valores já gravados: os campos `so_gerente_altera` preenchidos ali ficam bloqueados. */
+  travadosPorGravado?: Record<string, unknown>;
 }
 
-export function CustomFieldsEditor({ fields, value, onChange, mode, disabled, className, leadId }: Props) {
+export function CustomFieldsEditor({ fields, value, onChange, mode, disabled: desativado, className, leadId, travadosPorGravado }: Props) {
   const t = useT();
   const [rascunhosDeMoeda, setRascunhosDeMoeda] = useState<Record<string, string>>({});
   // O rascunho do `searchable_select`: enquanto a pessoa digita, o input mostra
@@ -172,6 +177,7 @@ export function CustomFieldsEditor({ fields, value, onChange, mode, disabled, cl
       {visiveis.map((f) => {
         const v = value[f.key];
         const id = `cf-${f.key}`;
+        const disabled = desativado || (f.so_gerente_altera === true && temValor(travadosPorGravado?.[f.key]));
 
         // ── O PADRÃO DO CAMPO (#2730) ──────────────────────────────────────
         //

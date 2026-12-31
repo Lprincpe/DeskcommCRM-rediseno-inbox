@@ -53,6 +53,7 @@ import {
   settingsDoFunil,
   validaCamposExigidos,
 } from "@/lib/leads/campos-exigidos";
+import { camposTravadosAlterados } from "@/lib/leads/campos-travados";
 import { ORIGEM_DA_PLANILHA } from "@/lib/leads/planilha";
 import { registraFalhaDeAtividade } from "@/lib/leads/activity-write-failure";
 import { moedaDaOrganizacao } from "@/lib/catalogo/moeda-da-org";
@@ -1120,7 +1121,7 @@ export async function updateLeadHandler(
   ctx: HandlerCtx,
   leadId: string,
   input: UpdateLeadInput,
-  opcoes: { manterForaDaLista?: boolean } = {},
+  opcoes: { manterForaDaLista?: boolean; podeAlterarTravados?: boolean } = {},
 ): Promise<Record<string, unknown>> {
   // `*` e nao lista explicita DE PROPOSITO: `camposAlterados` compara o patch
   // contra isto, e uma lista fixa faria todo campo NOVO do patch cair contra
@@ -1183,6 +1184,28 @@ export async function updateLeadHandler(
       const { mudados } = canonizaOpcoesDoFunil(settingsDaEdicao, alterados, ctx, opcoes);
       if (Object.keys(mudados).length > 0) {
         input = { ...input, custom_fields: { ...input.custom_fields, ...mudados } };
+      }
+      const travados = opcoes.podeAlterarTravados
+        ? []
+        : camposTravadosAlterados(
+            settingsDaEdicao,
+            camposQueMudaram(input.custom_fields, (existing as { custom_fields?: unknown }).custom_fields),
+            (existing as { custom_fields?: unknown }).custom_fields,
+          );
+      if (travados.length > 0) {
+        // Captação não falha por isto: o valor gravado fica e o resto entra.
+        if (!opcoes.manterForaDaLista) {
+          throw new ApiError(
+            403,
+            "forbidden_role",
+            undefined,
+            ctx.requestId,
+            `${traduzir("Só um gerente pode alterar depois de preenchido:", ctx.idioma ?? "pt-BR")} ${travados.map((c) => c.label).join(", ")}`,
+          );
+        }
+        const resto = { ...input.custom_fields };
+        for (const c of travados) delete resto[c.key];
+        input = { ...input, custom_fields: resto };
       }
       const recusas = recusasDePadrao(
         defsDoPadraoDoFunil(settingsDaEdicao, "negocio"),
