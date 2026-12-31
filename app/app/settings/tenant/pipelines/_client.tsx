@@ -1148,10 +1148,9 @@ function PipelineEditor({
       // desligada sai sem a chave — é o que mantém o funil idêntico ao de antes
       // do #1536 enquanto ninguém marca nada.
       // Regra de término pela metade não vai ao servidor (ele exige as duas chaves).
-      if (limpo.termina_de && !(limpo.termina_de.inicio && limpo.termina_de.meses)) {
-        delete limpo.termina_de;
-      }
-      const { obrigatorio_em: regraBruta, ...semRegra } = limpo;
+      const { termina_de: termino, ...semTermino } = limpo;
+      const completo = termino?.inicio && termino.meses ? limpo : (semTermino as CustomFieldDef);
+      const { obrigatorio_em: regraBruta, ...semRegra } = completo;
       const regra = normalizaObrigatorioEm(regraBruta);
       const base = regra ? { ...semRegra, obrigatorio_em: regra } : semRegra;
       // A condição de exibição passa pela MESMA régua (#2728): meio montada é
