@@ -33,6 +33,7 @@ import { fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { registrarAtribuicaoDoModulo } from "@/lib/audit/atribuicao-do-modulo";
 import { autorizarModulo, MENSAGEM_DA_RECUSA_DO_MODULO } from "@/lib/auth/modulo-autorizado";
+import { roleAtLeast } from "@/lib/auth/types";
 import { requireRole } from "@/lib/auth/require-role";
 import type { Role } from "@/lib/auth/types";
 import type { Idioma } from "@/lib/i18n/idiomas";
@@ -154,6 +155,8 @@ export type AuthDual =
        * no ator ela mesma (`close`, `reactivate-bot` — regra do #3436).
        */
       papelDaSessao?: Role;
+      /** Só sessão: gerente para cima, ou o dono da plataforma fora de suporte. */
+      mandaComoGerente?: boolean;
     }
   | { ok: false; response: Response };
 
@@ -332,6 +335,8 @@ export async function resolveAuthDual(
     idioma: authz.user.idioma,
     via: "session",
     papelDaSessao: authz.org.role,
+    mandaComoGerente:
+      (authz.user.is_platform_admin && !authz.user.support) || roleAtLeast(authz.org.role, "manager"),
   };
 }
 

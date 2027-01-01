@@ -1,4 +1,3 @@
-import { roleAtLeast } from "@/lib/auth/types";
 import { camposTravadosAlterados } from "@/lib/leads/campos-travados";
 import { camposQueMudaram } from "@/lib/leads/padrao-do-campo";
 import { requireSupportWrite } from "@/lib/impersonate/support";
@@ -166,7 +165,7 @@ export async function POST(
   // escrita traz, não sobre a entrada em si.
   const mesmaEtapa = input.stage_id === lead.stage_id;
 
-  if (input.custom_fields && !roleAtLeast(authz.papelDaSessao, "manager")) {
+  if (input.custom_fields && !authz.mandaComoGerente) {
     const gravados = (lead as { custom_fields?: unknown }).custom_fields;
     const travados = camposTravadosAlterados(settings, camposQueMudaram(input.custom_fields, gravados), gravados);
     if (travados.length > 0) {
