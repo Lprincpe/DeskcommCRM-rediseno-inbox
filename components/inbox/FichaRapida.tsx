@@ -43,6 +43,8 @@ interface Props {
   onSalvo: () => void;
   /** O bloco recolhido dos demais dados do contato: sem nome e fechado. */
   recolhida?: boolean;
+  /** Nome do funil, quando o negócio da ficha não é o que está em foco. */
+  deOndeVem?: string | null;
   /** Com a conversa, a ficha oferece "Preencher a partir da mensagem". */
   conversationId?: string;
   /** Falso bloqueia os campos `so_gerente_altera` já preenchidos (quem barra é o servidor). */
@@ -62,6 +64,7 @@ export function FichaRapida({
   recolhida = false,
   conversationId,
   ehGerente = true,
+  deOndeVem,
 }: Props) {
   const t = useT();
   const editarContato = useUpdateContact(contactId);
@@ -192,6 +195,7 @@ export function FichaRapida({
       {!recolhida && (
         <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold text-text lg:min-h-8">
           {t("Dados rápidos")}
+          {deOndeVem ? <span className="ml-1 font-normal text-muted-foreground">· {deOndeVem}</span> : null}
         </summary>
       )}
       {conversationId && podeEditar && (

@@ -1765,9 +1765,16 @@ export function CRMSidePanel({
     summaryContactId === contactId && !contact?.is_anonymized
       ? (dadosDaFicha?.campos ?? []).filter((d) => d.ficha_rapida)
       : [];
+  // O negócio em foco pode ser de um funil sem campo nenhum (cliente antigo ou
+  // importado): a ficha procura então outro negócio do contato que tenha.
+  const temCampoNaFicha = (l: LeadRow) => (l.field_defs ?? []).some((d) => d.ficha_rapida);
+  const negocioDaFicha =
+    negocioAtivo && !temCampoNaFicha(negocioAtivo)
+      ? ((leads ?? []).find((l) => l.status !== "lost" && temCampoNaFicha(l)) ?? negocioAtivo)
+      : negocioAtivo;
   const camposDoNegocioNaFicha =
     summaryContactId === contactId && !contact?.is_anonymized
-      ? (negocioAtivo?.field_defs ?? []).filter((d) => d.ficha_rapida)
+      ? (negocioDaFicha?.field_defs ?? []).filter((d) => d.ficha_rapida)
       : [];
   const temFichaRapida =
     modulos.some((m) => m.id === "ficha-rapida" && m.visivel) &&
@@ -1814,24 +1821,26 @@ export function CRMSidePanel({
         <div className="h-40 w-full shrink-0" aria-busy="true" data-testid="ficha-rapida-carregando" />
       ) : temFichaRapida && contactId ? (
         <FichaRapida
-          key={`${contactId}:${negocioAtivo?.id ?? ""}`}
+          key={`${contactId}:${negocioDaFicha?.id ?? ""}`}
           conversationId={conversation?.id}
           ehGerente={(user.is_platform_admin && !user.support) || roleAtLeast(activeOrg?.role, "manager")}
           contactId={contactId}
+          // Dado de outro negócio que não o em foco: a ficha diz de qual funil é.
+          deOndeVem={negocioDaFicha?.id === negocioAtivo?.id ? null : negocioDaFicha?.funil_nome}
           nome={dadosDaFicha?.name ?? ""}
           camposDoContato={camposDoContatoNaFicha}
           valoresDoContato={dadosDaFicha?.custom_fields ?? {}}
-          negocio={negocioAtivo}
+          negocio={negocioDaFicha}
           camposDoNegocio={camposDoNegocioNaFicha}
           podeEditar={podeEditarValor && !readonly}
           onSalvo={recarregar}
           valor={
-            negocioAtivo ? (
+            negocioDaFicha ? (
               <ValorDoNegocio
-                key={`ficha-valor-${negocioAtivo.id}`}
-                lead={negocioAtivo}
+                key={`ficha-valor-${negocioDaFicha.id}`}
+                lead={negocioDaFicha}
                 // Negócio sem valor não tem moeda de verdade: vale a da empresa.
-                moeda={(negocioAtivo.value_cents ? negocioAtivo.currency : null) ?? activeOrg?.currency ?? MOEDA_PADRAO}
+                moeda={(negocioDaFicha.value_cents ? negocioDaFicha.currency : null) ?? activeOrg?.currency ?? MOEDA_PADRAO}
                 podeEditar={podeEditarValor && !readonly}
                 onSalvo={recarregar}
               />
@@ -2203,7 +2212,7 @@ export function CRMSidePanel({
             podeEditarValor={podeEditarValor && !readonly}
             moedaDaOrg={activeOrg?.currency ?? MOEDA_PADRAO}
             onTrocouDeNegocio={aoTrocarDeNegocio}
-            naFichaRapida={temFichaRapida}
+            naFichaRapida={temFichaRapida && negocioDaFicha?.id === negocioAtivoId}
           /></fieldset>
           </>
         ) : erro ? (
