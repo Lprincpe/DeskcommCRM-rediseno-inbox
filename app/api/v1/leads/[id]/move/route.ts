@@ -171,7 +171,7 @@ export async function POST(
     if (travados.length > 0) {
       return fail(
         "forbidden_role",
-        `${t("Só um gerente pode alterar depois de preenchido:")} ${travados.map((c) => c.label).join(", ")}`,
+        `${t("Precisa de um gerente para gravar:")} ${travados.map((c) => c.label).join(", ")}`,
         403,
         { requestId },
       );

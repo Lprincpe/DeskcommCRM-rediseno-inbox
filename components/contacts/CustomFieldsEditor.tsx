@@ -90,6 +90,8 @@ export interface CustomFieldDef {
   semaforo_de_vencimento?: boolean;
   /** Depois de preenchido, só gerente para cima altera. */
   so_gerente_altera?: boolean;
+  /** Teto de um campo de número para quem não é gerente. */
+  maximo_sem_gerente?: number;
 }
 
 interface Props {

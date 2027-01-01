@@ -1987,6 +1987,25 @@ function PipelineEditor({
                 {t("Depois de preenchido, só o gerente altera")}
               </label>
             )}
+            {f.type === "number" && (
+              <label className="flex items-center gap-2 text-xs lg:col-span-4">
+                {t("Máximo sem gerente")}
+                <input
+                  type="number"
+                  min={0}
+                  className="h-8 w-28 rounded-md border bg-background px-2 text-xs"
+                  value={f.maximo_sem_gerente ?? ""}
+                  onChange={(ev) => {
+                    const next = [...fields];
+                    const { maximo_sem_gerente: _antigo, ...semTeto } = f;
+                    const n = Number(ev.target.value);
+                    next[i] =
+                      ev.target.value !== "" && n >= 0 ? { ...f, maximo_sem_gerente: n } : (semTeto as CustomFieldDef);
+                    setFields(next);
+                  }}
+                />
+              </label>
+            )}
             {f.type === "date" && (
               <div className="space-y-1 lg:col-span-4">
                 <p className="text-xs font-medium">{t("Calcular esta data")}</p>

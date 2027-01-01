@@ -244,6 +244,8 @@ export const customFieldSchema = z.object({
   semaforo_de_vencimento: z.boolean().optional(),
   /** Depois de preenchido, só gerente para cima altera (`lib/leads/campos-travados.ts`). */
   so_gerente_altera: z.boolean().optional(),
+  /** Só em campo de número: acima deste valor, só gerente grava (desconto). */
+  maximo_sem_gerente: z.number().min(0).optional(),
   /** Aparece na "Ficha rápida" do painel da conversa. Ausente = não. */
   ficha_rapida: z.boolean().optional(),
   /**

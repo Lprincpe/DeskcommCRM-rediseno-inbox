@@ -1200,7 +1200,7 @@ export async function updateLeadHandler(
             "forbidden_role",
             undefined,
             ctx.requestId,
-            `${traduzir("Só um gerente pode alterar depois de preenchido:", ctx.idioma ?? "pt-BR")} ${travados.map((c) => c.label).join(", ")}`,
+            `${traduzir("Precisa de um gerente para gravar:", ctx.idioma ?? "pt-BR")} ${travados.map((c) => c.label).join(", ")}`,
           );
         }
         const resto = { ...input.custom_fields };

@@ -26287,9 +26287,10 @@ export const DICIONARIO: Traducoes = {
   "Preencher a partir da mensagem": { es: "Llenar desde el mensaje" },
   "Nada novo para preencher nas mensagens do cliente.": { es: "No hay nada nuevo para llenar en los mensajes del cliente." },
   "Não consegui ler as mensagens.": { es: "No pude leer los mensajes." },
-  "Só um gerente pode alterar depois de preenchido:": { es: "Solo un gerente puede cambiar después de llenado:" },
+  "Precisa de um gerente para gravar:": { es: "Necesita un gerente para guardar:" },
   "Depois de preenchido, só o gerente altera": { es: "Después de llenado, solo el gerente lo cambia" },
   "Sem responder": { es: "Sin responder" },
+  "Máximo sem gerente": { es: "Máximo sin gerente" },
 };
 
 /** No servidor não há coluna a baixar: tudo já está em `DICIONARIO`. */

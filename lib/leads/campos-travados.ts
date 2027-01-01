@@ -6,11 +6,19 @@ interface CampoTravavel {
   key: string;
   label: string;
   so_gerente_altera?: boolean;
+  type?: string;
+  maximo_sem_gerente?: number;
 }
+
+const acimaDoTeto = (c: CampoTravavel, v: unknown) =>
+  c.type === "number" && typeof c.maximo_sem_gerente === "number" && Number(v) > c.maximo_sem_gerente;
 
 export const temValor = (v: unknown) => v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && v.length === 0);
 
-/** `alterados` é só o que mudou; devolve os que já tinham valor e são travados. */
+/**
+ * `alterados` é só o que mudou. Devolve o que precisa de gerente: campo travado
+ * que já tinha valor, ou número acima do teto do campo.
+ */
 export function camposTravadosAlterados(
   settings: unknown,
   alterados: Record<string, unknown>,
@@ -20,6 +28,10 @@ export function camposTravadosAlterados(
   if (!Array.isArray(campos)) return [];
   const antes = (gravados ?? {}) as Record<string, unknown>;
   return campos
-    .filter((c) => c?.so_gerente_altera === true && c.key in alterados && temValor(antes[c.key]))
+    .filter(
+      (c) =>
+        c?.key in alterados &&
+        ((c.so_gerente_altera === true && temValor(antes[c.key])) || acimaDoTeto(c, alterados[c.key])),
+    )
     .map((c) => ({ key: c.key, label: c.label }));
 }
