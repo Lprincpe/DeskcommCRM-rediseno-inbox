@@ -633,6 +633,8 @@ export const listConversationsQuerySchema = z.object({
    * cobrá-lo sozinho — a cerca deriva as chaves deste schema.
    */
   unread: z.coerce.boolean().optional(),
+  /** Só as em que o cliente falou por último, lidas ou não. */
+  sem_resposta: z.coerce.boolean().optional(),
   /**
    * O termo de busca. A régua inteira vive em `lib/inbox/termo-de-busca.ts`, e a
    * tela lê a MESMA — repetir aqui faria os dois divergirem, e a divergência

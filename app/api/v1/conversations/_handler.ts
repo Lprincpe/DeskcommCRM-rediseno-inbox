@@ -176,6 +176,30 @@ export interface ListConversationsResult {
   has_more: boolean;
 }
 
+/** Teto que cabe na URL do PostgREST; ficam as de mensagem mais recente. */
+const TETO_SEM_RESPOSTA = 200;
+
+async function idsSemResposta(supabase: SB, organizationId: string, requestId: string): Promise<string[]> {
+  const ids: string[] = [];
+  for (let de = 0; ids.length < TETO_SEM_RESPOSTA; de += 1000) {
+    const { data, error } = await supabase
+      .from("conversations")
+      .select("id, last_inbound_at, last_outbound_at")
+      .eq("organization_id", organizationId)
+      .eq("is_group", false)
+      .not("status", "in", "(resolved,closed,archived)")
+      .not("last_inbound_at", "is", null)
+      .order("last_inbound_at", { ascending: false })
+      .range(de, de + 999);
+    if (error) throw new ApiError(500, "internal_error", undefined, requestId, error.message);
+    for (const c of data ?? []) {
+      if (!c.last_outbound_at || Date.parse(c.last_inbound_at) > Date.parse(c.last_outbound_at)) ids.push(c.id);
+    }
+    if ((data ?? []).length < 1000) break;
+  }
+  return ids.slice(0, TETO_SEM_RESPOSTA);
+}
+
 export async function listConversationsHandler(
   supabase: SB,
   ctx: HandlerCtx,
@@ -349,6 +373,10 @@ export async function listConversationsHandler(
   // Este handler usa o admin client, que passa por cima da RLS: esse filtro é a Única
   // barreira. Consulta nova só para os não lidos nasceria sem barreira nenhuma.
   if (q.unread) query = query.gt("unread_count_for_assignee", 0);
+
+  // "Sem resposta" compara duas colunas, o que o PostgREST não faz: os ids saem
+  // de uma leitura à parte (mesma organização) e entram na consulta paginada.
+  if (q.sem_resposta) query = query.in("id", await idsSemResposta(supabase, ctx.organization_id, ctx.requestId));
 
   if (q.assigned_to === "me") {
     if (ctx.actor.type !== "user") {

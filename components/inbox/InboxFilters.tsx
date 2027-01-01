@@ -115,6 +115,8 @@ export interface InboxFiltersValue {
   tab: InboxTab;
   search: string;
   onlyUnread: boolean;
+  /** O cliente falou por último, tenha a conversa sido aberta ou não. */
+  onlyUnanswered?: boolean;
   channel_session_id?: string;
   /**
    * A etiqueta escolhida, ou VÁRIAS (#1274).
@@ -181,6 +183,7 @@ export function contarFiltrosAtivos(value: InboxFiltersValue): number {
   const etiquetas = Array.isArray(value.tag) ? value.tag.length : value.tag ? 1 : 0;
   return [
     value.onlyUnread,
+    value.onlyUnanswered,
     value.onlyGroups,
     value.channel_session_id != null,
     value.sector_id != null,
@@ -1157,6 +1160,20 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
             >
               {t("Não lidos")}
             </button>
+            <button
+              type="button"
+              aria-pressed={value.onlyUnanswered ?? false}
+              onClick={() => onChange({ ...value, onlyUnanswered: !value.onlyUnanswered })}
+              className={cn(
+                "h-9 shrink-0 rounded-full border px-3 text-xs font-medium transition-colors md:pointer-fine:h-8",
+                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                value.onlyUnanswered
+                  ? "border-accent bg-accent text-accent-foreground"
+                  : "border-border bg-transparent text-text-muted hover:bg-surface-elevated",
+              )}
+            >
+              {t("Sem responder")}
+            </button>
             {/* MESMO PADRÃO do botão acima: filtro auxiliar pressionável, na
                 mesma linha. "Grupos" manda `is_group=true` na listagem — sem ele
                 a aba mostra tudo, individual e grupo misturados, como hoje. */}
@@ -1188,6 +1205,11 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                   {t("Não lidos")} <X size={11} aria-hidden />
                 </button>
               )}
+              {value.onlyUnanswered && (
+                <button type="button" className={CHIP_LIGADO} aria-label={`${t("Remover")} ${t("Sem responder")}`} onClick={() => onChange({ ...value, onlyUnanswered: false })}>
+                  {t("Sem responder")} <X size={11} aria-hidden />
+                </button>
+              )}
               {value.onlyGroups && (
                 <button type="button" className={CHIP_LIGADO} aria-label={`${t("Remover")} ${t("Grupos")}`} onClick={() => onChange({ ...value, onlyGroups: false })}>
                   {t("Grupos")} <X size={11} aria-hidden />
@@ -1197,7 +1219,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                 type="button"
                 className="h-7 px-1 text-xs text-text-muted underline"
                 onClick={() =>
-                  onChange({ ...value, onlyUnread: false, onlyGroups: false, tag: undefined, tagMode: undefined, assigned_to: undefined, channel_session_id: undefined, sector_id: undefined })
+                  onChange({ ...value, onlyUnread: false, onlyUnanswered: false, onlyGroups: false, tag: undefined, tagMode: undefined, assigned_to: undefined, channel_session_id: undefined, sector_id: undefined })
                 }
               >
                 {t("Limpar filtros")}
@@ -1235,6 +1257,20 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
                 )}
               >
                 {t("Não lidos")}
+              </button>
+              <button
+                type="button"
+                aria-pressed={value.onlyUnanswered ?? false}
+                onClick={() => onChange({ ...value, onlyUnanswered: !value.onlyUnanswered })}
+                className={cn(
+                  "h-9 flex-1 rounded-full border px-3 text-xs font-medium transition-colors",
+                  "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  value.onlyUnanswered
+                    ? "border-accent bg-accent text-accent-foreground"
+                    : "border-border bg-transparent text-text-muted hover:bg-surface-elevated",
+                )}
+              >
+                {t("Sem responder")}
               </button>
               <button
                 type="button"

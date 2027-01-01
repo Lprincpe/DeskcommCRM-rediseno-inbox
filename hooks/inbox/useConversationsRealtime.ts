@@ -124,6 +124,7 @@ export interface ConversationsFilters {
    * a coluna `unread_count_for_assignee` já existe.
    */
   unread?: boolean;
+  sem_resposta?: boolean;
   channel_session_id?: string;
   /**
    * A FILA (#3876): só as conversas classificadas neste setor. O `set` da
@@ -188,6 +189,7 @@ async function lerPaginaDaLista(
   if (filters.search) qs.set("search", filters.search);
   if (filters.search && filters.busca_em) qs.set("busca_em", filters.busca_em);
   if (filters.unread) qs.set("unread", "true");
+  if (filters.sem_resposta) qs.set("sem_resposta", "true");
   if (filters.channel_session_id) qs.set("channel_session_id", filters.channel_session_id);
   // A FILA (#3876) — ver o comentário do campo em `ConversationsFilters`.
   if (filters.sector_id) qs.set("sector_id", filters.sector_id);

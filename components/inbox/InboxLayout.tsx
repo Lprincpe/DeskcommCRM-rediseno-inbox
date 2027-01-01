@@ -431,7 +431,7 @@ function InboxNoEscopo({
     tab,
     ...aux,
     // Uma troca de organização não leva o número anterior nem à consulta.
-    ...(orgDosFiltros !== orgId ? { channel_session_id: undefined, onlyUnread: false } : {}),
+    ...(orgDosFiltros !== orgId ? { channel_session_id: undefined, onlyUnread: false, onlyUnanswered: false } : {}),
   };
   const setFilterValue = useCallback(
     (next: InboxFiltersValue) => {
@@ -606,6 +606,7 @@ function InboxNoEscopo({
       tag: filterValue.tag,
       tagMode: filterValue.tagMode,
       unread: filterValue.onlyUnread || undefined,
+      sem_resposta: filterValue.onlyUnanswered || undefined,
       is_group: filterValue.onlyGroups || undefined,
       ...(filterValue.tab === "unassigned" ? { ordem_fila: ordemDaFila } : {}),
     }),
@@ -620,6 +621,7 @@ function InboxNoEscopo({
       filterValue.tag,
       filterValue.tagMode,
       filterValue.onlyUnread,
+      filterValue.onlyUnanswered,
       filterValue.onlyGroups,
     ],
   );

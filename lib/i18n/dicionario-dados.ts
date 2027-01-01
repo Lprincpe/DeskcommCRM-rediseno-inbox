@@ -26289,6 +26289,7 @@ export const DICIONARIO: Traducoes = {
   "Não consegui ler as mensagens.": { es: "No pude leer los mensajes." },
   "Só um gerente pode alterar depois de preenchido:": { es: "Solo un gerente puede cambiar después de llenado:" },
   "Depois de preenchido, só o gerente altera": { es: "Después de llenado, solo el gerente lo cambia" },
+  "Sem responder": { es: "Sin responder" },
 };
 
 /** No servidor não há coluna a baixar: tudo já está em `DICIONARIO`. */
