@@ -189,7 +189,7 @@ async function idsSemResposta(supabase: SB, organizationId: string, requestId: s
       .eq("is_group", false)
       .not("status", "in", "(resolved,closed,archived)")
       .not("last_inbound_at", "is", null)
-      .order("last_inbound_at", { ascending: false })
+      .order("last_message_at", { ascending: false })
       .range(de, de + 999);
     if (error) throw new ApiError(500, "internal_error", undefined, requestId, error.message);
     for (const c of data ?? []) {
