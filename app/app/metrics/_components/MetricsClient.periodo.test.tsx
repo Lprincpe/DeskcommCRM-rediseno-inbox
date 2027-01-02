@@ -135,3 +135,18 @@ it("mantém os painéis e consulta o padrão das outras rotas quando a leitura p
   expect(screen.getByRole("button", { name: "Aplicar" })).toBeEnabled();
   expect(screen.getByRole("button", { name: "Exportar vendas" })).toBeDisabled();
 });
+
+it("com o período vindo do servidor, os cinco pedidos saem juntos, sem esperar o de atendentes", async () => {
+  vi.mocked(apiClient.get).mockImplementation(() => new Promise(() => {}) as never);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <MetricsClient canCompare currentUserId="atendente" funis={[]} fuso="America/Sao_Paulo" janelaInicial={PRIMEIRA_JANELA} />
+    </QueryClientProvider>,
+  );
+  await waitFor(() => {
+    for (const rota of ["attendants", ...ROTAS_EXTRAS]) {
+      expect(recortePedido(rota, PRIMEIRA_JANELA), rota).toBe(true);
+    }
+  });
+});

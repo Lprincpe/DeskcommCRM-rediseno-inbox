@@ -65,21 +65,29 @@ interface Props {
    * lista por ali levaria 403 e ficaria sem o seletor.
    */
   funis: FunilDaSerie[];
+  /** Os últimos 30 dias, calculados no servidor: sem isto os painéis esperam a primeira resposta. */
+  janelaInicial?: JanelaIso;
 }
 
-export function MetricsClient({ canCompare, currentUserId, fuso, funis }: Props) {
+const ultimos30Dias = (): JanelaIso => {
+  const agora = Date.now();
+  return { from: new Date(agora - 30 * 24 * 60 * 60 * 1000).toISOString(), to: new Date(agora).toISOString() };
+};
+
+export function MetricsClient({ canCompare, currentUserId, fuso, funis, janelaInicial }: Props) {
   const t = useT();
   const [owner, setOwner] = useState<string>(ALL);
   const selectedOwner = owner === ALL ? null : owner;
   const [periodo, setPeriodo] = useState<{ dias: DiasDoPeriodo; janela: JanelaIso } | null>(null);
   const [reinicio, setReinicio] = useState(0);
+  const [padrao, setPadrao] = useState<JanelaIso | null>(janelaInicial ?? null);
   const { data, isLoading, isError, isFetching, refetch } =
-    useAttendantMetrics(selectedOwner, periodo?.janela ?? null, reinicio);
+    useAttendantMetrics(selectedOwner, periodo?.janela ?? padrao, reinicio);
   const metrics = isError ? undefined : data?.data;
   // Sem datas escolhidas, o relógio do servidor define os últimos 30 dias.
   // Se a leitura por atendente falhar, as outras rotas ainda podem consultar
   // seus últimos 30 dias como faziam antes de compartilhar a janela.
-  const janela = periodo?.janela ?? metrics?.window ?? (isLoading ? undefined : null);
+  const janela = periodo?.janela ?? padrao ?? metrics?.window ?? (isLoading ? undefined : null);
   // Opções do filtro: só manager+ (a rota /team é manager+). Agent nem vê o filtro.
   const team = useTeamMembers({ enabled: canCompare });
 
@@ -117,6 +125,7 @@ export function MetricsClient({ canCompare, currentUserId, fuso, funis }: Props)
         onApply={(dias, janelaAplicada) => setPeriodo({ dias, janela: janelaAplicada })}
         onClear={() => {
           setPeriodo(null);
+          setPadrao((atual) => (atual ? ultimos30Dias() : atual));
           setReinicio((anterior) => anterior + 1);
         }}
       />

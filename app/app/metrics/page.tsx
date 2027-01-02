@@ -3,6 +3,7 @@ import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { fusoUtilizavel } from "@/lib/tempo/fusos";
+import { janelaDoRelatorio } from "@/lib/relatorios/vendas";
 import { createClient } from "@/lib/supabase/server";
 
 import { MetricsClient } from "./_components/MetricsClient";
@@ -11,6 +12,11 @@ export const dynamic = "force-dynamic";
 // Voltar a esta tela em até 3 min reaproveita o que já veio; os dados são pedidos pelo navegador.
 export const unstable_dynamicStaleTime = 180;
 export const generateMetadata = tituloDaTela((t) => t("Desempenho"));
+
+function janelaPadrao() {
+  const janela = janelaDoRelatorio();
+  return janela ? { from: janela.from.toISOString(), to: janela.to.toISOString() } : undefined;
+}
 
 export default async function MetricsPage() {
   const user = await requireAuth();
@@ -56,6 +62,7 @@ export default async function MetricsPage() {
           currentUserId={user.id}
           fuso={fusoUtilizavel(activeOrg.timezone)}
           funis={funis}
+          janelaInicial={janelaPadrao()}
         />
       ) : (
         <p className="text-sm text-muted-foreground">
