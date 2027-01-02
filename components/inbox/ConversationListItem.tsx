@@ -1,7 +1,8 @@
 "use client";
 
+import { assinarManterNaoLida, lerManterNaoLida, semRespostaDaEquipe } from "@/lib/inbox/manter-nao-lida";
 import { useNaTela } from "@/hooks/ui/useNaTela";
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, useSyncExternalStore } from "react";
 
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 
@@ -319,6 +320,9 @@ export function ConversationListItem({
     : conversation.last_message_at;
   const time = relativeTime(horaDaOrdem, localeDaData);
   const unread = conversation.unread_count_for_assignee ?? 0;
+  const pendenciaLigada = useSyncExternalStore(assinarManterNaoLida, lerManterNaoLida, () => true);
+  // Cliente sem resposta conta como não lida, mesmo com o contador zerado.
+  const naoLida = unread > 0 || (pendenciaLigada && semRespostaDaEquipe(conversation));
 
   /**
    * TOQUE LONGO (#5589): ~450 ms com o dedo parado no cartão entra no modo
@@ -480,8 +484,8 @@ export function ConversationListItem({
             />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" onCloseAutoFocus={(e) => e.preventDefault()}>
-            <DropdownMenuItem onSelect={() => onMarcarLeitura(conversation.id, unread === 0)}>
-              {unread === 0 ? t("Marcar como não lida") : t("Marcar como lida")}
+            <DropdownMenuItem onSelect={() => onMarcarLeitura(conversation.id, !naoLida)}>
+              {!naoLida ? t("Marcar como não lida") : t("Marcar como lida")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -624,7 +628,7 @@ export function ConversationListItem({
             <span
               className={cn(
                 "truncate text-sm",
-                unread > 0 ? "font-semibold text-text" : "font-medium text-text",
+                naoLida ? "font-semibold text-text" : "font-medium text-text",
                 c?.is_anonymized && "font-normal italic text-text-muted",
               )}
             >
@@ -682,7 +686,7 @@ export function ConversationListItem({
               "min-w-0 truncate text-[13px]",
               // Na aberta, `text-text`: `text-muted` sobre o `accent-soft` do
               // escuro dá 4,2:1, abaixo do AA (medido em selecionada-legivel-no-escuro.test).
-              unread > 0 || isSelected ? "text-text" : "text-text-muted",
+              naoLida || isSelected ? "text-text" : "text-text-muted",
             )}
           >
             {isAi && mostrarAutomatico ? (
@@ -690,9 +694,9 @@ export function ConversationListItem({
             ) : null}
             {truncated}
           </p>
-          {unread > 0 && (
+          {naoLida && (
             <span className="inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-accent px-1.5 text-[10px] font-semibold tabular-nums text-accent-foreground">
-              {unread}
+              {unread > 0 ? unread : "•"}
             </span>
           )}
         </div>

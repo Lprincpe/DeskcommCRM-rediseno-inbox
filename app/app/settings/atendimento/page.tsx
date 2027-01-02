@@ -29,6 +29,8 @@ import { configAssinatura } from "@/lib/messaging/assinatura";
 import { podeAdministrarEmpresa } from "@/lib/auth/pode-administrar-empresa";
 import { regrasDeCliente, telefoneDeFichaVaziaLigado, nomeInformadoLigado, duplicadosPorNomeLigado, esconderContatosDeOutrosVendedoresLigado } from "@/lib/schemas/settings";
 import { AssinaturaForm } from "./_assinatura-form";
+import { PendenteAteResponder } from "./_pendenteAteResponder";
+import { pendenteAteResponderLigado } from "@/lib/inbox/manter-nao-lida";
 import { ClientePelaVenda } from "./_clientePelaVenda";
 import { ChannelRoutingForm } from "./_channels-form";
 import { AtendimentoForm } from "./_form";
@@ -145,6 +147,10 @@ export default async function AtendimentoSettingsPage() {
         setoresLigado={setoresLigado}
       />
       <ChannelRoutingForm initial={channels} setores={setores?.data ?? undefined} />
+      <PendenteAteResponder
+        ligado={pendenteAteResponderLigado(data?.settings)}
+        podeMudar={podeAdministrarEmpresa(user, activeOrg)}
+      />
       <AssinaturaForm initial={assinaturaInicial} />
       <NomeInformado ligada={nomeInformadoLigado({ crm: settings.crm })} idioma={idioma} podeMudar={podeAdministrarEmpresa(user, activeOrg)} />
       <TelefoneDeFichaVazia

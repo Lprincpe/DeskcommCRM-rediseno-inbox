@@ -1397,6 +1397,7 @@ export const AUDIT_ACTIONS = [
   "conversions.report_via_channel_updated",
   "calls.block_incoming_updated",
   "permissions.bulk_import_delete_updated",
+  "inbox.pending_until_reply_updated",
   // "Deduzir a origem do site pelo horário do clique" (doc 259, PR #3906):
   // ligar faz a Origem passar a aceitar palpite, além de prova.
   "conversions.site_origin_by_click_time_updated",

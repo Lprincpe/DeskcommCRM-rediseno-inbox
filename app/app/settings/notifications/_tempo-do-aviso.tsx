@@ -4,9 +4,7 @@ import { useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
 import { useT } from "@/hooks/i18n/useT";
-import { assinarManterNaoLida, gravarManterNaoLida, lerManterNaoLida } from "@/lib/inbox/manter-nao-lida";
 import {
   assinarTempoDoAviso,
   gravarTempoDoAviso,
@@ -17,13 +15,8 @@ import {
 export function TempoDoAvisoDeMensagem() {
   const t = useT();
   const escolha = useSyncExternalStore(assinarTempoDoAviso, lerEscolhaDoTempo, () => "2" as const);
-  const manter = useSyncExternalStore(assinarManterNaoLida, lerManterNaoLida, () => true);
   return (
     <Card className="flex flex-col gap-3 p-6">
-      <label className="flex items-center justify-between gap-3 text-sm">
-        <span>{t("Manter como não lida até alguém responder")}</span>
-        <Switch checked={manter} onCheckedChange={gravarManterNaoLida} />
-      </label>
       <div>
         <p className="text-sm font-medium">{t("Tempo do aviso de mensagem na tela")}</p>
         <p className="text-xs text-muted-foreground">{t("Vale para este aparelho.")}</p>

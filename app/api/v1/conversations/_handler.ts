@@ -12,6 +12,7 @@ import { audit } from "@/lib/audit";
 import { metadataDoModulo } from "@/lib/audit/ator-modulo";
 import { idsDosCanaisDesativados } from "@/lib/channels/desativado";
 import { traduzir } from "@/lib/i18n/dicionario";
+import { orDeNaoLidas, pendentesDoFiltro } from "@/lib/inbox/pendentes";
 import { CONVERSATION_TERMINAL_STATUSES } from "@/lib/schemas";
 import type {
   ListConversationsQuery,
@@ -176,28 +177,16 @@ export interface ListConversationsResult {
   has_more: boolean;
 }
 
-/** Teto que cabe na URL do PostgREST; ficam as de mensagem mais recente. */
-const TETO_SEM_RESPOSTA = 200;
-
-async function idsSemResposta(supabase: SB, organizationId: string, requestId: string): Promise<string[]> {
-  const ids: string[] = [];
-  for (let de = 0; ids.length < TETO_SEM_RESPOSTA; de += 1000) {
-    const { data, error } = await supabase
-      .from("conversations")
-      .select("id, last_inbound_at, last_outbound_at")
-      .eq("organization_id", organizationId)
-      .eq("is_group", false)
-      .not("status", "in", "(resolved,closed,archived)")
-      .not("last_inbound_at", "is", null)
-      .order("last_message_at", { ascending: false })
-      .range(de, de + 999);
-    if (error) throw new ApiError(500, "internal_error", undefined, requestId, error.message);
-    for (const c of data ?? []) {
-      if (!c.last_outbound_at || Date.parse(c.last_inbound_at) > Date.parse(c.last_outbound_at)) ids.push(c.id);
-    }
-    if ((data ?? []).length < 1000) break;
-  }
-  return ids.slice(0, TETO_SEM_RESPOSTA);
+/** "Marcar como lida" solta a pendência; "não lida" a devolve. Falha aqui não derruba a marcação. */
+async function gravarLidaEm(supabase: SB, organizationId: string, conversa: unknown, quando: string | null) {
+  const c = conversa as { id: string; metadata?: Record<string, unknown> | null };
+  const { lida_em: antes, ...resto } = c.metadata ?? {};
+  if (!quando && !antes) return;
+  await supabase
+    .from("conversations")
+    .update({ metadata: quando ? { ...resto, lida_em: quando } : resto })
+    .eq("id", c.id)
+    .eq("organization_id", organizationId);
 }
 
 export async function listConversationsHandler(
@@ -372,11 +361,16 @@ export async function listConversationsHandler(
   // ⛔ Compõe sobre `query`, que JÁ tem `.eq("organization_id", ctx.organization_id)`.
   // Este handler usa o admin client, que passa por cima da RLS: esse filtro é a Única
   // barreira. Consulta nova só para os não lidos nasceria sem barreira nenhuma.
-  if (q.unread) query = query.gt("unread_count_for_assignee", 0);
-
-  // "Sem resposta" compara duas colunas, o que o PostgREST não faz: os ids saem
-  // de uma leitura à parte (mesma organização) e entram na consulta paginada.
-  if (q.sem_resposta) query = query.in("id", await idsSemResposta(supabase, ctx.organization_id, ctx.requestId));
+  // Os dois filtros SOMAM: "Não lidos" inclui quem está sem resposta.
+  const pendentes = await pendentesDoFiltro(supabase, ctx.organization_id, {
+    naoLidos: q.unread,
+    semResposta: q.sem_resposta,
+  });
+  if (q.unread) {
+    query = pendentes ? query.or(orDeNaoLidas(pendentes)) : query.gt("unread_count_for_assignee", 0);
+  } else if (pendentes) {
+    query = query.in("id", pendentes);
+  }
 
   if (q.assigned_to === "me") {
     if (ctx.actor.type !== "user") {
@@ -894,6 +888,7 @@ export async function markConversationReadHandler(
       traduzir("Conversa não encontrada.", ctx.idioma ?? "pt-BR"),
     );
   }
+  await gravarLidaEm(supabase, ctx.organization_id, data, new Date().toISOString());
   return data as unknown as Conversation;
 }
 
@@ -923,7 +918,10 @@ export async function markConversationUnreadHandler(
   if (marcada.error) {
     throw new ApiError(500, "internal_error", undefined, ctx.requestId, marcada.error.message);
   }
-  if (marcada.data) return marcada.data as unknown as Conversation;
+  if (marcada.data) {
+    await gravarLidaEm(supabase, ctx.organization_id, marcada.data, null);
+    return marcada.data as unknown as Conversation;
+  }
 
   // Nada escrito: ou já estava não lida, ou a conversa não é desta organização.
   const { data, error } = await supabase
@@ -945,6 +943,7 @@ export async function markConversationUnreadHandler(
       traduzir("Conversa não encontrada.", ctx.idioma ?? "pt-BR"),
     );
   }
+  await gravarLidaEm(supabase, ctx.organization_id, data, null);
   return data as unknown as Conversation;
 }
 

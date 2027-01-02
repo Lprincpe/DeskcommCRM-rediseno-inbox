@@ -8,7 +8,12 @@ import { ConversationListItem } from "./ConversationListItem";
 import { conversaDeExemplo } from "./__fixtures__/conversa";
 
 function abrirMenu(unread: number, onMarcarLeitura?: (id: string, naoLida: boolean) => void) {
-  const conversation = { ...conversaDeExemplo.conversation, unread_count_for_assignee: unread };
+  // Respondida: sem isto o cliente falou por último e a conversa conta como não lida.
+  const conversation = {
+    ...conversaDeExemplo.conversation,
+    unread_count_for_assignee: unread,
+    last_outbound_at: "2026-09-08T13:00:00.000Z",
+  };
   const { container } = render(
     <ConversationListItem
       conversation={conversation}
@@ -28,6 +33,20 @@ describe("ConversationListItem — botão direito", () => {
     const { id } = abrirMenu(0, marcar);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Marcar como não lida" }));
     expect(marcar).toHaveBeenCalledWith(id, true);
+  });
+
+  it("cliente sem resposta oferece marcar como lida mesmo com o contador zerado", async () => {
+    const marcar = vi.fn();
+    render(
+      <ConversationListItem
+        conversation={{ ...conversaDeExemplo.conversation, unread_count_for_assignee: 0 }}
+        {...conversaDeExemplo.props}
+        onMarcarLeitura={marcar}
+      />,
+    );
+    fireEvent.contextMenu(document.querySelector("[data-conversation-id]") as HTMLElement);
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Marcar como lida" }));
+    expect(marcar).toHaveBeenCalledWith(conversaDeExemplo.conversation.id, false);
   });
 
   it("conversa não lida oferece marcar como lida", async () => {

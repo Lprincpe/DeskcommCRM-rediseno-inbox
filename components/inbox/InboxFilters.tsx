@@ -406,6 +406,7 @@ export function InboxFilters({ value, onChange, filas: filasDaOrganizacao, abasI
   const { data: counts } = useConversationCounts(activeOrg?.orgId ?? null, {
     assigned_to: value.assigned_to,
     unread: value.onlyUnread,
+    sem_resposta: value.onlyUnanswered,
     tag: etiquetas,
     tagMode: value.tagMode,
     channel_session_id: value.channel_session_id,

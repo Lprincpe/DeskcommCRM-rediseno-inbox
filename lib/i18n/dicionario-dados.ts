@@ -26292,6 +26292,7 @@ export const DICIONARIO: Traducoes = {
   "Sem responder": { es: "Sin responder" },
   "Máximo sem gerente": { es: "Máximo sin gerente" },
   "Manter como não lida até alguém responder": { es: "Mantener como no leído hasta que alguien responda" },
+  "Abrir, assumir ou transferir a conversa não a tira das não lidas. Ela sai quando alguém responde, ou por \"Marcar como lida\".": { es: "Abrir, asumir o transferir el chat no lo quita de los no leídos. Sale cuando alguien responde, o con \"Marcar como leído\"." },
 };
 
 /** No servidor não há coluna a baixar: tudo já está em `DICIONARIO`. */

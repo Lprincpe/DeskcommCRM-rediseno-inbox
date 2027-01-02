@@ -77,11 +77,14 @@ function cadeiaDeConsulta(tabela: string) {
     "or",
     "order",
     "limit",
+    "range",
     "filter",
   ]) {
     elo[metodo] = () => elo;
   }
-  elo.maybeSingle = () => Promise.resolve({ data: null, error: null, count: 0 });
+  // A pendência "até responder" desligada: é o caso em que "Não lidos" é só o contador.
+  const linha = tabela === "organizations" ? { settings: { inbox: { pendente_ate_responder: false } } } : null;
+  elo.maybeSingle = () => Promise.resolve({ data: linha, error: null, count: 0 });
   elo.single = () => Promise.resolve({ data: null, error: null, count: 0 });
   elo.then = (ok: (v: unknown) => unknown, falha?: (e: unknown) => unknown) =>
     Promise.resolve({ data: dadosDaTabela(tabela), error: null, count: 0 }).then(ok, falha);
@@ -265,6 +268,13 @@ describe("a passada leva as réguas do TypeScript", () => {
     expect(argumentos.p_setor).toBe(SETOR_A);
     expect(argumentos.p_so_nao_lidas).toBe(true);
     expect(consultas).not.toContain("conversations");
+  });
+
+  it("com 'Sem responder' conta pelo PostgREST, que sabe somar com os ids", async () => {
+    zerar();
+    await corpo("?sem_resposta=true");
+    expect(chamadasRpc).toHaveLength(0);
+    expect(consultas).toContain("conversations");
   });
 
   it("atendente escolhido vira `p_atendente`", async () => {

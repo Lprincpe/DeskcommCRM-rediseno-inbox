@@ -9,6 +9,8 @@ import {
   resolveActiveOrg,
 } from "@/lib/auth/server";
 import { DEFAULT_VISIBILITY_MODE, roleAtLeast, type VisibilityMode } from "@/lib/auth/types";
+import { DefinirPendencia } from "@/components/inbox/DefinirPendencia";
+import { pendenteAteResponderLigado } from "@/lib/inbox/manter-nao-lida";
 import { clientePelaAgendaLigado, clientePelaVendaLigado } from "@/lib/schemas/settings";
 import { AuthProvider } from "@/hooks/auth/AuthProvider";
 import { ProvedorDeCoresDasEtiquetas } from "@/components/tags/CoresDasEtiquetas";
@@ -97,6 +99,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   let conexoesCaidas: ConexaoCaida[] = [];
   let faixa: Faixa = null;
   let orgFuso: string | null = null;
+  let pendenteAteResponder = true;
   let enrolled = false;
   let needsMfaGate = false;
   // Os atalhos externos da INSTALAÇÃO (até 3, `/admin/marca`): lidos uma vez por
@@ -196,6 +199,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     atalhos = atalhosLidos;
 
     const orgRow = orgRes.data;
+    pendenteAteResponder = pendenteAteResponderLigado(orgRow?.settings);
     // Erro de leitura LANÇA: `orgRow` nulo passava por "sem onboarding pendente
     // e não suspensa" e renderizava a casca de uma org que ninguém conseguiu ler.
     if (orgRes.error) {
@@ -389,6 +393,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           sidebarCollapsed={collapsed}
           podeAtender={Boolean(activeOrg && roleAtLeast(activeOrg.role, "agent"))}
         >
+          <DefinirPendencia ligado={pendenteAteResponder} />
           {children}
         </AppShell>
         {activeOrg?.capacidades_ligadas?.includes("assistente_do_crm") &&

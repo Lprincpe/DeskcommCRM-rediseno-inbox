@@ -25,6 +25,7 @@ import {
   type PlacarDaPassada,
 } from "@/lib/inbox/contagens-em-uma-passada";
 import { aplicarMarcadores, modoDeEtiqueta } from "@/lib/inbox/marcador-da-conversa";
+import { orDeNaoLidas, pendentesDoFiltro } from "@/lib/inbox/pendentes";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -207,6 +208,11 @@ export async function GET(req: NextRequest): Promise<Response> {
   // Canal desativado nunca entra na inbox: o mesmo corte da lista, para badge
   // e aba nunca divergirem.
   const idsDesativados = await idsDosCanaisDesativados(supabase, org);
+  // "Sem responder" e a pendência mudam o que conta como não lida: a mesma soma da lista.
+  const semResposta = sp.get("sem_resposta") === "true";
+  const pendentes = somenteFila
+    ? null
+    : await pendentesDoFiltro(supabase, org, { naoLidos: soNaoLidas, semResposta });
   const consultaCom = (
     /**
      * O que o `select` pede. `{ count: "exact", head: true }` CONTA sem trazer
@@ -237,7 +243,11 @@ export async function GET(req: NextRequest): Promise<Response> {
     } else {
       q = q.eq("contato_pessoal", false);
     }
-    if (soNaoLidas) q = q.gt("unread_count_for_assignee", 0);
+    if (soNaoLidas) {
+      q = pendentes ? q.or(orDeNaoLidas(pendentes)) : q.gt("unread_count_for_assignee", 0);
+    } else if (pendentes) {
+      q = q.in("id", pendentes);
+    }
     return q;
   };
   /**
@@ -365,7 +375,8 @@ export async function GET(req: NextRequest): Promise<Response> {
   let placar: PlacarDasAbas;
   let porFila: Record<string, number>;
 
-  if (marcadores.length === 0) {
+  // A passada única só sabe contar "não lidas" pelo contador.
+  if (marcadores.length === 0 && !pendentes) {
     // ─── UM VARREDURA SÓ (#4325, causa 1) ───────────────────────────────────
     //
     // Antes: SEIS consultas `count: 'exact'` sobre `conversations` por
