@@ -8054,6 +8054,7 @@ export const DICIONARIO: Traducoes = {
     es: "Cómo se ve el logo en las dos apariencias del sistema:",
   },
   "Sem logo próprio, o sistema usa o logo": { es: "Sin logo propio, el sistema usa el logo" },
+  "de quem instalou o sistema": { es: "de quien instaló el sistema" },
   "Assim ele aparece:": { es: "Así se ve:" },
 
   // ─── Marca: linguagem.ts (só os avisos de texto FIXO — os compostos

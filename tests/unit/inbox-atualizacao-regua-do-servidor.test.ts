@@ -34,4 +34,19 @@ describe("julgarAtualizacao segue a régua da rota", () => {
     ).toBe("indecidivel");
     expect(julgarAtualizacao(base, { id: "c1", status: "pending" }, { assigned_to: "me" })).toBe("fica");
   });
+
+  it("Não lidos: conversa sem resposta fica mesmo com o contador zerado", () => {
+    const zerada = { id: "c1", unread_count_for_assignee: 0 };
+    expect(
+      julgarAtualizacao(base, { ...zerada, last_inbound_at: "2027-01-02T10:00:00Z" }, { unread: true }),
+    ).toBe("fica");
+    const respondida = {
+      ...zerada,
+      last_inbound_at: "2027-01-02T10:00:00Z",
+      last_outbound_at: "2027-01-02T10:05:00Z",
+    };
+    expect(julgarAtualizacao(base, respondida, { unread: true })).toBe("sai");
+    expect(julgarAtualizacao(base, respondida, { sem_resposta: true })).toBe("sai");
+    expect(julgarAtualizacao(base, { ...respondida, unread_count_for_assignee: 2 }, { unread: true, sem_resposta: true })).toBe("fica");
+  });
 });

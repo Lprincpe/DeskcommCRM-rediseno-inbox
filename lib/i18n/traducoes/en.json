@@ -3478,6 +3478,7 @@
   "KB. Prefira fundo transparente. SVG não é aceito: ele pode executar código quando aberto direto pelo endereço da imagem.": "KB. Prefer a transparent background. SVG is not accepted: it can run code when opened directly from the image's address.",
   "Como o logo aparece nas duas aparências do sistema:": "How the logo looks in the system's two appearances:",
   "Sem logo próprio, o sistema usa o logo": "With no logo of its own, the system uses the logo",
+  "de quem instalou o sistema": "of whoever installed the system",
   "Assim ele aparece:": "Here's how it looks:",
   "O valor gravado para a cor não está na forma que o sistema entende.": "The saved value for the color is not in a format the system understands.",
   "A cor gravada não é um código de cor válido.": "The saved color is not a valid color code.",

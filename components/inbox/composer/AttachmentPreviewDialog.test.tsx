@@ -151,6 +151,21 @@ it("blocks dismissal while sending and restores it when sending finishes", () =>
   expect(onCancel).toHaveBeenCalledTimes(2);
 });
 
+describe("tocar fora do diálogo", () => {
+  it("não descarta o anexo escolhido", async () => {
+    const onCancel = vi.fn();
+    render(
+      <AttachmentPreviewDialog files={[IMAGEM]} sending={false} onCancel={onCancel} onSend={vi.fn()} />,
+    );
+    // O Radix só passa a ouvir o toque de fora depois de um tick.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fireEvent.pointerDown(document.body);
+    fireEvent.click(document.body);
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+});
+
 describe("a régua pura do envio (#3151)", () => {
   it("anexoLevaLegenda: áudio não leva; imagem, vídeo e documento levam", () => {
     expect(anexoLevaLegenda(AUDIO)).toBe(false);

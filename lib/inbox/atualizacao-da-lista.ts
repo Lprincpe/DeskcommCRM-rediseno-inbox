@@ -7,6 +7,7 @@ import type {
 import { comandoDaConversa, ehAFila } from "@/lib/inbox/comando-da-conversa";
 import { CONVERSATION_TERMINAL_STATUSES } from "@/lib/schemas/messaging";
 import { marcadoresEscolhidos } from "@/lib/inbox/marcador-da-conversa";
+import { lerManterNaoLida, semRespostaDaEquipe } from "@/lib/inbox/manter-nao-lida";
 
 /**
  * A ATUALIZAÇÃO DO REALTIME ENTRA NA LISTA QUE JÁ ESTÁ NA TELA (#2366).
@@ -192,7 +193,15 @@ export function julgarAtualizacao(
     if (atual.assigned_to_user_id !== filtros.assigned_to) return "sai";
   }
 
-  if (filtros.unread && (atual.unread_count_for_assignee ?? 0) <= 0) return "sai";
+  // A régua da rota: os dois filtros SOMAM, e "sem resposta" conta como não lida.
+  if (filtros.unread || filtros.sem_resposta) {
+    const semResposta = semRespostaDaEquipe(atual);
+    const passa =
+      (filtros.unread &&
+        ((atual.unread_count_for_assignee ?? 0) > 0 || (lerManterNaoLida() && semResposta))) ||
+      (filtros.sem_resposta && semResposta);
+    if (!passa) return "sai";
+  }
   if (filtros.channel_session_id && atual.channel_session_id !== filtros.channel_session_id) {
     return "sai";
   }

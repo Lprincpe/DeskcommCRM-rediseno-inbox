@@ -134,7 +134,12 @@ export function AttachmentPreviewDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && !sending && onCancel()}>
-      <DialogContent className="max-w-md" disableCloseButton={sending}>
+      {/* Um toque fora (ex.: o aviso de mensagem nova) não descarta o anexo. */}
+      <DialogContent
+        className="max-w-md"
+        disableCloseButton={sending}
+        onInteractOutside={(e) => e.preventDefault()}
+      >
         <DialogHeader>
           <DialogTitle>{t("Enviar anexo")}</DialogTitle>
         </DialogHeader>
