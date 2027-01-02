@@ -241,6 +241,36 @@ function ehEcoDoMeuEnvio(dados: FioEmCache, linha: Record<string, unknown>): boo
 }
 
 /**
+ * A mesma cópia do canal, quando ela vem por RELEITURA (e não pelo evento): quem
+ * relê no meio de um envio recebe as duas linhas, antes de o servidor apagar a
+ * do canal. Só esconde enquanto a nossa ainda não tem `external_id`.
+ */
+export function semEcoProvisorio<T extends object>(mensagens: T[]): T[] {
+  const linhas = mensagens as unknown as Record<string, unknown>[];
+  const emVoo = linhas.filter(
+    (m) =>
+      m.direction === "outbound" &&
+      m.sent_via !== "external_device" &&
+      !m.external_id &&
+      (m.status === "queued" || m.status === "sending"),
+  );
+  if (emVoo.length === 0) return mensagens;
+  return mensagens.filter((_, i) => {
+    const eco = linhas[i]!;
+    if (eco.direction !== "outbound" || eco.sent_via !== "external_device") return true;
+    const corpo = String(eco.body ?? "");
+    return !emVoo.some((m) => {
+      const meu = String(m.body ?? "");
+      return (
+        m.type === eco.type &&
+        (meu ? corpo.endsWith(meu) : corpo === "") &&
+        Math.abs(Date.parse(String(eco.created_at)) - Date.parse(String(m.created_at))) < JANELA_DO_ECO_MS
+      );
+    });
+  });
+}
+
+/**
  * O fio em cache com o evento aplicado — ou `null` quando não há onde aplicar.
  *
  * `INSERT` de uma mensagem que já está no cache é IGNORADO: o canal pode

@@ -17,6 +17,7 @@ import { NoteCard } from "./NoteCard";
 import { PassagemCard } from "./PassagemCard";
 import { useThreadAutoScroll } from "@/hooks/inbox/useThreadAutoScroll";
 import { useMessagesRealtime } from "@/hooks/inbox/useMessagesRealtime";
+import { semEcoProvisorio } from "@/lib/inbox/mensagem-do-realtime";
 import type { AncoraDaConversa } from "@/hooks/inbox/useRecuperacaoDaConversa";
 import { useConversationNotes } from "@/hooks/inbox/useConversationNotes";
 import { usePassagensDaConversa } from "@/hooks/inbox/usePassagensDaConversa";
@@ -151,7 +152,7 @@ export function ChatThread({
   const { enabled: debugCitations } = useDebugToggle(activeOrg?.role ?? null);
 
   const messages: Message[] = useMemo(
-    () => q.data?.pages.flatMap((p) => p.data) ?? [],
+    () => semEcoProvisorio(q.data?.pages.flatMap((p) => p.data) ?? []),
     [q.data],
   );
 

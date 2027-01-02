@@ -377,7 +377,7 @@ export function ConversationList({
         // `data-selecionando`: com alguma conversa marcada, as caixas de todos
         // os cartões ficam à vista (#5472, "ou no modo seleção").
         data-selecionando={selecionados && selecionados.size > 0 ? "" : undefined}
-        className="group/lista flex-1 overflow-y-auto max-md:pb-[calc(4rem_+_env(safe-area-inset-bottom,0px))]"
+        className="group/lista flex-1 overflow-y-auto [overflow-anchor:none] max-md:pb-[calc(4rem_+_env(safe-area-inset-bottom,0px))]"
       >
         {/* Vazio por FILTRO: fica DENTRO do return, nunca como `return` precoce —
             e por isso o bloco do `hasNextPage` abaixo continua sendo alcancado. */}
