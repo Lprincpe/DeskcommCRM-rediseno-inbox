@@ -15,6 +15,7 @@ import { NumeroForaDoAr } from "@/components/inbox/NumeroForaDoAr";
 import { useClaimConversation } from "@/hooks/inbox/useClaimConversation";
 import { useCloseConversation } from "@/hooks/inbox/useCloseConversation";
 import { useMarkAsRead } from "@/hooks/inbox/useMarkAsRead";
+import { semRespostaDaEquipe } from "@/lib/inbox/manter-nao-lida";
 import { gravarFiltrosLembrados, lerFiltrosLembrados } from "@/lib/inbox/filtros-lembrados";
 import {
   useContatosDaBusca,
@@ -930,6 +931,7 @@ function InboxNoEscopo({
   useMarkAsRead(
     selectedConversation?.id ?? null,
     selectedConversation?.unread_count_for_assignee ?? 0,
+    semRespostaDaEquipe(selectedConversation),
   );
 
   // Aceita `null`: é o VOLTAR do celular, que limpa a seleção e devolve a lista.

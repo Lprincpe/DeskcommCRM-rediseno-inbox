@@ -16,6 +16,7 @@ import { useT } from "@/hooks/i18n/useT";
 import { isNotFound, useConversation } from "@/hooks/inbox/useConversation";
 import { useClaimConversation } from "@/hooks/inbox/useClaimConversation";
 import { useMarkAsRead } from "@/hooks/inbox/useMarkAsRead";
+import { semRespostaDaEquipe } from "@/lib/inbox/manter-nao-lida";
 import { useParticipantesDaConversa } from "@/hooks/inbox/useParticipantesDaConversa";
 import { phoneForDisplay } from "@/lib/channels/phone-variants";
 import { rotuloParaAEquipe } from "@/lib/contacts/rotulo-do-contato";
@@ -74,6 +75,7 @@ export function JanelaDaConversa({
   useMarkAsRead(
     minimizada ? null : (conversa?.id ?? null),
     conversa?.unread_count_for_assignee ?? 0,
+    semRespostaDaEquipe(conversa),
   );
 
   // Ao abrir, o cursor vai para a resposta — quem clicou na prévia quer escrever.

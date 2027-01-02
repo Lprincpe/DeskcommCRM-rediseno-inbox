@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/auth/AuthProvider";
 import { useEffect, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api/client";
+import { lerManterNaoLida } from "@/lib/inbox/manter-nao-lida";
 
 const DEBOUNCE_MS = 1500;
 
@@ -10,7 +11,7 @@ const DEBOUNCE_MS = 1500;
  * Marca a conversa como lida após permanecer em foco (EPIC-03 S-03.10).
  * Só chama a API quando unread > 0 para evitar writes desnecessários.
  */
-export function useMarkAsRead(conversationId: string | null, unread: number) {
+export function useMarkAsRead(conversationId: string | null, unread: number, semResposta = false) {
   const { user } = useAuth();
   const readonly = user.support?.access_mode === "support_readonly";
   const qc = useQueryClient();
@@ -39,7 +40,8 @@ export function useMarkAsRead(conversationId: string | null, unread: number) {
       timerRef.current = null;
     }
 
-    if (readonly || !conversationId || unread <= 0) return;
+    // Cliente sem resposta: abrir não apaga o pendente (ver `lib/inbox/manter-nao-lida`).
+    if (readonly || !conversationId || unread <= 0 || (semResposta && lerManterNaoLida())) return;
 
     timerRef.current = setTimeout(() => {
       mutate(conversationId);
@@ -48,5 +50,5 @@ export function useMarkAsRead(conversationId: string | null, unread: number) {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [conversationId, unread, mutate, readonly]);
+  }, [conversationId, unread, mutate, readonly, semResposta]);
 }

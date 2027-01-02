@@ -26291,6 +26291,7 @@ export const DICIONARIO: Traducoes = {
   "Depois de preenchido, só o gerente altera": { es: "Después de llenado, solo el gerente lo cambia" },
   "Sem responder": { es: "Sin responder" },
   "Máximo sem gerente": { es: "Máximo sin gerente" },
+  "Manter como não lida até alguém responder": { es: "Mantener como no leído hasta que alguien responda" },
 };
 
 /** No servidor não há coluna a baixar: tudo já está em `DICIONARIO`. */
