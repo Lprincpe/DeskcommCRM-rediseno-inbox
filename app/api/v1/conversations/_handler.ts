@@ -367,7 +367,7 @@ export async function listConversationsHandler(
     semResposta: q.sem_resposta,
   });
   if (q.unread) {
-    query = pendentes ? query.or(orDeNaoLidas(pendentes)) : query.gt("unread_count_for_assignee", 0);
+    query = pendentes?.length ? query.or(orDeNaoLidas(pendentes)) : query.gt("unread_count_for_assignee", 0);
   } else if (pendentes) {
     query = query.in("id", pendentes);
   }

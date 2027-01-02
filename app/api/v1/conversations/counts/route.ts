@@ -244,7 +244,7 @@ export async function GET(req: NextRequest): Promise<Response> {
       q = q.eq("contato_pessoal", false);
     }
     if (soNaoLidas) {
-      q = pendentes ? q.or(orDeNaoLidas(pendentes)) : q.gt("unread_count_for_assignee", 0);
+      q = pendentes?.length ? q.or(orDeNaoLidas(pendentes)) : q.gt("unread_count_for_assignee", 0);
     } else if (pendentes) {
       q = q.in("id", pendentes);
     }
