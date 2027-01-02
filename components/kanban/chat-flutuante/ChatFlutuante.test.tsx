@@ -200,13 +200,13 @@ describe("chat flutuante do funil", () => {
   it("minimizar esconde sem perder o rascunho e para de marcar como lida", () => {
     montar();
     fireEvent.click(screen.getByRole("link", { name: /Quero saber o preço/ }));
-    expect(markAsRead).toHaveBeenLastCalledWith("conv-1", 2);
+    expect(markAsRead).toHaveBeenLastCalledWith("conv-1", 2, expect.any(Boolean));
 
     fireEvent.change(screen.getByLabelText("resposta"), { target: { value: "Oi, Maria!" } });
     fireEvent.click(screen.getByTestId("chat-flutuante-minimizar"));
 
     expect(screen.getByTestId("chat-flutuante")).toHaveAttribute("data-minimizada", "sim");
-    expect(markAsRead).toHaveBeenLastCalledWith(null, 2);
+    expect(markAsRead).toHaveBeenLastCalledWith(null, 2, expect.any(Boolean));
 
     fireEvent.click(screen.getByRole("button", { name: "Restaurar conversa" }));
     expect(screen.getByTestId("chat-flutuante")).toHaveAttribute("data-minimizada", "nao");
